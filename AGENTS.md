@@ -4,9 +4,9 @@ Your agent reads this file first. Keep it short and current.
 
 ## Project
 
-- **What this builds:** OpenCall is an AI-powered exhibition discovery platform that helps emerging visual artists find relevant, eligible, and affordable exhibition opportunities based on their artwork and preferences.
+- **What this builds:** OpenCall is an AI-powered discovery platform that helps emerging visual artists working in physical art and media find relevant, eligible, and affordable opportunities (exhibitions, residencies, grants/fellowships, competitions/prizes, publications and commissions) based on their artwork, preferences and budget.
 - **Who it's for:** see `INTENT.md`
-- **Stack:** Proposed: Python, Streamlit, a multimodal AI model through OpenRouter or an approved Icecube model, and a structured JSON exhibition dataset. Confirm environment compatibility before implementation.
+- **Stack:** Proposed: Python, Streamlit, a multimodal AI model through OpenRouter or an approved Icecube model, and a structured JSON opportunity dataset. Confirm environment compatibility before implementation.
 - **Product Page:** `docs/index.md`, plain Markdown that GitHub Pages turns into the team's public page. Fill it only with facts from `INTENT.md` and `TEST_LOG.md`, and leave a [bracket] where the team has no answer yet.
 
 ## Commands
@@ -17,8 +17,8 @@ Your agent reads this file first. Keep it short and current.
 
 ## Files
 
-- `data/exhibitions.json`: curated real open calls. Field meanings are in its `schema_notes`. Set `human_verified` to true only after a person checks the listing against its `source_url`. Use `review_flags` for problems that still need checking (they block the listing) and `source_notes` for problems a person has already reviewed (shown as notes only).
-- `opencall/filters.py`: rule-based eligibility, deadline and budget checks (no AI).
+- `data/opportunities.json`: curated real opportunities of all six types. Field meanings are in its `schema_notes`. Set `human_verified` to true only after a person checks the listing against its `source_url`. Use `review_flags` for problems that still need checking (they block the listing) and `source_notes` for problems a person has already reviewed (shown as notes only).
+- `opencall/filters.py`: rule-based checks (no AI) for opportunity type, media, eligibility, deadline and total-cost budget.
 - `tests/check.py`: checks matching `TEST_LOG.md` section 2, run on synthetic listings.
 
 ## Rules
@@ -30,20 +30,20 @@ Your agent reads this file first. Keep it short and current.
 5. **No secrets in code.** Read keys from `.env`. Add new variable names to `.env.example`, never their values.
 6. **Ask before acting on the world.** Don't send messages, spend money or publish anything without a person's OK.
 7. **Stop when stuck.** If a fix fails twice, stop, say what failed, and ask before trying a third way.
-8. Use real exhibition data. Every recommended opportunity must come from the verified dataset and include an original source URL. Never invent exhibitions, deadlines, fees, or eligibility requirements.
+8. Use real opportunity data. Every recommended opportunity must come from the verified dataset and include an original source URL. Never invent opportunities, deadlines, fees, awards, or eligibility requirements.
 9. Separate AI from deterministic checks. Use AI to interpret artwork and explain artistic fit. Use traditional code to enforce confirmed eligibility requirements, deadlines, and budget limits.
-10. Handle uncertainty honestly. Flag missing or ambiguous requirements for human review. Never present unknown eligibility as confirmed eligibility or predict exhibition acceptance.
+10. Handle uncertainty honestly. Flag missing or ambiguous requirements for human review. Never present unknown eligibility as confirmed eligibility or predict acceptance.
 11. Protect artists' privacy. Do not commit private portfolios, personal information, or identifiable user-testing records. Do not publish artwork without permission.
-12. Preserve human control. Artists must be able to review and correct AI interpretations and verify original exhibition requirements before applying.
+12. Preserve human control. Artists must be able to review and correct AI interpretations and verify each opportunity's original requirements before applying.
 13. Evaluate fairly. Use equivalent information for baseline comparisons. Distinguish planned tests from completed tests, synthetic cases from real users, technical verification from usability observations, and measured results from assumptions.
 14. Use Git carefully. Inspect changes before committing, preserve teammates' work, and ask for approval before committing or pushing. Never rewrite shared history without authorization.
 
 ## Development Priorities
 
-1. Verified exhibition and eligibility checks
+1. Verified opportunity and eligibility checks
 2. Portfolio upload and AI visual interpretation
 3. Artist review and correction of their profile
-4. Personalized exhibition matching
+4. Personalized opportunity matching
 5. A simple interactive interface
 6. Independent user testing and evidence-driven improvements
 

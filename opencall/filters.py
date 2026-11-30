@@ -1,7 +1,12 @@
 """Rule-based checks for OpenCall: eligibility, deadlines and budget.
 
+OpenCall covers exhibitions, residencies, grants/fellowships,
+competitions/prizes, publications and commissions for visual artists
+working in physical art and media.
+
 No AI runs here. These checks use only the structured fields of each
-listing (deadline, fees, age, location, format, requirements). They never
+listing (type, media, deadline, costs, age, location, format,
+requirements). They never
 read free-text fields such as descriptions, so text inside a listing cannot
 change the result.
 
@@ -9,9 +14,10 @@ Every listing ends up in one of three groups:
   eligible      every confirmed rule is met and nothing needs a human check
   needs_review  no rule is known to fail, but something is missing,
                 ambiguous or not yet confirmed
-  excluded      at least one confirmed rule fails (past deadline, over
-                budget, too young, wrong location, wrong format, or the
-                artist said no to a requirement)
+  excluded      at least one confirmed rule fails (type or media the artist
+                didn't choose, past deadline, over budget, too young, wrong
+                location, wrong format, or the artist said no to a
+                requirement)
 """
 
 import json
@@ -19,15 +25,20 @@ import re
 from datetime import date
 from pathlib import Path
 
-DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "exhibitions.json"
+DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "opportunities.json"
 
 REQUIRED_FIELDS = [
-    "id", "title", "organizer", "format", "location", "deadline",
-    "entry_fee_usd", "fee_if_selected_usd", "min_age", "open_to",
-    "requirements_to_confirm", "review_flags", "source_notes", "source_url",
-    "verified_on", "human_verified",
+    "id", "title", "organizer", "type", "format", "disciplines", "location",
+    "deadline", "application_fee_usd", "cost_if_selected_usd", "award_usd",
+    "min_age", "open_to", "requirements_to_confirm", "review_flags",
+    "source_notes", "source_url", "verified_on", "human_verified",
 ]
-FORMATS = {"in_person", "online"}
+TYPES = {"exhibition", "residency", "grant_fellowship", "competition",
+         "publication", "commission"}
+DISCIPLINES = {"painting", "drawing", "printmaking", "sculpture", "ceramics",
+               "textiles", "photography", "video", "digital", "installation",
+               "mixed_media", "performance"}
+FORMATS = {"in_person", "online", "any"}
 OPEN_TO = {"worldwide", "us", "nyc", "not_stated"}
 ARTIST_LOCATIONS = {"nyc", "us", "international"}
 DATE_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -46,6 +57,12 @@ def validate_listing(listing):
 
     if not str(listing["source_url"]).startswith(("http://", "https://")):
         problems.append("source_url must be a web link")
+    if listing["type"] not in TYPES:
+        problems.append(f"type must be one of {sorted(TYPES)}")
+    disciplines = listing["disciplines"]
+    if disciplines is not None and (not isinstance(disciplines, list)
+                                    or not set(disciplines) <= DISCIPLINES):
+        problems.append(f"disciplines must be null or a list from {sorted(DISCIPLINES)}")
     if listing["format"] not in FORMATS:
         problems.append(f"format must be one of {sorted(FORMATS)}")
     if listing["open_to"] not in OPEN_TO:
@@ -56,7 +73,7 @@ def validate_listing(listing):
             problems.append(f"{field} must be YYYY-MM-DD or null")
     if listing["verified_on"] is None:
         problems.append("verified_on is required")
-    for field in ("entry_fee_usd", "fee_if_selected_usd", "min_age"):
+    for field in ("application_fee_usd", "cost_if_selected_usd", "award_usd", "min_age"):
         value = listing[field]
         if value is not None and (not isinstance(value, (int, float))
                                   or isinstance(value, bool) or value < 0):
@@ -105,17 +122,36 @@ def check_listing(listing, artist, today):
     """Check one listing against one artist profile.
 
     artist is a dict with:
-      age                int, or None if not given
-      based_in           'nyc', 'us', 'international', or None if not given
-      formats            list containing 'in_person' and/or 'online'
-      max_entry_fee_usd  number, or None for no budget limit
-      confirmed          dict: requirement text -> True/False
+      types           opportunity types wanted (see TYPES), or None for all
+      disciplines     media the artist works in (see DISCIPLINES), or None
+      formats         list with 'in_person' and/or 'online', or None for both
+      age             int, or None if not given
+      based_in        'nyc', 'us', 'international', or None if not given
+      max_budget_usd  most the artist will spend in total (application fee
+                      plus any cost if selected), or None for no limit
+      confirmed       dict: requirement text -> True/False
     today is a datetime.date (passed in so tests can fix the date).
     """
     excluded, review, notes = [], [], []
 
-    # Format the artist wants (in person / online)
-    if listing["format"] not in artist.get("formats", []):
+    # Type of opportunity the artist wants
+    types = artist.get("types")
+    if types is not None and listing["type"] not in types:
+        excluded.append(f"Type is {listing['type']}, which the artist did not choose.")
+
+    # Media the opportunity accepts
+    accepted = listing["disciplines"]
+    if accepted is not None:
+        media = artist.get("disciplines")
+        if not media:
+            review.append(f"Accepts only {', '.join(accepted)}, and the artist's media were not given.")
+        elif not set(media) & set(accepted):
+            excluded.append(f"Accepts only {', '.join(accepted)}.")
+
+    # Format the artist wants (in person / online). 'any' always fits.
+    formats = artist.get("formats")
+    if (formats is not None and listing["format"] != "any"
+            and listing["format"] not in formats):
         excluded.append(f"Format is {listing['format']}, which the artist did not choose.")
 
     # Deadline
@@ -124,20 +160,26 @@ def check_listing(listing, artist, today):
     elif date.fromisoformat(listing["deadline"]) < today:
         excluded.append(f"Deadline passed ({listing['deadline']}).")
 
-    # Budget
-    max_fee = artist.get("max_entry_fee_usd")
-    entry_fee = listing["entry_fee_usd"]
-    selected_fee = listing["fee_if_selected_usd"]
-    if entry_fee is None:
-        review.append("Entry fee not published. Check with the organizer.")
-    elif max_fee is not None and entry_fee > max_fee:
-        excluded.append(f"Entry fee ${entry_fee} is over the ${max_fee} limit.")
-    elif (max_fee is not None and selected_fee is not None
-          and entry_fee + selected_fee > max_fee):
-        notes.append(f"Entry is within budget, but selection adds a ${selected_fee} fee "
-                     f"(${entry_fee + selected_fee} total), which is over the ${max_fee} limit.")
-    if entry_fee is not None and selected_fee is None:
-        notes.append("The source does not mention a fee if selected.")
+    # Budget: covers the total the artist would pay (applying + if selected)
+    budget = artist.get("max_budget_usd")
+    app_fee = listing["application_fee_usd"]
+    selected_cost = listing["cost_if_selected_usd"]
+    known_total = (app_fee or 0) + (selected_cost or 0)  # only the costs we know
+    if budget is not None and app_fee is not None and app_fee > budget:
+        excluded.append(f"Application fee ${app_fee} is over the ${budget} budget.")
+    elif budget is not None and known_total > budget:
+        apply_part = f"${app_fee} to apply" if app_fee is not None else "application fee not published"
+        excluded.append(f"Known costs of ${known_total} ({apply_part}, ${selected_cost} if selected) "
+                        f"are over the ${budget} budget.")
+    elif app_fee is None:
+        review.append("Application fee not published. Check with the organizer.")
+    if selected_cost is None:
+        notes.append("The source does not mention costs if selected, so the total could be higher.")
+    elif selected_cost > 0:
+        notes.append(f"Costs ${selected_cost} if selected.")
+    if listing["award_usd"]:
+        notes.append(f"Award, stipend or prize if selected: ${listing['award_usd']} "
+                     "(see the source for what it covers).")
 
     # Age
     min_age = listing["min_age"]
@@ -201,13 +243,14 @@ def filter_listings(listings, artist, today):
     for listing in listings:
         result = check_listing(listing, artist, today)
         result["deadline"] = listing["deadline"]
+        result["type"] = listing["type"]
         groups[result["status"]].append(result)
     for key in ("eligible", "needs_review"):
         groups[key].sort(key=lambda r: r["deadline"] or "9999-12-31")
     groups["no_match"] = not groups["eligible"] and not groups["needs_review"]
     if groups["no_match"]:
-        groups["message"] = ("No listings in the current dataset fit these preferences. "
-                             "Try a higher fee limit or another format.")
+        groups["message"] = ("No opportunities in the current dataset fit these preferences. "
+                             "Try a higher budget, more opportunity types or another format.")
     return groups
 
 
@@ -216,17 +259,19 @@ def filter_listings(listings, artist, today):
 if __name__ == "__main__":
     # Example profile for trying the filters by hand. Not a real tester.
     example_artist = {
+        "types": None,  # all types
+        "disciplines": ["painting", "photography"],
+        "formats": ["in_person", "online"],
         "age": 20,
         "based_in": "nyc",
-        "formats": ["in_person", "online"],
-        "max_entry_fee_usd": 40,
+        "max_budget_usd": 40,
         "confirmed": {"Emerging or mid-career artist": True},
     }
     results = filter_listings(load_listings(), example_artist, date.today())
     for group in ("eligible", "needs_review", "excluded"):
         print(f"\n=== {group.upper()} ({len(results[group])})")
         for r in results[group]:
-            print(f"- {r['title']} (deadline {r['deadline']})")
+            print(f"- [{r['type']}] {r['title']} (deadline {r['deadline']})")
             for reason in r["excluded_because"] + r["review_because"] + r["notes"]:
                 print(f"    {reason}")
     if results["no_match"]:
