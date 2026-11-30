@@ -49,3 +49,41 @@ Reach emerging artists through NYU studio art classes, student art organizations
 ## 9. Riskiest assumption
 
 AI can interpret an artist's portfolio and identify eligible opportunities that the artist would genuinely consider applying to, rather than simply matching broad keywords or superficial visual similarities.
+
+## 10. Initial Customer Discovery
+
+Interview 1: Student Filmmaker
+- Began pursuing filmmaking in college and approaches film primarily through a business lens.
+- Does not typically apply directly to exhibitions but has experience pursuing creative and professional opportunities.
+- Reported that applying within the first 24 hours can improve the likelihood of receiving a response for the types of opportunities she pursues.
+- Uses Instagram and YouTube and engages with photography primarily out of personal creative interest.
+- May abandon an application if closer inspection reveals that the opportunity is not appropriate for her or her work will not be ready in time.
+- Evaluates unfamiliar organizations by reviewing their websites, social media presence and overall impression.
+Key insight: Timely discovery, personal relevance, application readiness and organizational credibility influence whether a creative opportunity is worth pursuing.
+
+Interview 2: Multidisciplinary Student Artist
+- Music business major minoring in studio art and creative writing, with experience in drawing, illustration, painting, media, writing and zines.
+- Has not exhibited physical artwork because doing so feels intimidating but has successfully submitted written work and zines to smaller publications.
+- Has had two works published through opportunities that used Google Forms for submissions.
+- Discovers opportunities through design classes and Instagram open calls.
+- Identified finding opportunities as the most difficult part of the process: “It's the hardest part is just finding out about it.”
+- Evaluates opportunities based on the people, community and overall feel, while recognizing that other artists may prioritize prestige.
+- Experienced frustration when repeated editorial requests substantially changed a short poem.
+Key insight: Opportunity discovery, creative alignment, community and confidence are important considerations for emerging artists. Submission mechanics themselves may not be the primary barrier.
+
+### Preliminary Research Findings
+1. Creative opportunity discovery is fragmented across social media, educational networks and informal channels.
+2. Artists assess opportunities using subjective factors such as artistic alignment, community and organizational credibility.
+3. Application readiness and timing may influence whether an artist pursues an opportunity.
+4. Emerging artists may experience psychological barriers when pursuing unfamiliar professional opportunities.
+5. Artists' motivations vary, suggesting that personalized recommendations should incorporate individual goals rather than assume a universal definition of opportunity quality.
+
+### Implications for OpenCall
+- Prioritize centralized discovery and personalized artistic relevance.
+- Allow artists to specify creative interests and professional goals in addition to practical eligibility constraints.
+- Display original organizer links, application requirements, deadlines and relevant uncertainties prominently.
+- Retain deterministic budget and eligibility checks while avoiding unsupported judgments about an organizer's prestige or legitimacy.
+
+Consider film stills and zine pages as supported portfolio inputs where relevant to the available exhibition dataset.
+
+Keep the initial MVP focused on exhibition opportunities rather than expanding into all creative jobs, festivals and publication submissions.
