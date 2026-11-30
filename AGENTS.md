@@ -11,9 +11,15 @@ Your agent reads this file first. Keep it short and current.
 
 ## Commands
 
-- **Install:** `[For example: python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt]`
-- **Run:** `[For example: python app.py]`
-- **Check:** `[For example: python tests/check.py]`
+- **Install:** `python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt` (the filters need only the Python standard library for now)
+- **Run:** `python3 -m opencall.filters` (prints the rule-based filter results for an example artist profile; no interface yet)
+- **Check:** `python3 tests/check.py`
+
+## Files
+
+- `data/exhibitions.json`: curated real open calls. Field meanings are in its `schema_notes`. Set `human_verified` to true only after a person checks the listing against its `source_url`. Use `review_flags` for problems that still need checking (they block the listing) and `source_notes` for problems a person has already reviewed (shown as notes only).
+- `opencall/filters.py`: rule-based eligibility, deadline and budget checks (no AI).
+- `tests/check.py`: checks matching `TEST_LOG.md` section 2, run on synthetic listings.
 
 ## Rules
 

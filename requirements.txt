@@ -1,0 +1,2 @@
+# The filters and checks use only the Python standard library (Python 3.9+).
+# Add packages here as the app grows (for example streamlit for the interface).
