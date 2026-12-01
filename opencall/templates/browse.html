@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_card.html" import opportunity_card %}
+{% block title %}Browse opportunities · OpenCall{% endblock %}
+{% block main %}
+<section class="page-band band-sky">
+  <div class="wrap">
+    <p class="eyebrow">The collection</p>
+    <h1>Browse opportunities</h1>
+    <p class="lede">Every listing in OpenCall, soonest deadline first. Browsing doesn't check your eligibility; <a href="{{ url_for('discover') }}">add your preferences</a> and we'll sort them for you.</p>
+    <nav aria-label="Filter by type">
+      <ul class="filter-pills">
+        <li><a href="{{ url_for('browse') }}" {% if not chosen %}aria-current="true"{% endif %}>All <span class="count">{{ counts.values()|sum }}</span></a></li>
+        {% for t in type_order %}
+          <li><a href="{{ url_for('browse', type=t) }}" {% if chosen == t %}aria-current="true"{% endif %}><span class="pill-swatch pattern-{{ t }}" aria-hidden="true"></span>{{ TYPE_LABELS[t] }} <span class="count">{{ counts[t] }}</span></a></li>
+        {% endfor %}
+      </ul>
+    </nav>
+  </div>
+</section>
+
+<section class="wrap list-section">
+  {% if cards %}
+    <div class="card-grid">
+      {% for item in cards %}{{ opportunity_card(item) }}{% endfor %}
+    </div>
+  {% else %}
+    <div class="empty">
+      <div class="empty-art pattern-{{ chosen }}" aria-hidden="true"></div>
+      <div>
+        <h2>No {{ TYPE_LABELS[chosen]|lower }} listings yet</h2>
+        <p>We haven't found and checked any {{ TYPE_LABELS[chosen]|lower }} opportunities for this collection yet.</p>
+        <p><a class="button button-quiet button-small" href="{{ url_for('browse') }}">See all listings</a></p>
+      </div>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

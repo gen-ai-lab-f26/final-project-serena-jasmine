@@ -62,4 +62,28 @@ Pull before you start (`git pull`), commit when something works, and push when y
 
 ## Running it
 
-[Ask your agent to write the exact install and run commands here and in `AGENTS.md`.]
+You need Python 3.9 or newer. From the repo folder:
+
+**Windows**
+
+```powershell
+py -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python run.py
+```
+
+**Mac/Linux**
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python run.py
+```
+
+Then open http://127.0.0.1:5000 in a browser. Stop the site with Ctrl+C.
+
+**Checks:** `.venv\Scripts\python tests\check.py` (rule-based filters), `.venv\Scripts\python tests\check_web.py` (website) and `.venv\Scripts\python tests\check_ai.py` (uploads, profiles and AI steps, using fake AI responses). Results are recorded in [`TEST_LOG.md`](./TEST_LOG.md).
+
+**AI features (optional):** copy `.env.example` to `.env` and paste an OpenAI API key after `OPENAI_API_KEY=`. Set a monthly budget limit on the OpenAI account. Without a key, the site still works: artists write their profile themselves and results are sorted by deadline. The `.env` file is ignored by Git and must never be committed.
+
+The website runs only on your own computer (127.0.0.1).

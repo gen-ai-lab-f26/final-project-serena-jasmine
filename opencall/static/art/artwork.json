@@ -1,0 +1,4 @@
+{
+  "how_to": "Only add artwork the team owns or has written permission to show publicly. Put each image file in this folder (opencall/static/art/), then add an entry below. Up to 4 are shown on the landing page, in order. 'alt' describes the image for screen readers; 'credit' is shown under the grid. Example entry: {\"file\": \"painting.jpg\", \"alt\": \"Abstract painting with red and blue brushwork\", \"credit\": \"Artist Name, Title, 2026\"}",
+  "artwork": []
+}

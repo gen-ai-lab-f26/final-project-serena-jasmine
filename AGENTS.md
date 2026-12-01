@@ -6,20 +6,34 @@ Your agent reads this file first. Keep it short and current.
 
 - **What this builds:** OpenCall is an AI-powered discovery platform that helps emerging visual artists working in physical art and media find relevant, eligible, and affordable opportunities (exhibitions, residencies, grants/fellowships, competitions/prizes, publications and commissions) based on their artwork, preferences and budget.
 - **Who it's for:** see `INTENT.md`
-- **Stack:** Proposed: Python, Streamlit, a multimodal AI model through OpenRouter or an approved Icecube model, and a structured JSON opportunity dataset. Confirm environment compatibility before implementation.
+- **Stack:** Python with Flask and hand-written HTML/CSS (Jinja templates, no JavaScript framework, no database), the structured JSON opportunity dataset, and the OpenAI API (Responses API, official `openai` library, default model `gpt-6-luna`) for image-based profile drafting and fit explanations. Flask replaced the earlier Streamlit proposal on branch `serena-mvp` for design control; confirm with the team before merging.
 - **Product Page:** `docs/index.md`, plain Markdown that GitHub Pages turns into the team's public page. Fill it only with facts from `INTENT.md` and `TEST_LOG.md`, and leave a [bracket] where the team has no answer yet.
 
 ## Commands
 
-- **Install:** `python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt` (the filters need only the Python standard library for now)
-- **Run:** `python3 -m opencall.filters` (prints the rule-based filter results for an example artist profile; no interface yet)
-- **Check:** `python3 tests/check.py`
+- **Install (Windows):** `py -m venv .venv` then `.venv\Scripts\python -m pip install -r requirements.txt`
+- **Install (Mac/Linux):** `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`
+- **Run the website:** `.venv\Scripts\python run.py` (Mac/Linux: `.venv/bin/python run.py`), then open http://127.0.0.1:5000
+- **Run the filters alone:** `.venv\Scripts\python -m opencall.filters` (prints results for an example artist profile)
+- **Check:** `.venv\Scripts\python tests\check.py` (filters), `.venv\Scripts\python tests\check_web.py` (website) and `.venv\Scripts\python tests\check_ai.py` (uploads, profiles and AI steps with fake responses: no paid calls)
+- **AI key:** put `OPENAI_API_KEY=...` in `.env` (never committed). Without it the app runs in manual-profile mode. Optional `OPENCALL_MODEL` (default `gpt-6-luna`). Never use class-managed keys without permission.
+- On Windows, use `py` or the `.venv` Python, not `python`/`python3`, which may open the Microsoft Store instead.
 
 ## Files
 
 - `data/opportunities.json`: curated real opportunities of all six types. Field meanings are in its `schema_notes`. Set `human_verified` to true only after a person checks the listing against its `source_url`. Use `review_flags` for problems that still need checking (they block the listing) and `source_notes` for problems a person has already reviewed (shown as notes only).
 - `opencall/filters.py`: rule-based checks (no AI) for opportunity type, media, eligibility, deadline and total-cost budget.
 - `tests/check.py`: checks matching `TEST_LOG.md` section 2, run on synthetic listings.
+- `opencall/web.py`: the Flask website. It calls `load_listings`, `filter_listings` and `check_listing` and never re-implements or overrides them. Preferences are kept only in the browser session.
+- `opencall/templates/`, `opencall/static/opencall.css`: page layouts and styling.
+- `opencall/static/art/artwork.json`: landing-page artwork. Only list images the team owns or has permission to show, with alt text and a credit. Empty slots show OpenCall's own abstract tiles (`_art_tiles.html`).
+- `tests/check_web.py`: website checks (W1–W9 in `TEST_LOG.md`) using Flask's test client.
+- `opencall/portfolio.py`: checks uploaded images (1–5, JPEG/PNG/WebP, 8 MB each), removes metadata and resizes them, in memory only.
+- `opencall/profile.py`: the editable artist profile; keeps visual observations separate from interpretations. Nothing is matched until the artist approves it.
+- `opencall/ai.py`: OpenAI client (key from `.env`, strict JSON output, `store=False`, plain-English errors). Logs only numbers (tokens, estimated cost from the published price, outcome) to `logs/ai_usage.jsonl`, never content.
+- `opencall/matching.py`: AI fit explanations for listings the filters did not exclude. Code drops invented or excluded IDs, quotes not found word for word in the profile or listing, and scores, percentages, acceptance predictions or prestige claims. The AI never changes a status.
+- `tests/check_ai.py`: checks A1–A11 in `TEST_LOG.md`, using a fake AI transport.
+- `run.py`: starts the website on this computer only (127.0.0.1:5000).
 
 ## Rules
 

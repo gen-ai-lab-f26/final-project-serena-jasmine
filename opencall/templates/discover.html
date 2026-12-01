@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% from "_steps.html" import progress with context %}
+{% block title %}Find opportunities · OpenCall{% endblock %}
+{% macro is_checked(field, value) %}{% if prefs.get(field) and value in prefs.get(field) %}checked{% endif %}{% endmacro %}
+{% block main %}
+{% set p = prefs %}
+<section class="page-band band-clay">
+  <div class="wrap narrow">
+    {{ progress(2) }}
+    <p class="eyebrow">Your preferences</p>
+    <h1>What are you looking for?</h1>
+    <p class="lede">Everything here is optional. Anything you leave blank stays unknown, and opportunities that depend on it are marked for you to check instead of being hidden.</p>
+  </div>
+</section>
+
+<form class="wrap prefs-form narrow" method="post" action="{{ url_for('discover') }}" novalidate>
+  {% if errors %}
+  <div class="alert" role="alert">
+    <h2>Please check {{ 'this answer' if errors|length == 1 else 'these answers' }}</h2>
+    <ul>
+      {% if errors.age %}<li><a href="#age">Age: {{ errors.age }}</a></li>{% endif %}
+      {% if errors.max_budget_usd %}<li><a href="#max_budget_usd">Budget: {{ errors.max_budget_usd }}</a></li>{% endif %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <fieldset class="field-group">
+    <legend><span class="legend-num">1</span> Kinds of opportunity</legend>
+    <p class="hint">Leave all unticked to see every kind.</p>
+    <div class="chips">
+      {% for t in type_order %}
+        <label class="chip"><input type="checkbox" name="types" value="{{ t }}" {{ is_checked('types', t) }}><span>{{ TYPE_LABELS[t] }}</span></label>
+      {% endfor %}
+    </div>
+  </fieldset>
+
+  <fieldset class="field-group">
+    <legend><span class="legend-num">2</span> Media you work in</legend>
+    <p class="hint">Some opportunities accept only certain media. Illustration and zines don't have their own category yet, so choose the closest one (for example drawing, printmaking or digital).</p>
+    <div class="chips">
+      {% for d in disciplines %}
+        <label class="chip"><input type="checkbox" name="disciplines" value="{{ d }}" {{ is_checked('disciplines', d) }}><span>{{ DISCIPLINE_LABELS[d] }}</span></label>
+      {% endfor %}
+    </div>
+  </fieldset>
+
+  <fieldset class="field-group">
+    <legend><span class="legend-num">3</span> Where and how</legend>
+    <div class="row">
+      <div class="field">
+        <label for="based_in">Where are you based?</label>
+        <select id="based_in" name="based_in">
+          <option value="">Prefer not to say</option>
+          {% for code, label in location_labels.items() %}
+            <option value="{{ code }}" {% if p.get('based_in') == code %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <span class="label" id="formats-label">Ways to take part</span>
+        <div class="chips" role="group" aria-labelledby="formats-label">
+          <label class="chip"><input type="checkbox" name="formats" value="in_person" {{ is_checked('formats', 'in_person') }}><span>In person</span></label>
+          <label class="chip"><input type="checkbox" name="formats" value="online" {{ is_checked('formats', 'online') }}><span>Online</span></label>
+        </div>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset class="field-group">
+    <legend><span class="legend-num">4</span> Budget and age</legend>
+    <div class="row">
+      <div class="field">
+        <label for="max_budget_usd">Most you'd spend in total, in US dollars</label>
+        <p class="hint" id="budget-hint">Application fee plus any fee charged if you're selected. Leave blank for no limit; enter 0 for free only.</p>
+        <div class="input-prefix"><span aria-hidden="true">$</span>
+          <input id="max_budget_usd" name="max_budget_usd" inputmode="numeric" autocomplete="off"
+                 value="{{ request.form.max_budget_usd if errors else (p.get('max_budget_usd') if p.get('max_budget_usd') is not none else '') }}"
+                 aria-describedby="budget-hint{% if errors.max_budget_usd %} budget-error{% endif %}" {% if errors.max_budget_usd %}aria-invalid="true"{% endif %}>
+        </div>
+        {% if errors.max_budget_usd %}<p class="error" id="budget-error">{{ errors.max_budget_usd }}</p>{% endif %}
+      </div>
+      <div class="field">
+        <label for="age">Your age</label>
+        <p class="hint" id="age-hint">Only used for opportunities with a minimum age.</p>
+        <input id="age" name="age" inputmode="numeric" autocomplete="off"
+               value="{{ request.form.age if errors else (p.get('age') if p.get('age') is not none else '') }}"
+               aria-describedby="age-hint{% if errors.age %} age-error{% endif %}" {% if errors.age %}aria-invalid="true"{% endif %}>
+        {% if errors.age %}<p class="error" id="age-error">{{ errors.age }}</p>{% endif %}
+      </div>
+    </div>
+  </fieldset>
+
+  {% if requirements %}
+  <fieldset class="field-group">
+    <legend><span class="legend-num">5</span> Requirements only you can confirm</legend>
+    <p class="hint">Some organizers set conditions we can't check for you. These are worded as on the original listings. "Not sure" keeps those opportunities in view, marked for you to check. Your answers are kept only in this browser session.</p>
+    <div class="req-list">
+      {% for i, req in requirements %}
+        {% set answer = p.get('confirmed', {}).get(i|string) %}
+        <fieldset class="req">
+          <legend>{{ req }}<span class="asked-by">Asked by {{ asked_by[req]|join(', ') }}</span></legend>
+          <div class="segmented">
+            <label><input type="radio" name="req_{{ i }}" value="yes" {% if answer == true %}checked{% endif %}><span>Yes</span></label>
+            <label><input type="radio" name="req_{{ i }}" value="no" {% if answer == false %}checked{% endif %}><span>No</span></label>
+            <label><input type="radio" name="req_{{ i }}" value="unsure" {% if answer is none %}checked{% endif %}><span>Not sure</span></label>
+          </div>
+        </fieldset>
+      {% endfor %}
+    </div>
+  </fieldset>
+  {% endif %}
+
+  <fieldset class="field-group">
+    <legend><span class="legend-num">6</span> What matters to you</legend>
+    <p class="hint">Saved with your preferences. In this version they don't change your results; they'll shape artistic-fit explanations once that step is built.</p>
+    <div class="chips">
+      {% for code, label in goals.items() %}
+        <label class="chip"><input type="checkbox" name="goals" value="{{ code }}" {{ is_checked('goals', code) }}><span>{{ label }}</span></label>
+      {% endfor %}
+    </div>
+  </fieldset>
+
+  <div class="form-actions">
+    <p class="form-actions-note">You can change these at any time.</p>
+    <button class="button button-primary" type="submit">Show my opportunities <span aria-hidden="true">&rarr;</span></button>
+  </div>
+</form>
+{% endblock %}

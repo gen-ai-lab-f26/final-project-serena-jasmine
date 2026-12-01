@@ -1,2 +1,11 @@
-# The filters and checks use only the Python standard library (Python 3.9+).
-# Add packages here as the app grows (for example streamlit for the interface).
+# The filters and their checks use only the Python standard library (Python 3.9+).
+# The web interface (opencall/web.py) needs:
+Flask==3.1.3
+# Eastern Time dates on Windows, which has no built-in timezone database:
+tzdata==2026.6
+# Checking, resizing and removing metadata from uploaded artwork:
+pillow==13.0.0
+# Reading the OpenAI API key from .env:
+python-dotenv==1.2.4
+# OpenAI's official library (Responses API) for the AI steps:
+openai==3.61.0

@@ -1,0 +1,545 @@
+"""OpenCall web interface (Flask).
+
+This module is only the interface. Every eligibility, deadline and budget
+decision comes from Jasmine's rule-based layer in opencall/filters.py, which
+this file calls but never changes. AI is used only to draft an editable
+artist profile (opencall/ai.py) and to explain artistic fit for listings the
+rules did not exclude (opencall/matching.py); it never changes a status.
+
+Run from the repo root:  .venv\\Scripts\\python run.py
+"""
+
+import hashlib
+import json
+import secrets
+import time
+from datetime import date, datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+from dotenv import load_dotenv
+from flask import Flask, abort, redirect, render_template, request, session, url_for
+
+from opencall import ai, matching
+from opencall.filters import (
+    ARTIST_LOCATIONS, DISCIPLINES, TYPES, check_listing, filter_listings, load_listings,
+)
+from opencall.portfolio import MAX_BYTES, MAX_FILES, ImageProblem, prepare_images
+from opencall.profile import (
+    LIST_FIELDS, MAX_STATEMENT, clean_disciplines, empty_profile, has_content, update_from_form,
+)
+
+# Read OPENAI_API_KEY (and optional OPENCALL_MODEL) from the repo's .env.
+# Values already set in the environment win.
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+
+EASTERN = ZoneInfo("America/New_York")
+
+# ------------------------------------------------------------ labels (UI)
+
+TYPE_LABELS = {
+    "exhibition": "Exhibition",
+    "residency": "Residency",
+    "grant_fellowship": "Grant / fellowship",
+    "competition": "Competition / prize",
+    "publication": "Publication",
+    "commission": "Commission",
+}
+TYPE_ORDER = ["exhibition", "residency", "grant_fellowship", "competition",
+              "publication", "commission"]
+DISCIPLINE_LABELS = {
+    "painting": "Painting", "drawing": "Drawing", "printmaking": "Printmaking",
+    "sculpture": "Sculpture", "ceramics": "Ceramics", "textiles": "Textiles",
+    "photography": "Photography", "video": "Video / film", "digital": "Digital",
+    "installation": "Installation", "mixed_media": "Mixed media",
+    "performance": "Performance",
+}
+FORMAT_LABELS = {"in_person": "In person", "online": "Online", "any": "In person or online"}
+LOCATION_LABELS = {"nyc": "New York City", "us": "Elsewhere in the U.S.",
+                   "international": "Outside the U.S."}
+OPEN_TO_LABELS = {"worldwide": "Artists anywhere", "us": "U.S.-based artists",
+                  "nyc": "NYC-based artists", "not_stated": "Not stated by the source"}
+GOALS = {
+    "artistic_alignment": "Work that fits my artistic interests",
+    "exposure": "Professional exposure",
+    "community": "Creative community",
+    "funding": "Funding for my work",
+    "first_steps": "A low-pressure first opportunity",
+    "recognition": "Recognition or awards",
+}
+
+# The label dicts must cover exactly what the filters accept.
+assert set(TYPE_LABELS) == TYPES and set(TYPE_ORDER) == TYPES
+assert set(DISCIPLINE_LABELS) == DISCIPLINES
+assert set(LOCATION_LABELS) == ARTIST_LOCATIONS
+
+# ------------------------------------------------------------------- data
+
+LISTINGS = load_listings()
+BY_ID = {listing["id"]: listing for listing in LISTINGS}
+# Every requirement an artist may need to confirm, in a stable order.
+REQUIREMENTS = sorted({r for l in LISTINGS for r in l["requirements_to_confirm"]})
+
+
+ART_DIR = Path(__file__).resolve().parent / "static" / "art"
+
+
+def load_artwork():
+    """Landing-page artwork the team owns or has permission to show.
+
+    Listed in static/art/artwork.json. Entries whose image file is missing
+    are skipped, and empty slots fall back to OpenCall's own abstract tiles.
+    """
+    try:
+        entries = json.loads((ART_DIR / "artwork.json").read_text(encoding="utf-8"))["artwork"]
+    except (OSError, ValueError, KeyError):
+        return []
+    usable = []
+    for entry in entries[:4]:
+        if (isinstance(entry, dict) and entry.get("file") and entry.get("alt") and entry.get("credit")
+                and "/" not in entry["file"] and "\\" not in entry["file"]
+                and (ART_DIR / entry["file"]).is_file()):
+            usable.append(entry)
+    return usable
+
+
+def today_eastern():
+    """Today's date in New York, whatever timezone the computer uses."""
+    return datetime.now(EASTERN).date()
+
+
+# ------------------------------------------------------ form -> artist dict
+
+def _int_or_none(raw, field, errors, low, high):
+    raw = (raw or "").strip().replace("$", "").replace(",", "")
+    if raw == "":
+        return None
+    try:
+        value = float(raw)
+    except ValueError:
+        errors[field] = "Enter a number, or leave it blank."
+        return None
+    if value != int(value) or not low <= value <= high:
+        errors[field] = f"Enter a whole number from {low} to {high}, or leave it blank."
+        return None
+    return int(value)
+
+
+def parse_preferences(form):
+    """Turn the preferences form into (prefs, errors).
+
+    prefs holds only short codes and numbers so it fits in the session
+    cookie. Anything left blank stays None ("unknown"), which the filters
+    treat as "needs review" rather than as a pass or a fail.
+    """
+    errors = {}
+
+    def picked(name, allowed):
+        values = [v for v in form.getlist(name) if v in allowed]
+        return values or None  # nothing ticked = no preference
+
+    based_in = form.get("based_in") or None
+    if based_in is not None and based_in not in ARTIST_LOCATIONS:
+        based_in = None
+
+    confirmed = {}
+    for i, _requirement in enumerate(REQUIREMENTS):
+        answer = form.get(f"req_{i}", "unsure")
+        if answer in ("yes", "no"):
+            confirmed[str(i)] = answer == "yes"
+
+    prefs = {
+        "types": picked("types", TYPES),
+        "disciplines": picked("disciplines", DISCIPLINES),
+        "formats": picked("formats", {"in_person", "online"}),
+        "age": _int_or_none(form.get("age"), "age", errors, 0, 120),
+        "based_in": based_in,
+        "max_budget_usd": _int_or_none(form.get("max_budget_usd"), "max_budget_usd",
+                                       errors, 0, 100000),
+        "confirmed": confirmed,
+        "goals": picked("goals", set(GOALS)) or [],
+    }
+    return prefs, errors
+
+
+def artist_from_prefs(prefs):
+    """The artist dict that opencall.filters expects."""
+    return {
+        "types": prefs["types"],
+        "disciplines": prefs["disciplines"],
+        "formats": prefs["formats"],
+        "age": prefs["age"],
+        "based_in": prefs["based_in"],
+        "max_budget_usd": prefs["max_budget_usd"],
+        "confirmed": {REQUIREMENTS[int(i)]: answer
+                      for i, answer in prefs["confirmed"].items()
+                      if i.isdigit() and int(i) < len(REQUIREMENTS)},
+    }
+
+
+# ---------------------------------------------------------- display helpers
+
+MONEY_WORDS = {
+    # kind: (text when the source gives no figure, text when it says 0)
+    "fee": ("Not published", "Free"),
+    "cost": ("Not mentioned by the source", "None, per the source"),
+    "award": ("Not stated", "None"),
+}
+
+
+def money(value, kind="fee"):
+    unknown, zero = MONEY_WORDS[kind]
+    if value is None:
+        return unknown
+    if value == 0:
+        return zero
+    return f"${value:,.0f}"
+
+
+def time_left(deadline, today):
+    if deadline is None:
+        return "No deadline published"
+    days = (date.fromisoformat(deadline) - today).days
+    if days < 0:
+        return "Closed"
+    if days == 0:
+        return "Closes today"
+    if days == 1:
+        return "1 day left"
+    if days < 60:
+        return f"{days} days left"
+    return f"{days // 7} weeks left"
+
+
+def nice_date(iso):
+    if not iso:
+        return "Not published"
+    d = date.fromisoformat(iso)
+    return f"{d.strftime('%b')} {d.day}, {d.year}"
+
+
+def is_closed(listing, today):
+    return listing["deadline"] is not None and date.fromisoformat(listing["deadline"]) < today
+
+
+# ------------------------------------------------------------------- app
+
+app = Flask(__name__)
+# A fresh random key each time the server starts: preferences live only in
+# this browser's session and are forgotten when the server restarts.
+app.secret_key = secrets.token_hex(32)
+app.config.update(
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_HTTPONLY=True,
+    TEMPLATES_AUTO_RELOAD=True,
+    MAX_CONTENT_LENGTH=MAX_FILES * MAX_BYTES + 1024 * 1024,  # whole upload request
+)
+
+# ----------------------------------------------- server-side session store
+# Profiles and fit explanations are too large for a cookie, so they live in
+# this process's memory, keyed by a random ID in the signed cookie. Nothing
+# is written to disk, and everything is gone when the server restarts.
+# Uploaded images are never stored here: they are discarded after analysis.
+
+STORE = {}
+STORE_TTL_SECONDS = 3 * 3600
+STORE_MAX = 500
+
+
+def state(create=False):
+    now = time.time()
+    for key in [k for k, v in STORE.items() if now - v["t"] > STORE_TTL_SECONDS]:
+        STORE.pop(key, None)
+    sid = session.get("sid")
+    if sid in STORE:
+        STORE[sid]["t"] = now
+        return STORE[sid]
+    if not create:
+        return None
+    if len(STORE) >= STORE_MAX:
+        STORE.pop(min(STORE, key=lambda k: STORE[k]["t"]), None)
+    sid = secrets.token_urlsafe(24)
+    session["sid"] = sid
+    STORE[sid] = {"t": now}
+    return STORE[sid]
+
+
+def current_profile():
+    s = state()
+    return s.get("profile") if s else None
+
+
+# Globals are visible in every template, including imported macros (_card.html).
+app.jinja_env.globals.update(
+    TYPE_LABELS=TYPE_LABELS, DISCIPLINE_LABELS=DISCIPLINE_LABELS,
+    FORMAT_LABELS=FORMAT_LABELS, OPEN_TO_LABELS=OPEN_TO_LABELS,
+    money=money, nice_date=nice_date,
+)
+
+
+@app.context_processor
+def inject_session_state():
+    profile = current_profile()
+    return {"has_prefs": "prefs" in session, "profile": profile,
+            "profile_approved": bool(profile and profile["approved"]),
+            "ai_ready": ai.is_configured()}
+
+
+# ------------------------------------------------------- your work (step 1)
+
+@app.route("/portfolio", methods=["GET", "POST"])
+def portfolio():
+    form_values = {"statement": "", "disciplines": [], "mode": "ai" if ai.is_configured() else "manual"}
+    if request.method == "GET":
+        profile = current_profile()
+        if profile:
+            form_values.update(statement=profile["statement"], disciplines=profile["disciplines"])
+        return render_portfolio(form_values, [])
+
+    statement = (request.form.get("statement") or "").strip()[:MAX_STATEMENT]
+    disciplines = clean_disciplines(request.form.getlist("disciplines"))
+    mode = request.form.get("mode")
+    form_values.update(statement=statement, disciplines=disciplines, mode=mode or form_values["mode"])
+    errors = []
+    profile = None
+    if mode == "manual":
+        # Manual mode never reads the uploaded files.
+        profile = empty_profile("manual", statement, disciplines)
+    elif mode == "ai":
+        if not ai.is_configured():
+            errors.append(ai.MESSAGES["not_configured"])
+        elif request.form.get("consent") != "yes":
+            errors.append("Please tick the box to confirm you agree to send your images to the AI service, "
+                          "or choose to write your profile yourself.")
+        else:
+            files = [(f.filename, f.read()) for f in request.files.getlist("images")]
+            try:
+                images = prepare_images(files)
+                profile, _usage = ai.analyze_portfolio(images, statement, disciplines)
+            except ImageProblem as problem:
+                errors.append(str(problem))
+            except ai.AIError as error:
+                errors.append(error.user_message + " You can try again, or write your profile yourself.")
+            finally:
+                files = images = None  # drop image data now
+    else:
+        errors.append("Choose how you'd like to build your profile.")
+    if errors:
+        return render_portfolio(form_values, errors), 400
+    s = state(create=True)
+    s["profile"] = profile
+    s.pop("fit", None)
+    return redirect(url_for("profile_page"))
+
+
+def render_portfolio(values, errors):
+    return render_template("portfolio.html", values=values, errors=errors,
+                           disciplines=sorted(DISCIPLINES, key=list(DISCIPLINE_LABELS).index),
+                           max_files=MAX_FILES, max_mb=MAX_BYTES // (1024 * 1024),
+                           model=ai.model_name())
+
+
+@app.route("/profile", methods=["GET", "POST"])
+def profile_page():
+    s = state()
+    if not s or not s.get("profile"):
+        return redirect(url_for("portfolio"))
+    errors = []
+    if request.method == "POST":
+        updated = update_from_form(s["profile"], request.form)
+        if request.form.get("action") == "approve":
+            if not has_content(updated):
+                errors.append("Add at least your media, a statement or one observation before approving.")
+            else:
+                updated["approved"] = True
+        s["profile"] = updated
+        s.pop("fit", None)
+        if not errors and updated["approved"]:
+            return redirect(url_for("discover"))
+        if not errors:
+            return redirect(url_for("profile_page", saved=1))
+    return render_template("profile.html", p=s["profile"], errors=errors, list_fields=LIST_FIELDS,
+                           saved=request.args.get("saved"),
+                           disciplines=sorted(DISCIPLINES, key=list(DISCIPLINE_LABELS).index)), (400 if errors else 200)
+
+
+@app.errorhandler(413)
+def too_large(_error):
+    return render_portfolio({"statement": "", "disciplines": [], "mode": "ai"},
+                            [f"That upload was too large. Use up to {MAX_FILES} images of "
+                             f"{MAX_BYTES // (1024 * 1024)} MB or less each."]), 413
+
+
+@app.route("/")
+def landing():
+    today = today_eastern()
+    open_now = [l for l in LISTINGS if not is_closed(l, today)]
+    types_present = [t for t in TYPE_ORDER if any(l["type"] == t for l in open_now)]
+    verified = [l["verified_on"] for l in LISTINGS if l["human_verified"]]
+    return render_template(
+        "landing.html", open_count=len(open_now), total=len(LISTINGS),
+        types_present=types_present, artwork=load_artwork(),
+        last_verified=nice_date(max(verified)) if verified else None,
+    )
+
+
+@app.route("/browse")
+def browse():
+    today = today_eastern()
+    chosen = request.args.get("type")
+    if chosen not in TYPES:
+        chosen = None
+    shown = [l for l in LISTINGS if chosen is None or l["type"] == chosen]
+    shown.sort(key=lambda l: (is_closed(l, today), l["deadline"] or "9999-12-31"))
+    counts = {t: sum(1 for l in LISTINGS if l["type"] == t) for t in TYPE_ORDER}
+    cards = [card(l, today) for l in shown]
+    return render_template("browse.html", cards=cards, chosen=chosen,
+                           counts=counts, type_order=TYPE_ORDER)
+
+
+@app.route("/discover", methods=["GET", "POST"])
+def discover():
+    if request.method == "POST":
+        prefs, errors = parse_preferences(request.form)
+        if errors:
+            return render_template("discover.html", prefs=prefs, errors=errors,
+                                   **form_options()), 400
+        session["prefs"] = prefs
+        return redirect(url_for("results"))
+    prefs = session.get("prefs") or {}
+    profile = current_profile()
+    if not prefs and profile and profile["approved"] and profile["disciplines"]:
+        prefs = {"disciplines": profile["disciplines"]}  # start from the approved profile
+    return render_template("discover.html", prefs=prefs, errors={}, **form_options())
+
+
+def form_options():
+    asked_by = {r: sorted({l["organizer"] for l in LISTINGS if r in l["requirements_to_confirm"]})
+                for r in REQUIREMENTS}
+    return {"type_order": TYPE_ORDER, "disciplines": sorted(DISCIPLINES, key=list(DISCIPLINE_LABELS).index),
+            "location_labels": LOCATION_LABELS, "requirements": list(enumerate(REQUIREMENTS)),
+            "asked_by": asked_by, "goals": GOALS}
+
+
+@app.route("/results")
+def results():
+    prefs = session.get("prefs")
+    if not prefs:
+        return redirect(url_for("discover"))
+    today = today_eastern()
+    groups = filter_listings(LISTINGS, artist_from_prefs(prefs), today)
+    fit = current_fit(groups)
+    for key in ("eligible", "needs_review", "excluded"):
+        groups[key] = [dict(card(BY_ID[r["id"]], today), check=r,
+                            fit=(fit["result"]["matches"].get(r["id"]) if fit and fit.get("result")
+                                 and key != "excluded" else None))
+                       for r in groups[key]]
+        if fit and fit.get("result") and key != "excluded":
+            # Ranked explanations first (AI order), the rest stay in deadline order.
+            groups[key].sort(key=lambda item: item["fit"]["rank"] if item["fit"] else 10_000)
+    return render_template("results.html", groups=groups, prefs=prefs,
+                           summary=prefs_summary(prefs), goals=GOALS, fit=fit,
+                           candidate_count=len(candidate_ids(groups)))
+
+
+# ------------------------------------------------- artistic-fit explanations
+
+def candidate_ids(groups):
+    """Listings the rules did not exclude: the only ones AI may see."""
+    return [item["id"] if "id" in item else item["check"]["id"]
+            for key in ("eligible", "needs_review") for item in groups[key]]
+
+
+def fit_key(profile, ids):
+    raw = json.dumps({"profile": profile, "ids": sorted(ids)}, sort_keys=True)
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def current_fit(groups):
+    """The stored explanation for this exact profile and candidate set."""
+    s = state()
+    profile = s.get("profile") if s else None
+    if not profile or not profile["approved"] or not s.get("fit"):
+        return None
+    if s["fit"]["key"] != fit_key(profile, candidate_ids(groups)):
+        return None  # preferences or profile changed since: offer to re-run
+    return s["fit"]
+
+
+@app.post("/results/explain")
+def explain():
+    prefs = session.get("prefs")
+    s = state()
+    profile = s.get("profile") if s else None
+    if not prefs:
+        return redirect(url_for("discover"))
+    if not profile or not profile["approved"]:
+        return redirect(url_for("profile_page") if profile else url_for("portfolio"))
+    groups = filter_listings(LISTINGS, artist_from_prefs(prefs), today_eastern())
+    ids = candidate_ids(groups)
+    entry = {"key": fit_key(profile, ids), "model": ai.model_name()}
+    try:
+        result, usage = matching.explain_fit(profile, [BY_ID[i] for i in ids])
+        entry["result"] = result
+        entry["model"] = (usage or {}).get("model") or entry["model"]
+    except ai.AIError as error:
+        entry["error"] = error.user_message
+    s["fit"] = entry
+    return redirect(url_for("results") + "#fit")
+
+
+def prefs_summary(prefs):
+    def join(values, labels, none_text):
+        return ", ".join(labels[v] for v in values) if values else none_text
+    budget = prefs["max_budget_usd"]
+    return [
+        ("Types", join(prefs["types"], TYPE_LABELS, "All types")),
+        ("Media", join(prefs["disciplines"], DISCIPLINE_LABELS, "Not given")),
+        ("Format", join(prefs["formats"], FORMAT_LABELS, "In person or online")),
+        ("Based in", LOCATION_LABELS.get(prefs["based_in"], "Not given")),
+        ("Age", str(prefs["age"]) if prefs["age"] is not None else "Not given"),
+        ("Total budget", f"${budget:,}" if budget is not None else "No limit"),
+    ]
+
+
+@app.route("/opportunity/<listing_id>")
+def opportunity(listing_id):
+    listing = BY_ID.get(listing_id)
+    if listing is None:
+        abort(404)
+    today = today_eastern()
+    prefs = session.get("prefs")
+    check = check_listing(listing, artist_from_prefs(prefs), today) if prefs else None
+    fit, fit_entry = None, None
+    if prefs:
+        fit_entry = current_fit(filter_listings(LISTINGS, artist_from_prefs(prefs), today))
+        if fit_entry and fit_entry.get("result") and check["status"] != "excluded":
+            fit = fit_entry["result"]["matches"].get(listing_id)
+    return render_template("opportunity.html", item=card(listing, today), listing=listing,
+                           check=check, fit=fit, fit_entry=fit_entry)
+
+
+@app.post("/reset")
+def reset():
+    """Forget preferences, profile and explanations for this browser."""
+    session.pop("prefs", None)
+    sid = session.pop("sid", None)
+    STORE.pop(sid, None)
+    return redirect(url_for("landing"))
+
+
+@app.errorhandler(404)
+def not_found(_error):
+    return render_template("not_found.html"), 404
+
+
+def card(listing, today):
+    """The fields every listing card shows."""
+    days = (date.fromisoformat(listing["deadline"]) - today).days if listing["deadline"] else None
+    return {
+        "listing": listing,
+        "closed": is_closed(listing, today),
+        "urgent": days is not None and 0 <= days <= 14,
+        "time_left": time_left(listing["deadline"], today),
+        "deadline": nice_date(listing["deadline"]),
+    }

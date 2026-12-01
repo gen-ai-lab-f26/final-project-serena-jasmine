@@ -1,0 +1,72 @@
+{# OpenCall's own abstract tiles (original, made for this project). Shown in
+   any landing-grid slot that has no approved artwork. Decorative only. #}
+{% macro art_tile(n) %}
+{% if n == 0 %}
+<svg viewBox="0 0 300 380" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="brush" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035 0.09" numOctaves="3" seed="4"/>
+      <feDisplacementMap in="SourceGraphic" scale="22"/>
+    </filter>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="2"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.09 0"/></filter>
+  </defs>
+  <rect width="300" height="380" fill="#2C4796"/>
+  <g filter="url(#brush)">
+    <path d="M-20 -20 H170 C190 40 120 70 150 120 C175 160 90 180 60 230 C40 260 -10 250 -20 260 Z" fill="#D4572F"/>
+    <path d="M120 10 C170 0 210 30 190 70 C175 100 130 90 120 60 Z" fill="#E9A07A"/>
+    <path d="M190 160 C240 140 300 170 320 210 V300 C270 290 220 270 200 240 C185 215 170 175 190 160 Z" fill="#3D5DB5"/>
+    <path d="M30 300 C70 280 120 300 150 330 C130 370 60 380 20 360 Z" fill="#203A80"/>
+    <path d="M60 40 L110 20 M40 90 L95 60 M150 30 L175 15" stroke="#252720" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <rect width="300" height="380" filter="url(#grain)"/>
+</svg>
+{% elif n == 1 %}
+<svg viewBox="0 0 300 380" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="glow" cx="45%" cy="45%" r="60%"><stop offset="0" stop-color="#F2F2EE"/><stop offset="0.45" stop-color="#9A9A94"/><stop offset="1" stop-color="#141412"/></radialGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="7"/></filter>
+    <filter id="silver"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.12 0"/></filter>
+  </defs>
+  <rect width="300" height="380" fill="#111110"/>
+  <rect x="0" y="30" width="300" height="320" fill="url(#glow)"/>
+  <g filter="url(#soft)" fill="#FAFAF7" opacity="0.9">
+    <path d="M70 230 C90 160 160 140 210 170 C260 200 250 270 200 300 C160 320 140 280 120 300 C90 320 60 280 70 230 Z"/>
+    <path d="M150 110 C170 95 195 105 192 130 C190 150 165 158 152 145 Z" fill="#2A2A27"/>
+    <path d="M40 260 C80 250 110 290 90 330 C70 350 30 330 40 260 Z" opacity="0.6"/>
+  </g>
+  <rect width="300" height="380" filter="url(#silver)"/>
+  <rect x="0" y="0" width="300" height="30" fill="#0B0B0A"/><rect x="0" y="350" width="300" height="30" fill="#0B0B0A"/>
+</svg>
+{% elif n == 2 %}
+<svg viewBox="0 0 300 380" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9BBB8"/><stop offset="0.7" stop-color="#D6D6D1"/><stop offset="1" stop-color="#C8C7C1"/></linearGradient>
+    <linearGradient id="clayA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4EEE2"/><stop offset="1" stop-color="#CFC4AE"/></linearGradient>
+    <linearGradient id="clayB" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9E1D0"/><stop offset="1" stop-color="#A99D85"/></linearGradient>
+    <filter id="shadow"><feGaussianBlur stdDeviation="9"/></filter>
+  </defs>
+  <rect width="300" height="380" fill="url(#wall)"/>
+  <ellipse cx="150" cy="318" rx="95" ry="14" fill="#8D8A82" opacity="0.55" filter="url(#shadow)"/>
+  <path d="M95 310 C70 250 120 230 100 180 C85 140 110 100 150 110 C175 116 160 150 185 160 C220 172 230 130 215 105 C250 120 240 190 205 215 C185 230 215 270 200 312 Z" fill="url(#clayA)"/>
+  <path d="M150 110 C175 116 160 150 185 160 C200 166 212 156 216 140 C210 175 180 180 172 205 C165 230 190 270 178 312 L200 312 C215 270 185 230 205 215 C240 190 250 120 215 105 C230 130 220 172 185 160 C160 150 175 116 150 110 Z" fill="url(#clayB)"/>
+  <path d="M100 180 C120 200 112 250 128 312 L95 310 C70 250 120 230 100 180 Z" fill="#E2D8C4" opacity="0.8"/>
+</svg>
+{% else %}
+<svg viewBox="0 0 300 380" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <rect width="300" height="380" fill="#F3F1EC"/>
+  <g transform="rotate(-8 150 190)">
+    <rect x="40" y="60" width="190" height="250" fill="#FBFAF7" stroke="#252720" stroke-width="2"/>
+    <rect x="60" y="90" width="90" height="120" fill="#F2D64B"/>
+    <rect x="120" y="140" width="90" height="80" fill="#2C4796" style="mix-blend-mode:multiply"/>
+    <rect x="80" y="190" width="60" height="70" fill="#E58AB0" style="mix-blend-mode:multiply"/>
+    <text x="62" y="84" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#252720" letter-spacing="2">OPEN CALL</text>
+    <text x="64" y="292" font-family="Georgia, serif" font-style="italic" font-size="17" fill="#252720">a zine, issue no. 1</text>
+  </g>
+  <g transform="rotate(14 250 120)">
+    <rect x="200" y="20" width="140" height="190" fill="#252720"/>
+    <path d="M210 40 L330 60 L215 90 L330 120 L212 150 L328 180" stroke="#F2D64B" stroke-width="12" fill="none"/>
+    <path d="M220 50 L320 190" stroke="#D4572F" stroke-width="8"/>
+  </g>
+</svg>
+{% endif %}
+{% endmacro %}

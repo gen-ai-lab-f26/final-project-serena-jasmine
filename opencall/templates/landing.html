@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% from "_art_tiles.html" import art_tile %}
+{% block body_class %}page-landing{% endblock %}
+{% block main %}
+<section class="hero wrap" aria-labelledby="hero-title">
+  <div class="hero-copy">
+    <p class="eyebrow eyebrow-sage">For the next generation of artists</p>
+    <h1 id="hero-title" class="display">Your work belongs out in the world.</h1>
+    <p class="lede">Discover exhibitions, residencies, grants and other open calls that fit what you make, what you can spend and what you're looking for.</p>
+    <a class="button button-primary button-block" href="{{ url_for('portfolio') }}">Find my opportunities</a>
+    <p class="hero-sub">No accounts. No endless searching.</p>
+    <p class="hero-browse"><a href="{{ url_for('browse') }}">Or browse all {{ total }} opportunities <span aria-hidden="true">&rarr;</span></a></p>
+  </div>
+  <figure class="art-grid">
+    <div class="art-tiles">
+      {% for n in range(4) %}
+        <div class="art-tile tile-{{ n }}">
+          {% if artwork[n] is defined %}
+            <img src="{{ url_for('static', filename='art/' ~ artwork[n].file) }}" alt="{{ artwork[n].alt }}" loading="{{ 'eager' if n < 2 else 'lazy' }}">
+          {% else %}
+            {{ art_tile(n) }}
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+    {% if artwork %}
+      <figcaption class="art-credits">Shown with permission: {% for a in artwork %}{{ a.credit }}{% if not loop.last %}; {% endif %}{% endfor %}.</figcaption>
+    {% endif %}
+  </figure>
+</section>
+
+<section class="strip" aria-label="What OpenCall covers">
+  <div class="wrap strip-inner">
+    <p><strong>{{ open_count }}</strong> listings open today</p>
+    <p><strong>{{ types_present|length }}</strong> kinds of opportunity</p>
+    <p>{% if last_verified %}Every listing checked by hand, most recently <strong>{{ last_verified }}</strong>{% else %}Listings checked by hand{% endif %}</p>
+  </div>
+</section>
+
+<section class="wrap how" id="how" aria-labelledby="how-title">
+  <p class="eyebrow">How it works</p>
+  <h2 id="how-title" class="section-title">Three steps, and you stay in charge</h2>
+  <ol class="steps">
+    <li class="step step-sage">
+      <span class="step-num" aria-hidden="true">1</span>
+      <h3>Share your work and your needs</h3>
+      <p>Describe your work, or let AI draft a profile from your images that you edit and approve. Then add the kinds of opportunities you want and the most you'd spend.</p>
+    </li>
+    <li class="step step-sky">
+      <span class="step-num" aria-hidden="true">2</span>
+      <h3>We check the practical rules</h3>
+      <p>Deadlines, total costs, age, location and format are checked by plain rules, not guessed by AI. Anything unclear is flagged for you.</p>
+    </li>
+    <li class="step step-clay">
+      <span class="step-num" aria-hidden="true">3</span>
+      <h3>You decide what to apply to</h3>
+      <p>Fit explanations quote your profile and the listing, and each opportunity links to its original source with its requirements, fees and open questions.</p>
+    </li>
+  </ol>
+</section>
+
+<section class="wrap collection" aria-labelledby="collection-title">
+  <div class="collection-text">
+    <h2 id="collection-title" class="section-title">A small, carefully checked collection</h2>
+    <p>The collection is hand-curated, not a complete list of every open call.</p>
+  </div>
+  <ul class="type-tiles">
+    {% for t in types_present %}
+      <li><a class="type-tile pattern-{{ t }}" href="{{ url_for('browse', type=t) }}"><span>{{ TYPE_LABELS[t] }}</span></a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

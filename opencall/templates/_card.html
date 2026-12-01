@@ -1,0 +1,37 @@
+{# One opportunity card. `item` comes from web.card(); `check` is optional.
+   The whole card is clickable through the title link (stretched link). #}
+{% macro opportunity_card(item, check=None) %}
+{% set l = item.listing %}
+<article class="card{% if item.closed %} is-closed{% endif %}">
+  <div class="card-art pattern-{{ l.type }}" aria-hidden="true">
+    <span class="card-type">{{ TYPE_LABELS[l.type] }}</span>
+    {% if item.closed %}<span class="badge badge-closed">Closed</span>
+    {% elif item.urgent %}<span class="badge badge-soon">{{ item.time_left }}</span>{% endif %}
+  </div>
+  <div class="card-body">
+    <p class="card-meta"><span class="visually-hidden">{{ TYPE_LABELS[l.type] }}, </span>{{ FORMAT_LABELS[l.format] }} · {{ l.organizer }}</p>
+    <h3 class="card-title"><a href="{{ url_for('opportunity', listing_id=l.id) }}">{{ l.title }}</a></h3>
+    <dl class="card-facts">
+      <div><dt>Deadline</dt><dd>{{ item.deadline }}<span class="time-left{% if item.closed %} closed{% endif %}">{{ item.time_left }}</span></dd></div>
+      <div><dt>To apply</dt><dd>{{ money(l.application_fee_usd, 'fee') }}</dd></div>
+      <div><dt>If selected</dt><dd>{% if l.cost_if_selected_usd %}Costs {% endif %}{{ money(l.cost_if_selected_usd, 'cost') }}</dd></div>
+      {% if l.award_usd %}<div><dt>Award</dt><dd>{{ money(l.award_usd, 'award') }}</dd></div>{% endif %}
+    </dl>
+    {% if item.fit %}
+      <div class="card-fit">
+        <p class="card-fit-label">Why it may fit</p>
+        <p>{{ item.fit.summary }}</p>
+      </div>
+    {% endif %}
+    {% if check %}
+      {% set reasons = check.excluded_because if check.status == 'excluded' else check.review_because %}
+      {% if reasons %}
+      <ul class="reasons reasons-{{ check.status }}" aria-label="{{ 'Why it doesn\'t fit' if check.status == 'excluded' else 'To check' }}">
+        {% for reason in reasons %}<li>{{ reason }}</li>{% endfor %}
+      </ul>
+      {% endif %}
+    {% endif %}
+    <p class="card-link" aria-hidden="true">View details <span>&rarr;</span></p>
+  </div>
+</article>
+{% endmacro %}

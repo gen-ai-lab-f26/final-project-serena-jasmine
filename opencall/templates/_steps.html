@@ -1,0 +1,18 @@
+{# Progress through the discovery flow. current: 1 (your work), 2 (preferences), 3 (results) or 4 (details). #}
+{% macro progress(current) %}
+{% set work_href = url_for('profile_page') if profile else url_for('portfolio') %}
+{% set steps = [('Your work', work_href, profile_approved), ('Preferences', url_for('discover'), has_prefs), ('Results', url_for('results') if has_prefs else None, has_prefs), ('Details', None, false)] %}
+<nav class="progress" aria-label="Progress">
+  <ol>
+    {% for label, href, done in steps %}
+      {% set n = loop.index %}
+      {% set state = 'is-current' if n == current else ('is-done' if done else 'is-next') %}
+      <li class="{{ state }}"{% if n == current %} aria-current="step"{% endif %}>
+        <span class="progress-num" aria-hidden="true">{% if state == 'is-done' %}&#10003;{% else %}{{ n }}{% endif %}</span>
+        {% if href and n != current %}<a href="{{ href }}">{{ label }}</a>{% else %}<span>{{ label }}</span>{% endif %}
+        {% if state == 'is-done' %}<span class="visually-hidden"> (done)</span>{% endif %}
+      </li>
+    {% endfor %}
+  </ol>
+</nav>
+{% endmacro %}
