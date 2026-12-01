@@ -2,7 +2,7 @@
 
 Log as you go. A check you ran beats a check you planned. Never invent a result, a tester or a quote, and label anything simulated or synthetic.
 
-**Current status:** Scope widened on Nov 30, 2026 from exhibitions only to six opportunity types (exhibitions, residencies, grants/fellowships, competitions/prizes, publications, commissions) for physical art and media. Rule-based filters (type, media, eligibility, deadline, total-cost budget) checked on synthetic listings on Nov 30 (`python3 tests/check.py`, 9/9 passed). The AI portfolio analysis, the baseline comparison and outside user tests have not been done yet.
+**Current status:** Scope widened on Nov 30, 2026 from exhibitions only to six opportunity types (exhibitions, residencies, grants/fellowships, competitions/prizes, publications, commissions) for physical art and media. Rule-based filters (type, media, eligibility, deadline, total-cost budget) checked on synthetic listings on Nov 30 (`python3 tests/check.py`, 9/9 passed). Jasmine's app step 1 (`jasmine_app.py`: preferences form and rule-based results, no AI) checked on Dec 1 with Streamlit's app tester (`python3 tests/check_jasmine_app.py`, 9/9 passed; synthetic artist answers, real listings). The AI portfolio analysis, the baseline comparison and outside user tests have not been done yet.
 
 ## 1. Baseline
 

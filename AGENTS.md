@@ -14,12 +14,15 @@ Your agent reads this file first. Keep it short and current.
 - **Install:** `python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt` (the filters need only the Python standard library for now)
 - **Run:** `python3 -m opencall.filters` (prints the rule-based filter results for an example artist profile; no interface yet)
 - **Check:** `python3 tests/check.py`
+- **Jasmine's app:** `streamlit run jasmine_app.py` (form and rule-based results; no AI yet). Check it with `python3 tests/check_jasmine_app.py`.
 
 ## Files
 
 - `data/opportunities.json`: curated real opportunities of all six types. Field meanings are in its `schema_notes`. Set `human_verified` to true only after a person checks the listing against its `source_url`. Use `review_flags` for problems that still need checking (they block the listing) and `source_notes` for problems a person has already reviewed (shown as notes only).
 - `opencall/filters.py`: rule-based checks (no AI) for opportunity type, media, eligibility, deadline and total-cost budget.
 - `tests/check.py`: checks matching `TEST_LOG.md` section 2, run on synthetic listings.
+- `jasmine_app.py`: Jasmine's Streamlit app (one of two team prototypes being compared).
+- `tests/check_jasmine_app.py`: fills in Jasmine's app form automatically and checks the results match the filters.
 
 ## Rules
 
