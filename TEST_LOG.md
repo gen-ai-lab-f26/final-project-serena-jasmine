@@ -2,13 +2,31 @@
 
 Log as you go. A check you ran beats a check you planned. Never invent a result, a tester or a quote, and label anything simulated or synthetic.
 
-**Current status:** Scope widened on Nov 30, 2026 from exhibitions only to six opportunity types (exhibitions, residencies, grants/fellowships, competitions/prizes, publications, commissions) for physical art and media. Rule-based filters (type, media, eligibility, deadline, total-cost budget) checked on synthetic listings on Nov 30 (`python3 tests/check.py`, 9/9 passed). The AI portfolio analysis, the baseline comparison and outside user tests have not been done yet.
+**Current status:** Scope widened on Nov 30, 2026 from exhibitions only to six opportunity types (exhibitions, residencies, grants/fellowships, competitions/prizes, publications, commissions) for physical art and media. Rule-based filters (type, media, eligibility, deadline, total-cost budget) checked on synthetic listings on Nov 30 (`python3 tests/check.py`, 9/9 passed). Jasmine's app step 1 (`jasmine_app.py`: preferences form and rule-based results, no AI) checked on Dec 1 with Streamlit's app tester (`python3 tests/check_jasmine_app.py`, 9/9 passed; synthetic artist answers, real listings). The AI portfolio analysis, the baseline comparison and outside user tests have not been done yet.
 
 **Nov 30, 2026 (Serena, branch `serena-mvp`):** Flask website added on top of the unchanged filters. Re-ran `tests/check.py` on Windows / Python 3.14.3: 9/9 passed. New website checks `tests/check_web.py`: 9/9 passed (synthetic technical checks, W1–W9 below; not user tests).
 
 **Nov 30, 2026 (Serena, branch `serena-mvp`):** Added artwork upload, manual and AI-drafted artist profiles, approval, and AI fit explanations through OpenRouter. New checks `tests/check_ai.py`: 11/11 passed (A1–A11 below). These use a FAKE AI transport with canned answers, so they test OpenCall's own validation and error handling, not a real model; no paid calls were made. `check.py` 9/9 and `check_web.py` 9/9 still pass. A real-model run, the AI-layer prompt-injection test against a real model, and cost measurement are still pending.
 
 **Dec 1, 2026 (Serena, branch `serena-mvp`):** Switched the AI provider from OpenRouter to the OpenAI API (official `openai` 3.61.0 library, Responses API, strict JSON output, `store=False`, default model `gpt-6-luna`). Profile, matching and grounding rules are unchanged. Updated the fake-response checks to OpenAI's response and error formats (added: refusals, `insufficient_quota`, content-policy errors) and re-ran all suites: `check.py` 9/9, `check_web.py` 9/9, `check_ai.py` 11/11. Still no real (paid) call has been made.
+
+**Dec 1, 2026, 2:41 PM ET (Serena, branch `serena-mvp`, after merging Jasmine's `main`):** Both prototypes kept side by side for comparison. Installed Streamlit 1.67.0 into the shared environment (Windows, Python 3.14.3) after a dry run showed it supports Python 3.14 and changes no existing package. All four suites run on the merged code:
+
+| Suite | What it covers | Kind of test | Result |
+| --- | --- | --- | --- |
+| `tests/check.py` | Shared rule-based filters | Synthetic listings | 9/9 passed |
+| `tests/check_jasmine_app.py` | Jasmine's Streamlit prototype | Synthetic artist answers, real listings | 9/9 passed |
+| `tests/check_web.py` | Serena's Flask prototype, pages | Synthetic answers, real listings | 9/9 passed |
+| `tests/check_ai.py` | Serena's prototype, uploads and AI steps | Simulated AI (fake OpenAI responses) | 11/11 passed |
+
+Launch checks: Serena's Flask app started and served the landing, browse, "your work", preferences and detail pages (HTTP 200; unknown listing 404; no server errors). Jasmine's Streamlit app started headless and answered its health check (HTTP 200).
+
+**What has not happened yet (do not report as done):**
+
+- **Real OpenAI API calls:** none. Every AI result above is simulated. Cost per run is not measured.
+- **AI-layer prompt-injection test against a real model:** not run.
+- **Outside user testing:** none (0 of 2–3 testers).
+- **Baseline comparisons (manual and plain chatbot):** not run.
 
 ## 1. Baseline
 
