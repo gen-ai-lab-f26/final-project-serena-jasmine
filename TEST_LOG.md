@@ -21,9 +21,74 @@ Log as you go. A check you ran beats a check you planned. Never invent a result,
 
 Launch checks: Serena's Flask app started and served the landing, browse, "your work", preferences and detail pages (HTTP 200; unknown listing 404; no server errors). Jasmine's Streamlit app started headless and answered its health check (HTTP 200).
 
+**Dec 1, 2026, evening ET (Serena, branch `serena-mvp`):** Redesigned Serena's prototype in an exhibition-catalogue style (self-hosted fonts, numbered index instead of cards, removed the code-drawn placeholder artwork). Behaviour unchanged; one check (A8) updated only for the new group names ("You can apply" / "Check first"). Re-ran all four suites: `check.py` 9/9, `check_jasmine_app.py` 9/9, `check_web.py` 9/9, `check_ai.py` 11/11 (AI still simulated). Layout check at 375, 800 and 1280 px wide on all 8 page types: no horizontal overflow; controls outside index rows at least 44 px tall. This is a technical check, not a user test.
+
+**Dec 1, 2026, late evening ET (Serena, branch `serena-mvp`):** Second redesign after feedback that the catalogue version was less legible and captivating than the first layout: poster tiles with large deadlines coloured by type, pill navigation, Grid / Index views for open calls, and six public-domain (CC0) artworks from the Art Institute of Chicago open-access collection, each credited with a link to its source. New check W10 (every displayed image has a credit, licence and https source, and is a readable image file): pass. Check W6 now matches "not published" case-insensitively (same intent: an unknown fee is never shown as free). Results: `check.py` 9/9, `check_jasmine_app.py` 9/9, `check_web.py` 10/10, `check_ai.py` 11/11 (AI simulated). Layout check at 375, 800 and 1440 px on 9 page types: no horizontal overflow after fixing the Index table on phones; no broken images. Technical checks, not user tests.
+
+**Dec 2, 2026 (Serena, branch `serena-live-ai`):** PR #1 merged into `main`; the uncommitted redesign was carried onto `serena-live-ai`. With the professor's approval to use a free AI API, switched the default AI provider to Google Gemini's free tier (`google-genai` 3.6.1, model `gemini-3.5-flash-lite`) behind a small provider layer; OpenAI is kept as an optional provider and is never used as a fallback. Fit explanations now also receive the artist's own goals. The consent screen now states Google's free-tier terms (content may be used to improve Google products and read by human reviewers; users must be 18+) and asks for an 18+ confirmation. Usage log now records provider, model, task, outcome, input/output/thinking tokens, latency, billing tier, actual cost and paid-tier equivalent; `tools/usage_report.py` summarises it.
+
+Results (all synthetic; fake AI clients; nothing sent to Google or OpenAI): `check.py` 9/9, `check_jasmine_app.py` 9/9, `check_web.py` 10/10, `check_ai.py` 11/11 (OpenAI provider; A6 updated because request text is now sent as a list of parts, A8 and A11 updated for the new neutral rate-limit message and cost fields), new `check_gemini.py` 10/10 (G1–G10 below).
+
+| # | Check | Result | Notes |
+| --- | --- | --- | --- |
+| G1 | Default provider and request shape | Pass | Gemini by default; JSON output with our schema; system rules sent; 2 images sent as JPEG bytes; profile still needs approval; flash-lite keeps its default thinking, other models get "low". |
+| G2 | No retries | Pass | Real client built with one attempt per call and a 60 s timeout, so failed calls don't spend extra free quota. |
+| G3 | Response parsing | Pass | Hidden "thinking" text ignored but counted; non-JSON, cut-off (MAX_TOKENS), empty and blocked (SAFETY, IMAGE_SAFETY, prompt blocked) answers rejected with plain messages. |
+| G4 | Errors and free-tier limits | Pass | Bad key, free tier unavailable, 403, unknown model, per-minute 429, daily-quota 429 ("resets at midnight Pacific"), 500/503, 504, network timeout and connection failure each map to a plain message; key never shown. |
+| G5 | No fallback | Pass | With Gemini selected and no Gemini key, the OpenAI key is never used; an unknown provider is "not configured"; a quota error is not retried elsewhere. |
+| G6 | Web flow: consent, 18+, manual mode | Pass | Upload page shows Google's free-tier terms; nothing is sent without the 18+ box; profile drafted when both boxes are ticked; on daily quota the page explains and manual mode still works. |
+| G7 | IDs, injection (adversarial), goals | Pass | Invented, excluded and injected answers dropped (3 of 4 kept out); excluded listings not in the request; the artist's goals are in the request; allowed IDs enforced in the schema. |
+| G8 | Local rate guard | Pass | With a cap of 2 per minute, the 3rd call is refused before leaving the computer; default cap 10/min on the free tier. |
+| G9 | Usage log, numbers only | Pass | Provider, model, tokens (1000/200/50), billing "free", actual cost $0.00, paid-tier equivalent, latency, hashed run id; outcomes logged for quota and local-limit errors; no statement, image data, key or AI text in the log. |
+| G10 | Usage report | Pass | Counts full runs (profile + fit both succeeded), averages time and cost, lists errors. |
+
+**Dec 2, 2026, 4:29 PM ET: first REAL AI run (Gemini free tier), technical test, not a user test.** `tools/ai_smoke_test.py`, model `gemini-3.5-flash-lite`, billing tier free. Input: one public-domain image (Mondrian, Art Institute of Chicago, CC0), a SYNTHETIC artist statement, SYNTHETIC preferences (painting, NYC, age 21, $40 budget) and goals (artistic alignment, creative community), and the 10 real listings. The draft profile was approved by the script for this test only.
+
+| Step | Result | Tokens (in / out / thinking) | Time | Actual cost | Paid-tier equivalent |
+| --- | --- | --- | --- | --- | --- |
+| Profile from 1 image | OK: 4 observations, 2 themes, 2 interests, 3 uncertainties, media "painting"; observations stayed descriptive, interpretations worded tentatively, nothing about personal traits | 1,421 / 236 / 0 | 4.39 s | $0.00 | $0.001016 |
+| Fit explanations | OK: rules sent 6 candidates (2 eligible, 4 needs review); 4 excluded listings never sent; 5 explanations returned, 5 kept, 0 dropped; every listing ID valid; no explanation for an excluded listing | 1,559 / 928 / 0 | 3.09 s | $0.00 | $0.002788 |
+| Full run | 2 calls, 4,144 tokens, 7.48 s of AI time | | | $0.00 | $0.003804 |
+
+After the key was added, `check_ai.py` A11 failed (10/11) because the test picked up the developer's own `.env` setting `OPENCALL_BILLING=free`. Fixed the test setup to ignore personal `.env` settings (as `check_gemini.py` already did) and re-ran all five suites: 9/9, 9/9, 10/10, 11/11, 10/10.
+
+**Problems observed in the real output (to fix next):**
+1. Weak evidence passed validation: every explanation quoted the bare word "painting" (the media list) and the whole artist statement as "profile evidence". The word-for-word check accepts any match of 3+ characters, so a one-word quote counts as grounding.
+2. One summary added a detail not in the profile ("neutral tones" for light and shadow; the profile says primary colour on white). Summary text itself is not checked against sources.
+3. One summary mentioned "career goals" and "financial assistance", which the artist did not choose (goals were artistic alignment and creative community), against prompt rule 8.
+4. Some "listing evidence" was not about fit ("Only the first 40 applications per category are accepted.", "Jan 4, 2027 is the deadline…"), though rule 1 says not to discuss deadlines or eligibility.
+
+**Fix attempt 1 (Dec 2, 4:33 PM ET).** Code checks (`opencall/matching.py`): evidence quotes must be at least 3 words and not just media words; listing quotes about fees, deadlines, application limits or eligibility are dropped; a summary naming a goal the artist didn't choose (career, exposure, funding, recognition, first steps, community) is dropped. Prompt: the same rules, plus "describe the work only with what the profile says". New check G11 (built from the four real problems): pass. Two test quotes in A5 and A10 lengthened from two to three words for the new rule. Suites: 9/9, 9/9, 10/10, 11/11, 11/11.
+
+**Retest, REAL, same inputs as the first run (Gemini free tier, 4:33 PM ET): fix attempt 1 FAILED (overcorrected).**
+
+| Step | Result | Tokens (in / out) | Time | Actual cost | Paid-tier equivalent |
+| --- | --- | --- | --- | --- | --- |
+| Profile from 1 image | OK | 1,421 / 295 | 3.04 s | $0.00 | $0.001164 |
+| Fit explanations | Model returned an EMPTY list for all 6 candidates; 0 dropped by our checks | 1,717 / 8 | 1.21 s | $0.00 | $0.000535 |
+
+The stricter prompt made the model decline every listing, so the artist would get no fit explanations. Our code didn't remove anything; the model itself returned none. The four original problems are now blocked by code (G11), but the prompt change needs another attempt. This is one real run of one model; results may vary between runs.
+
+**Fix attempt 2 (Dec 2, 4:34 PM ET).** Kept all fix-1 code checks. Rewrote the fit prompt to say what to include first ("include every listing that has at least one genuine artistic connection… return an empty list only if no listing connects at all"), with the evidence and goal rules as short instructions and the restrictions as boundaries. G11's prompt check updated to the new wording. Suites: 9/9, 9/9, 10/10, 11/11, 11/11.
+
+**Two REAL retests, same inputs (Gemini free tier, `gemini-3.5-flash-lite`): fix attempt 2 PASSED on both runs.**
+
+| Run | Profile (tokens in/out, time) | Fit: explanations kept / dropped | Fit tokens in/out, time | Actual cost | Paid-tier equivalent (run) |
+| --- | --- | --- | --- | --- | --- |
+| Retest A, 4:34 PM | 1,421/234, 2.71 s | 3 kept / 1 dropped by our checks | 1,641/558, 4.45 s | $0.00 | $0.002898 |
+| Retest B, 4:34 PM | 1,421/256, 2.77 s | 6 kept / 0 dropped | 1,657/1,061, 3.30 s | $0.00 | $0.004216 |
+
+Checked against the four problems from the first run:
+1. Weak evidence: fixed in both runs. Every quote was a specific phrase of 3+ words (e.g. "geometric abstract paintings about balance", "grid of thick black horizontal and vertical lines"); no bare "painting".
+2. Invented details: none seen. Descriptive words in summaries (e.g. "neutral space") came from that run's approved profile draft.
+3. Goals not chosen: none in summaries; only "creative community", which was chosen. One *consideration* (not a summary) in Retest A mentioned "how the funds support your painting practice" for a grant; considerations are not checked for goal words.
+4. Off-topic listing evidence: no fees or deadlines quoted. One borderline quote remained: "Work must be ready to hang" (a logistics detail, not caught by the filter).
+
+Other observations: results varied between runs (3 vs 6 explanations for the same input); every explanation used a valid candidate ID; no excluded listing was explained. Across all 4 real runs so far: 8 calls, 0 errors, mean 3,958 tokens and 6.24 s of AI time per run, $0.00 actual cost, mean paid-tier equivalent $0.003154 per run. These are technical runs with a public-domain image and a synthetic artist, not user tests.
+
 **What has not happened yet (do not report as done):**
 
-- **Real OpenAI API calls:** none. Every AI result above is simulated. Cost per run is not measured.
+- **Real AI calls:** 4 full runs (8 calls) on Gemini's free tier, above, all with the same synthetic input. No OpenAI call. Ten *representative* runs (varied artworks and preferences) for the cost section are not done yet.
 - **AI-layer prompt-injection test against a real model:** not run.
 - **Outside user testing:** none (0 of 2–3 testers).
 - **Baseline comparisons (manual and plain chatbot):** not run.
@@ -98,10 +163,21 @@ No request reached any AI service in these checks (first run Nov 30 against Open
 
 ## 4. One real failure, and the fix
 
-- **What broke:** [Pending real testing]
-- **How we found it:**
-- **What we changed:**
-- **How we checked the fix:**
+**Type of failure:** a technical failure found with REAL AI calls (Google Gemini free tier, `gemini-3.5-flash-lite`) using a public-domain image (Mondrian, Art Institute of Chicago, CC0) and a SYNTHETIC artist profile and preferences. It is **not** an outside user-testing observation; outside tests are still pending (section 3).
+
+- **What broke (first real run, Dec 2, 2026, 4:29 PM ET):** the artistic-fit explanations passed all our checks but were weaker than they looked. Four problems:
+  1. *Weak evidence.* Every explanation quoted the bare word "painting" and the whole artist statement as "profile evidence". Our word-for-word check accepted any match of three or more characters, so a single word counted as grounding.
+  2. *An invented detail.* One summary described the work with "neutral tones", which wasn't in the profile (it said primary colour on white).
+  3. *An unchosen goal.* One summary cited "career goals" and "financial assistance"; the artist had chosen only "Work that fits my artistic interests" and "Creative community".
+  4. *Logistics as evidence.* Some "listing evidence" was about logistics rather than fit ("Only the first 40 applications per category are accepted.", "Jan 4, 2027 is the deadline for print consideration.").
+- **How we found it:** by reading the real output of `tools/ai_smoke_test.py` line by line. The fake-response tests could not catch it because they only contain answers we wrote ourselves.
+- **What we changed, fix attempt 1 (unsuccessful):** added code checks in `opencall/matching.py` (evidence quotes must be 3+ words and not just media words; listing quotes about fees, deadlines, application limits or eligibility are dropped; a summary naming an unchosen goal is dropped) and added the same rules to the AI prompt as extra restrictions. **Result of the real retest (4:33 PM ET): the model returned an empty list for all six candidates** (8 output tokens; our checks dropped nothing). The prompt still said "returning an empty list is fine" while adding several hard rules, so the model took the safe option of explaining nothing, which is worse for an artist than the original output.
+- **What we changed, fix attempt 2 (successful):** kept every fix-1 code check, and rewrote the prompt to say what to include first ("include every listing that has at least one genuine artistic connection… return an empty list only if no listing connects at all"), with the evidence and goal rules as short "how to write each entry" instructions and the restrictions as boundaries. The code checks remain the safety net; the prompt no longer pushes the model toward silence.
+- **How we checked the fix:** new fake-response check G11 (built from the four real problem answers: all blocked) plus all five suites (9/9, 9/9, 10/10, 11/11, 11/11), then **two real retests with the same inputs** (4:34 PM ET):
+  - Retest A: 3 explanations kept, 1 dropped by our checks; fit step 1,641/558 tokens, 4.45 s; $0.00 actual, $0.002898 paid-tier equivalent for the run.
+  - Retest B: 6 explanations kept, 0 dropped; fit step 1,657/1,061 tokens, 3.30 s; $0.00 actual, $0.004216 paid-tier equivalent for the run.
+  - Problem 1: fixed in both (every quote a specific 3+ word phrase, no bare "painting"). Problem 2: none seen. Problem 3: none in summaries (only the chosen "creative community"). Problem 4: no fees or deadlines quoted; one borderline logistics quote remained ("Work must be ready to hang").
+  - In every run, all explained listings were valid candidates and no excluded listing was explained.
 
 ## 5. Known limits
 
@@ -113,6 +189,12 @@ No request reached any AI service in these checks (first run Nov 30 against Open
 - No commission listings yet: none open in NYC or online were found on Nov 30, 2026.
 - Unknown eligibility must be confirmed with the organizer.
 - The product will not submit applications, guarantee acceptance, or predict artistic success.
+- AI fit coverage varies between identical inputs: the same artwork, profile and preferences produced 3 explanations in one real run and 6 in another (Dec 2). Listings without an explanation still appear in their rule-based group.
+- Goal checking is incomplete: summaries are checked for goals the artist didn't choose, but the "considerations" side notes are not (one mentioned how grant "funds" would be used).
+- Some logistical requirements can still pass as artistic evidence: the filter catches fees, deadlines, application limits and eligibility wording, but not every logistics phrase (e.g. "Work must be ready to hang" passed).
+- The AI's description of the work isn't checked against the profile beyond the quoted evidence; an invented detail in a summary would not be caught by code (none was seen after fix 2).
+- All four real AI runs so far used the same public-domain artwork and the same synthetic profile, preferences and goals. Results with other media, real artists' work and other preferences are untested.
+- On Gemini's free tier, Google may use submitted content to improve its products and human reviewers may read it; users must be 18+; free rate limits are not published for this model.
 
 6. Cost measurement
 

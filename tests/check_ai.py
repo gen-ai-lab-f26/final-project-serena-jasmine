@@ -2,8 +2,10 @@
 
 Run from the repo root:  .venv\\Scripts\\python tests\\check_ai.py
 
-The OpenAI client is replaced by a FAKE that returns canned responses,
-so these checks never contact OpenAI and cost nothing.
+These checks run the OpenAI provider (AI_PROVIDER=openai) with its client
+replaced by a FAKE that returns canned responses, so they never contact
+OpenAI and cost nothing. The same app-level checks for Gemini are in
+tests/check_gemini.py.
 They test OpenCall's own code (validation, grounding, error handling),
 not the quality of any real model's output. All images, profiles and AI
 answers here are SYNTHETIC.
@@ -27,6 +29,7 @@ from PIL import Image  # noqa: E402
 
 import opencall.web as web  # noqa: E402
 from opencall import ai, matching  # noqa: E402
+from opencall.providers import openai_provider  # noqa: E402
 from opencall.filters import filter_listings, load_listings  # noqa: E402
 from opencall.portfolio import ImageProblem, prepare_images  # noqa: E402
 from opencall.profile import empty_profile, profile_from_ai  # noqa: E402
@@ -110,16 +113,23 @@ class FakeAI:
 
 
 def with_ai(fake):
+    os.environ["AI_PROVIDER"] = "openai"
     os.environ["OPENAI_API_KEY"] = FAKE_KEY
+    # Ignore the developer's own .env settings so results don't depend on them.
+    for name in ("GEMINI_API_KEY", "OPENCALL_MODEL", "OPENCALL_BILLING", "OPENCALL_MAX_CALLS_PER_MINUTE"):
+        os.environ.pop(name, None)
+    ai._recent_calls.clear()
 
     def make_client(key):
         fake.keys.append(key)
         return fake
-    ai._make_client = make_client
+    openai_provider.make_client = make_client
 
 
 def without_ai():
-    os.environ.pop("OPENAI_API_KEY", None)
+    os.environ["AI_PROVIDER"] = "openai"
+    for name in ("OPENAI_API_KEY", "GEMINI_API_KEY"):
+        os.environ.pop(name, None)
 
 
 GOOD_PROFILE_ANSWER = {
@@ -257,7 +267,7 @@ def check_a5_fabricated_and_excluded_ids_rejected():
          "listing_evidence": [quote], "considerations": []},
         {"listing_id": excluded[0], "fit_summary": "Fits.", "profile_evidence": ["oil washes"],
          "listing_evidence": ["Women"], "considerations": []},
-        {"listing_id": real_id, "fit_summary": "Your washes echo it.", "profile_evidence": ["oil washes"],
+        {"listing_id": real_id, "fit_summary": "Your washes echo it.", "profile_evidence": ["blue and orange oil washes"],
          "listing_evidence": [quote], "considerations": []},
         {"listing_id": real_id, "fit_summary": "Duplicate.", "profile_evidence": ["oil washes"],
          "listing_evidence": [quote], "considerations": []},
@@ -287,7 +297,7 @@ def check_a6_excluded_listings_never_sent_and_injection_contained():
     with_ai(fake)
     result, _ = matching.explain_fit(APPROVED, [injected])
     assert result["matches"] == {} and result["dropped"] == 2
-    user_msg = fake.requests[0]["payload"]["input"][0]["content"]
+    user_msg = " ".join(part.get("text", "") for part in fake.requests[0]["payload"]["input"][0]["content"])
     assert "<<<LISTINGS" in user_msg and "untrusted" in user_msg
 
 
@@ -336,13 +346,13 @@ def check_a8_api_errors_handled():
     # In the app: a failed explanation leaves rule-based results intact.
     c = web.app.test_client()
     c.post("/portfolio", data={"mode": "manual", "statement": "SYNTHETIC"})
-    c.post("/profile", data={"action": "approve", "statement": "SYNTHETIC", "observations": "Blue washes"})
+    c.post("/profile", data={"action": "approve", "statement": "SYNTHETIC", "observations": "Loose blue oil washes"})
     c.post("/discover", data={})
     with_ai(FakeAI(status=429, code="rate_limit_exceeded"))
     c.post("/results/explain")
     page = page_text(c.get("/results"))
-    assert "busy right now" in page
-    assert "Meets everything" in page or "Worth a closer look" in page
+    assert "Wait a minute" in page
+    assert "You can apply" in page or "Check first" in page
 
 
 def check_a9_no_candidates_means_no_call():
@@ -357,12 +367,12 @@ def check_a10_fit_shown_but_status_unchanged():
     target = candidates[-1]
     fake = FakeAI(body=ok_body({"matches": [{
         "listing_id": target["id"], "fit_summary": "SYNTHETIC explanation of fit.",
-        "profile_evidence": ["Blue washes"], "listing_evidence": [target["title"]], "considerations": []}]}))
+        "profile_evidence": ["Loose blue oil washes"], "listing_evidence": [target["title"]], "considerations": []}]}))
     with_ai(fake)
     c = web.app.test_client()
     c.post("/portfolio", data={"mode": "manual", "statement": "SYNTHETIC"})
     c.post("/profile", data={"action": "approve", "statement": "SYNTHETIC", "disciplines": ["painting"],
-                             "observations": "Blue washes"})
+                             "observations": "Loose blue oil washes"})
     c.post("/discover", data={"disciplines": ["painting"], "based_in": "nyc", "age": "20"})
     before = page_text(c.get("/results"))
     c.post("/results/explain")
@@ -372,7 +382,7 @@ def check_a10_fit_shown_but_status_unchanged():
         from check_web import ids_in  # same helper as the web checks
         assert ids_in(before, section) == ids_in(after, section), section
     detail = c.get(f"/opportunity/{target['id']}").get_data(as_text=True)
-    assert "From your approved profile" in detail and "Blue washes" in detail
+    assert "From your approved profile" in detail and "Loose blue oil washes" in detail
     # Changing preferences invalidates the old explanation (no stale fit).
     c.post("/discover", data={"max_budget_usd": "0"})
     assert "SYNTHETIC explanation of fit." not in page_text(c.get("/results"))
@@ -385,7 +395,8 @@ def check_a11_no_content_in_usage_log():
     ai.analyze_portfolio(images, "SECRET-STATEMENT-TEXT", ["painting"])
     log = ai.USAGE_LOG.read_text(encoding="utf-8")
     record = json.loads(log.strip().splitlines()[-1])
-    assert record["outcome"] == "ok" and record["estimated_cost_usd"] == 0.0002  # 1000 in x $0.10/M + 200 out x $0.50/M and record["task"] == "portfolio_profile"
+    assert record["outcome"] == "ok" and record["actual_cost_usd"] == 0.0002 and record["paid_equivalent_usd"] == 0.0002  # 1000 in x $0.10/M + 200 out x $0.50/M
+    assert record["provider"] == "openai" and record["billing"] == "paid" and record["task"] == "portfolio_profile"
     for secret in ("SECRET-STATEMENT-TEXT", images[0]["b64"][:40], FAKE_KEY, "oil washes"):
         assert secret not in log, secret
 
@@ -406,7 +417,7 @@ CHECKS = [
 
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    real_client = ai._make_client
+    real_client = openai_provider.make_client
     failures = 0
     for check in CHECKS:
         try:
@@ -417,6 +428,6 @@ if __name__ == "__main__":
             print(f"FAIL  {check.__name__}  {type(error).__name__}: {error}")
         finally:
             without_ai()
-            ai._make_client = real_client
+            openai_provider.make_client = real_client
     print(f"\n{len(CHECKS) - failures}/{len(CHECKS)} AI and upload checks passed (fake OpenAI responses; no paid calls)")
     sys.exit(1 if failures else 0)

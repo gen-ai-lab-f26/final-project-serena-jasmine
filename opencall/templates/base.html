@@ -4,20 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}OpenCall{% endblock %}</title>
-  <meta name="description" content="OpenCall helps emerging visual artists find exhibitions, residencies, grants, competitions and publications they can actually apply to.">
+  <meta name="description" content="OpenCall helps emerging visual artists find exhibitions, residencies, grants and publications they can actually apply to.">
+  <link rel="preload" href="{{ url_for('static', filename='fonts/inter-variable-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ url_for('static', filename='opencall.css') }}">
 </head>
-<body class="{% block body_class %}{% endblock %}">
+<body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
-    <div class="wrap header-inner">
-      <a class="wordmark" href="{{ url_for('landing') }}" aria-label="OpenCall home">opencall<span aria-hidden="true">.</span></a>
+    <div class="wrap">
+      <a class="wordmark" href="{{ url_for('landing') }}" aria-label="OpenCall, home">opencall<sup aria-hidden="true">®</sup></a>
       <nav aria-label="Main">
-        <ul class="nav">
-          <li><a href="{{ url_for('portfolio') }}" {% if request.endpoint in ('portfolio', 'profile_page', 'discover') %}aria-current="page"{% endif %}>Discover opportunities</a></li>
-          <li><a href="{{ url_for('browse') }}" {% if request.endpoint == 'browse' %}aria-current="page"{% endif %}>Browse</a></li>
-          {% if has_prefs %}<li><a href="{{ url_for('results') }}" {% if request.endpoint == 'results' %}aria-current="page"{% endif %}>Your results</a></li>{% endif %}
-          <li><a href="{{ url_for('landing') }}#how">About</a></li>
+        <ul class="pills">
+          <li><a class="pill" href="{{ url_for('browse') }}" {% if request.endpoint == 'browse' %}aria-current="page"{% endif %}>Open calls</a></li>
+          <li><a class="pill" href="{{ url_for('portfolio') }}" {% if request.endpoint in ('portfolio', 'profile_page', 'discover') %}aria-current="page"{% endif %}>Find yours</a></li>
+          {% if has_prefs %}<li><a class="pill" href="{{ url_for('results') }}" {% if request.endpoint == 'results' %}aria-current="page"{% endif %}>Your results</a></li>{% endif %}
+          <li><a class="pill" href="{{ url_for('landing') }}#how">About</a></li>
         </ul>
       </nav>
     </div>
@@ -28,9 +29,12 @@
   </main>
 
   <footer class="site-footer">
-    <div class="wrap footer-inner">
-      <p class="footer-mark">opencall.</p>
-      <p>A student project for emerging visual artists. Listings are checked by hand against their original source, but details can change. Always confirm on the organizer's own page before you apply or pay a fee.</p>
+    <div class="wrap">
+      <p><strong>opencall</strong> · a student project for emerging visual artists</p>
+      <div>
+        <p>Every call is checked by hand against its original listing, but details change: the organizer's page is always the final word. OpenCall never applies, pays or sends anything for you.</p>
+        {% block footer_extra %}{% endblock %}
+      </div>
     </div>
   </footer>
 </body>

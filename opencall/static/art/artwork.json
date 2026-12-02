@@ -1,4 +1,53 @@
 {
-  "how_to": "Only add artwork the team owns or has written permission to show publicly. Put each image file in this folder (opencall/static/art/), then add an entry below. Up to 4 are shown on the landing page, in order. 'alt' describes the image for screen readers; 'credit' is shown under the grid. Example entry: {\"file\": \"painting.jpg\", \"alt\": \"Abstract painting with red and blue brushwork\", \"credit\": \"Artist Name, Title, 2026\"}",
-  "artwork": []
+  "how_to": "Only list images the team owns, has written permission from the artist to show, or that the source marks public domain / openly licensed. Each entry needs file, alt, credit, license and source_url. Entries missing any of these, or whose file is missing, are not shown.",
+  "artwork": [
+    {
+      "file": "kandinsky-improvisation-30.jpg",
+      "alt": "Abstract painting crowded with bright colour: yellow, blue, red and green shapes crossed by dark lines, with two small cannons at lower right.",
+      "credit": "Vasily Kandinsky, Improvisation No. 30 (Cannons), 1913. Oil on canvas. Art Institute of Chicago",
+      "medium": "Painting",
+      "license": "Public domain (CC0), Art Institute of Chicago open access",
+      "source_url": "https://www.artic.edu/artworks/8991"
+    },
+    {
+      "file": "toulouse-lautrec-at-the-concert.jpg",
+      "alt": "Lithographic poster of a woman in a wide hat and a man in a top hat seated at a concert, in black, cream and coral tones.",
+      "credit": "Henri de Toulouse-Lautrec, At the Concert, 1896. Colour lithograph. Art Institute of Chicago",
+      "medium": "Print and poster",
+      "license": "Public domain (CC0), Art Institute of Chicago open access",
+      "source_url": "https://www.artic.edu/artworks/18161"
+    },
+    {
+      "file": "stieglitz-hand-of-man.jpg",
+      "alt": "Black-and-white photograph of a steam locomotive trailing smoke across a wide rail yard under a hazy sky.",
+      "credit": "Alfred Stieglitz, The Hand of Man, 1902, printed 1920/39. Gelatin silver print. Art Institute of Chicago",
+      "medium": "Photography",
+      "license": "Public domain (CC0), Art Institute of Chicago open access",
+      "source_url": "https://www.artic.edu/artworks/66303"
+    },
+    {
+      "file": "mondrian-lozenge-composition.jpg",
+      "alt": "A square canvas turned on its point, divided by black lines into white, yellow, black and blue fields.",
+      "credit": "Piet Mondrian, Lozenge Composition with Yellow, Black, Blue, Red, and Gray, 1921. Oil on canvas. Art Institute of Chicago",
+      "medium": "Painting",
+      "license": "Public domain (CC0), Art Institute of Chicago open access",
+      "source_url": "https://www.artic.edu/artworks/109819"
+    },
+    {
+      "file": "seurat-trees-study.jpg",
+      "alt": "Soft black crayon drawing of tree trunks and a grassy bank fading into mist.",
+      "credit": "Georges Seurat, Trees (study for La Grande Jatte), 1884. Black Conté crayon on paper. Art Institute of Chicago",
+      "medium": "Drawing",
+      "license": "Public domain (CC0), Art Institute of Chicago open access",
+      "source_url": "https://www.artic.edu/artworks/154022"
+    },
+    {
+      "file": "kesa-textile-edo.jpg",
+      "alt": "Long rectangular Buddhist mantle of dark woven silk with a dense gold pattern and small square patches near each corner.",
+      "credit": "Kesa (Buddhist priest's mantle), Japan, Edo period, late 18th century. Textile. Art Institute of Chicago",
+      "medium": "Textile",
+      "license": "Public domain (CC0), Art Institute of Chicago open access",
+      "source_url": "https://www.artic.edu/artworks/5562"
+    }
+  ]
 }

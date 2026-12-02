@@ -29,7 +29,7 @@ from opencall.profile import (
     LIST_FIELDS, MAX_STATEMENT, clean_disciplines, empty_profile, has_content, update_from_form,
 )
 
-# Read OPENAI_API_KEY (and optional OPENCALL_MODEL) from the repo's .env.
+# Read AI_PROVIDER, GEMINI_API_KEY / OPENAI_API_KEY and optional OPENCALL_MODEL from the repo's .env.
 # Values already set in the environment win.
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
@@ -59,14 +59,7 @@ LOCATION_LABELS = {"nyc": "New York City", "us": "Elsewhere in the U.S.",
                    "international": "Outside the U.S."}
 OPEN_TO_LABELS = {"worldwide": "Artists anywhere", "us": "U.S.-based artists",
                   "nyc": "NYC-based artists", "not_stated": "Not stated by the source"}
-GOALS = {
-    "artistic_alignment": "Work that fits my artistic interests",
-    "exposure": "Professional exposure",
-    "community": "Creative community",
-    "funding": "Funding for my work",
-    "first_steps": "A low-pressure first opportunity",
-    "recognition": "Recognition or awards",
-}
+from opencall.profile import GOALS  # noqa: E402  (shared with matching.py)
 
 # The label dicts must cover exactly what the filters accept.
 assert set(TYPE_LABELS) == TYPES and set(TYPE_ORDER) == TYPES
@@ -85,18 +78,21 @@ ART_DIR = Path(__file__).resolve().parent / "static" / "art"
 
 
 def load_artwork():
-    """Landing-page artwork the team owns or has permission to show.
+    """Artwork the site may show: owned by the team, shown with the artist's
+    permission, or openly licensed / public domain at its source.
 
-    Listed in static/art/artwork.json. Entries whose image file is missing
-    are skipped, and empty slots fall back to OpenCall's own abstract tiles.
+    Listed in static/art/artwork.json. An entry is used only if it has a
+    file, alt text, credit, licence and source link, and the file exists.
     """
     try:
         entries = json.loads((ART_DIR / "artwork.json").read_text(encoding="utf-8"))["artwork"]
     except (OSError, ValueError, KeyError):
         return []
     usable = []
-    for entry in entries[:4]:
-        if (isinstance(entry, dict) and entry.get("file") and entry.get("alt") and entry.get("credit")
+    for entry in entries[:8]:
+        if (isinstance(entry, dict)
+                and all(entry.get(k) for k in ("file", "alt", "credit", "license", "source_url"))
+                and str(entry["source_url"]).startswith("https://")
                 and "/" not in entry["file"] and "\\" not in entry["file"]
                 and (ART_DIR / entry["file"]).is_file()):
             usable.append(entry)
@@ -198,12 +194,12 @@ def money(value, kind="fee"):
 
 def time_left(deadline, today):
     if deadline is None:
-        return "No deadline published"
+        return "no deadline published"
     days = (date.fromisoformat(deadline) - today).days
     if days < 0:
-        return "Closed"
+        return "closed"
     if days == 0:
-        return "Closes today"
+        return "closes today"
     if days == 1:
         return "1 day left"
     if days < 60:
@@ -215,7 +211,25 @@ def nice_date(iso):
     if not iso:
         return "Not published"
     d = date.fromisoformat(iso)
-    return f"{d.strftime('%b')} {d.day}, {d.year}"
+    return f"{d.day} {d.strftime('%b')} {d.year}"
+
+
+def short_date(iso):
+    if not iso:
+        return "—"
+    d = date.fromisoformat(iso)
+    return f"{d.day} {d.strftime('%b')}"
+
+
+NUMBER_WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+                "eleven", "twelve"]
+
+
+def number_word(n):
+    return NUMBER_WORDS[n] if 0 <= n < len(NUMBER_WORDS) else str(n)
+
+
+ROMAN = ["", "i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x"]
 
 
 def is_closed(listing, today):
@@ -273,7 +287,7 @@ def current_profile():
 app.jinja_env.globals.update(
     TYPE_LABELS=TYPE_LABELS, DISCIPLINE_LABELS=DISCIPLINE_LABELS,
     FORMAT_LABELS=FORMAT_LABELS, OPEN_TO_LABELS=OPEN_TO_LABELS,
-    money=money, nice_date=nice_date,
+    money=money, nice_date=nice_date, short_date=short_date, number_word=number_word, ROMAN=ROMAN,
 )
 
 
@@ -282,7 +296,7 @@ def inject_session_state():
     profile = current_profile()
     return {"has_prefs": "prefs" in session, "profile": profile,
             "profile_approved": bool(profile and profile["approved"]),
-            "ai_ready": ai.is_configured()}
+            "ai_ready": ai.is_configured(), "ai_label": ai.provider_label()}
 
 
 # ------------------------------------------------------- your work (step 1)
@@ -311,11 +325,16 @@ def portfolio():
         elif request.form.get("consent") != "yes":
             errors.append("Please tick the box to confirm you agree to send your images to the AI service, "
                           "or choose to write your profile yourself.")
+        elif ai.requires_adult() and request.form.get("adult") != "yes":
+            errors.append("This AI service may only be used by people aged 18 or over. "
+                          "Please confirm your age, or write your profile yourself.")
         else:
+            state(create=True)  # so this run's calls share one (hashed) session id
             files = [(f.filename, f.read()) for f in request.files.getlist("images")]
             try:
                 images = prepare_images(files)
-                profile, _usage = ai.analyze_portfolio(images, statement, disciplines)
+                profile, _usage = ai.analyze_portfolio(images, statement, disciplines,
+                                                        run=ai.run_id(session.get("sid")))
             except ImageProblem as problem:
                 errors.append(str(problem))
             except ai.AIError as error:
@@ -336,7 +355,8 @@ def render_portfolio(values, errors):
     return render_template("portfolio.html", values=values, errors=errors,
                            disciplines=sorted(DISCIPLINES, key=list(DISCIPLINE_LABELS).index),
                            max_files=MAX_FILES, max_mb=MAX_BYTES // (1024 * 1024),
-                           model=ai.model_name())
+                           model=ai.model_name(), consent_points=ai.consent_points(),
+                           requires_adult=ai.requires_adult(), ai_label=ai.provider_label())
 
 
 @app.route("/profile", methods=["GET", "POST"])
@@ -376,9 +396,12 @@ def landing():
     open_now = [l for l in LISTINGS if not is_closed(l, today)]
     types_present = [t for t in TYPE_ORDER if any(l["type"] == t for l in open_now)]
     verified = [l["verified_on"] for l in LISTINGS if l["human_verified"]]
+    closing = sorted(open_now, key=lambda l: l["deadline"] or "9999-12-31")[:5]
+    counts = {t: sum(1 for l in open_now if l["type"] == t) for t in TYPE_ORDER}
     return render_template(
         "landing.html", open_count=len(open_now), total=len(LISTINGS),
-        types_present=types_present, artwork=load_artwork(),
+        types_present=types_present, artwork=load_artwork(), counts=counts,
+        closing=[card(l, today) for l in closing],
         last_verified=nice_date(max(verified)) if verified else None,
     )
 
@@ -393,7 +416,8 @@ def browse():
     shown.sort(key=lambda l: (is_closed(l, today), l["deadline"] or "9999-12-31"))
     counts = {t: sum(1 for l in LISTINGS if l["type"] == t) for t in TYPE_ORDER}
     cards = [card(l, today) for l in shown]
-    return render_template("browse.html", cards=cards, chosen=chosen,
+    view = "index" if request.args.get("view") == "index" else "grid"
+    return render_template("browse.html", cards=cards, chosen=chosen, view=view,
                            counts=counts, type_order=TYPE_ORDER)
 
 
@@ -479,7 +503,9 @@ def explain():
     ids = candidate_ids(groups)
     entry = {"key": fit_key(profile, ids), "model": ai.model_name()}
     try:
-        result, usage = matching.explain_fit(profile, [BY_ID[i] for i in ids])
+        goals = [GOALS[g] for g in prefs.get("goals") or [] if g in GOALS]
+        result, usage = matching.explain_fit(profile, [BY_ID[i] for i in ids], goals=goals,
+                                             run=ai.run_id(session.get("sid")))
         entry["result"] = result
         entry["model"] = (usage or {}).get("model") or entry["model"]
     except ai.AIError as error:
@@ -542,4 +568,22 @@ def card(listing, today):
         "urgent": days is not None and 0 <= days <= 14,
         "time_left": time_left(listing["deadline"], today),
         "deadline": nice_date(listing["deadline"]),
+        "deadline_short": short_date(listing["deadline"]),
+        "day": date.fromisoformat(listing["deadline"]).day if listing["deadline"] else None,
+        "month": date.fromisoformat(listing["deadline"]).strftime("%b") if listing["deadline"] else None,
+        "month_long": date.fromisoformat(listing["deadline"]).strftime("%B") if listing["deadline"] else None,
+        "place": place(listing),
     }
+
+
+def place(listing):
+    """A short location for index rows (the full one is on the detail page)."""
+    if listing["format"] == "online":
+        return "Online"
+    loc = listing["location"]
+    if "(" in loc and ")" in loc:
+        inside = loc.split("(", 1)[1].split(")", 1)[0].strip()
+        if len(inside) <= 30 and not inside.lower().startswith("the source"):
+            return inside  # e.g. "Chelsea", "Tribeca"
+    first = loc.split("(")[0].split(",")[0].strip()
+    return first if len(first) <= 30 else first[:28].rstrip() + "…"

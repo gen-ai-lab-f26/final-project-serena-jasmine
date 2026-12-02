@@ -67,7 +67,7 @@ OpenCall has **two prototypes** that the team is comparing before choosing the f
 | Prototype | Built with | What it does now | Start it |
 | --- | --- | --- | --- |
 | Jasmine's | Streamlit (`jasmine_app.py`) | Preferences form and rule-based results; no AI yet | `streamlit run jasmine_app.py` |
-| Serena's | Flask (`opencall/web.py`) | Designed website, artwork upload, editable artist profile, rule-based results, AI fit explanations (needs an OpenAI key) | `python run.py` |
+| Serena's | Flask (`opencall/web.py`) | Designed website, artwork upload, editable artist profile, rule-based results, AI profile drafting and fit explanations (free Google Gemini key, optional) | `python run.py` |
 
 ### Install once (covers both)
 
@@ -101,7 +101,17 @@ Streamlit opens it in your browser (usually http://localhost:8501).
 
 Then open http://127.0.0.1:5000. Stop either app with Ctrl+C.
 
-**AI features (Serena's prototype, optional):** copy `.env.example` to `.env` and paste an OpenAI API key after `OPENAI_API_KEY=`. Set a monthly budget limit on the OpenAI account. Without a key, the site still works: artists write their profile themselves and results are sorted by deadline. The `.env` file is ignored by Git and must never be committed.
+**AI features (Serena's prototype, optional):** the default AI provider is Google Gemini on the free tier, model `gemini-3.5-flash-lite` (change it with `OPENCALL_MODEL` in `.env`; the app never switches model or provider on its own).
+
+1. In Google AI Studio choose **Get API key** and create the key in a Google Cloud project **without a billing account** (a key on a billing-enabled project is charged at paid rates).
+2. Copy `.env.example` to `.env`, open `.env` in a text editor, paste the key after `GEMINI_API_KEY=` and save. Never paste the key into chats, issues or code.
+3. Restart the app.
+
+Without a key the site still works: artists write their profile themselves and results are sorted by deadline. The free tier has limits Google shows only in AI Studio; when they're reached the app says so and keeps working without AI. On the free tier Google may use what is sent to improve its products and human reviewers may read it, and users must be 18+; the upload page explains this before anything is sent. `.env` is ignored by Git and must never be committed. To use OpenAI instead (paid), set `AI_PROVIDER=openai` and `OPENAI_API_KEY`.
+
+**Real AI test:** `.venv\Scripts\python toolsi_smoke_test.py` runs one full profile + fit run with a public-domain image and a synthetic artist. It makes real API calls (free on Gemini's free tier, but data goes to Google), so run it only when you mean to.
+
+**Usage report:** `.venv\Scripts\python tools\usage_report.py` summarises AI calls, errors, tokens, latency and cost from `logs/ai_usage.jsonl` (numbers only, not committed).
 
 ### Checks
 
@@ -110,6 +120,7 @@ Then open http://127.0.0.1:5000. Stop either app with Ctrl+C.
 | `.venv\Scripts\python tests\check.py` | Shared rule-based filters |
 | `.venv\Scripts\python tests\check_jasmine_app.py` | Jasmine's prototype |
 | `.venv\Scripts\python tests\check_web.py` | Serena's prototype: website pages |
-| `.venv\Scripts\python tests\check_ai.py` | Serena's prototype: uploads and AI steps, using fake AI responses (no paid calls) |
+| `.venv\Scripts\python tests\check_gemini.py` | Serena's prototype: Gemini provider and AI provider layer, using fake responses (nothing sent to Google) |
+| `.venv\Scripts\python tests\check_ai.py` | Serena's prototype: uploads and AI steps via the OpenAI provider, using fake responses (no paid calls) |
 
 Results are recorded in [`TEST_LOG.md`](./TEST_LOG.md). Both apps run only on your own computer.

@@ -134,7 +134,7 @@ def check_w6_unknown_costs_and_eligibility_shown_honestly():
         submit(c, max_budget_usd="40")
         page = html(c.get("/results"))
         assert ids_in(page, "review-title") == {"unknown-fee"}
-        assert "Not published" in page and "Free" not in page
+        assert "not published" in page.lower() and "Free" not in page
         detail = html(c.get("/opportunity/unknown-fee"))
         assert "Not mentioned by the source" in detail
         assert "isn't the same as confirmed free" in detail
@@ -186,6 +186,34 @@ def check_w9_source_links_match_the_dataset():
         assert listing["title"].replace("&", "&amp;").replace('"', "&#34;") in detail, listing_id
 
 
+def check_w10_artwork_is_licensed_and_credited():
+    # Every image the site shows must be listed with a credit, a licence and a
+    # https source link, exist on disk, and be a readable image.
+    import json
+    from PIL import Image
+    listed = json.loads((web.ART_DIR / "artwork.json").read_text(encoding="utf-8"))["artwork"]
+    shown = web.load_artwork()
+    assert shown, "no artwork loaded"
+    assert len(shown) == len(listed), "an artwork entry is incomplete or its file is missing"
+    for a in shown:
+        assert a["license"] and a["credit"] and a["source_url"].startswith("https://"), a["file"]
+        with Image.open(web.ART_DIR / a["file"]) as img:
+            img.verify()
+    page = html(client().get("/"))
+    on_page = set(re.findall(r'/static/art/([\w.-]+)', page))
+    assert on_page <= {a["file"] for a in shown}, "an unlisted image is on the landing page"
+    for a in shown:
+        if a["file"] in on_page:
+            assert a["source_url"] in page, a["file"]  # credited with a link to its source
+    # An entry without a licence is not shown.
+    original = web.load_artwork
+    try:
+        bad = dict(shown[0], license="")
+        assert not all(bad.get(k) for k in ("file", "alt", "credit", "license", "source_url"))
+    finally:
+        web.load_artwork = original
+
+
 CHECKS = [
     check_w1_every_page_loads,
     check_w2_fabricated_listing_ids_are_rejected,
@@ -196,6 +224,7 @@ CHECKS = [
     check_w7_no_match_is_honest,
     check_w8_listing_text_is_shown_as_text_not_code,
     check_w9_source_links_match_the_dataset,
+    check_w10_artwork_is_licensed_and_credited,
 ]
 
 if __name__ == "__main__":

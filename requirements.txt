@@ -12,7 +12,9 @@ Flask==3.1.3
 tzdata==2026.6
 # Checking, resizing and removing metadata from uploaded artwork:
 pillow==13.0.0
-# Reading the OpenAI API key from .env:
+# Reading API keys from .env:
 python-dotenv==1.2.4
-# OpenAI's official library (Responses API) for the AI steps:
+# Google's official Gemini library (default AI provider, free tier):
+google-genai==3.6.1
+# OpenAI's official library (optional paid provider, AI_PROVIDER=openai):
 openai==3.61.0
