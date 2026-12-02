@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% from "_steps.html" import progress with context %}
+{% block title %}Your work · OpenCall{% endblock %}
+{% block main %}
+<section class="page-band band-sage">
+  <div class="wrap narrow">
+    {{ progress(1) }}
+    <p class="eyebrow">Your work</p>
+    <h1>Show us what you make</h1>
+    <p class="lede">Your profile is used to explain which opportunities may fit your work. You'll be able to edit and approve every word before anything is matched.</p>
+    <p class="skip-link-inline"><a href="{{ url_for('discover') }}">Skip this and only check practical rules <span aria-hidden="true">&rarr;</span></a></p>
+  </div>
+</section>
+
+<form class="wrap prefs-form narrow" method="post" action="{{ url_for('portfolio') }}" enctype="multipart/form-data" novalidate>
+  {% if errors %}
+  <div class="alert" role="alert">
+    <h2>Something needs your attention</h2>
+    <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+    {% if values.mode == 'ai' %}<p class="small">For your privacy, images aren't kept between attempts, so please add them again.</p>{% endif %}
+  </div>
+  {% endif %}
+
+  <fieldset class="field-group">
+    <legend><span class="legend-num">1</span> How would you like to build your profile?</legend>
+    <div class="mode-options">
+      <label class="mode-card{% if not ai_ready %} is-disabled{% endif %}">
+        <input type="radio" name="mode" value="ai" {% if values.mode == 'ai' and ai_ready %}checked{% endif %} {% if not ai_ready %}disabled{% endif %}>
+        <span class="mode-body">
+          <strong>Draft it from my images with AI</strong>
+          <span>An AI model describes what it sees in up to {{ max_files }} images. You review and correct the draft.</span>
+          {% if not ai_ready %}<span class="mode-note">Not available: no AI service is set up on this computer.</span>{% endif %}
+        </span>
+      </label>
+      <label class="mode-card">
+        <input type="radio" name="mode" value="manual" {% if values.mode == 'manual' or not ai_ready %}checked{% endif %}>
+        <span class="mode-body">
+          <strong>Write it myself</strong>
+          <span>No images are uploaded or sent anywhere. You describe your work in your own words.</span>
+        </span>
+      </label>
+    </div>
+  </fieldset>
+
+  <fieldset class="field-group" id="images-group">
+    <legend><span class="legend-num">2</span> Images of your work</legend>
+    <p class="hint" id="images-hint">For AI drafting only. 1 to {{ max_files }} images (JPEG, PNG or WebP, up to {{ max_mb }} MB each): paintings, drawings, photographs, sculpture photos, film stills or zine pages. Only upload work that's yours.</p>
+    <label class="file-drop">
+      <span class="file-drop-title">Choose images</span>
+      <span class="file-drop-sub">or drag them here</span>
+      <input type="file" name="images" accept="image/jpeg,image/png,image/webp" multiple aria-describedby="images-hint">
+    </label>
+    <p class="hint file-list" aria-live="polite"></p>
+  </fieldset>
+
+  <fieldset class="field-group">
+    <legend><span class="legend-num">3</span> About your work <span class="optional">optional</span></legend>
+    <div class="field">
+      <label for="statement">Artist statement</label>
+      <p class="hint" id="statement-hint">A few sentences about what you make and why. Used as context only.</p>
+      <textarea id="statement" name="statement" rows="5" maxlength="2000" aria-describedby="statement-hint">{{ values.statement }}</textarea>
+    </div>
+    <div class="field">
+      <span class="label" id="disc-label">Media you work in</span>
+      <div class="chips" role="group" aria-labelledby="disc-label">
+        {% for d in disciplines %}
+          <label class="chip"><input type="checkbox" name="disciplines" value="{{ d }}" {% if d in values.disciplines %}checked{% endif %}><span>{{ DISCIPLINE_LABELS[d] }}</span></label>
+        {% endfor %}
+      </div>
+    </div>
+  </fieldset>
+
+  {% if ai_ready %}
+  <fieldset class="field-group consent">
+    <legend><span class="legend-num">4</span> Before your images are sent</legend>
+    <ul class="consent-list">
+      <li>Your images and statement are sent to <strong>OpenAI</strong> and analysed by its model <strong>{{ model }}</strong>. OpenAI says it doesn't train its models on data sent through its API, but it may keep requests for up to 30 days to monitor for abuse.</li>
+      <li>OpenCall doesn't save your images. They're checked, resized and stripped of hidden location and camera data, sent once, then discarded.</li>
+      <li>The AI's description is a draft, not a judgement of your work. It can be wrong, and you can change all of it.</li>
+    </ul>
+    <label class="check"><input type="checkbox" name="consent" value="yes"><span>I agree to send my images and statement to the AI service for this analysis.</span></label>
+  </fieldset>
+  {% endif %}
+
+  <div class="form-actions">
+    <p class="form-actions-note">Next: review and approve your profile.</p>
+    <button class="button button-primary" type="submit">Continue <span aria-hidden="true">&rarr;</span></button>
+  </div>
+</form>
+<script>
+  // Show chosen file names (progressive enhancement; the form works without it).
+  (function () {
+    var input = document.querySelector('input[name="images"]');
+    var list = document.querySelector('.file-list');
+    if (!input || !list) return;
+    input.addEventListener('change', function () {
+      var names = Array.prototype.map.call(input.files, function (f) { return f.name; });
+      list.textContent = names.length ? names.length + ' selected: ' + names.join(', ') : '';
+    });
+  })();
+</script>
+{% endblock %}

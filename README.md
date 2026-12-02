@@ -62,4 +62,54 @@ Pull before you start (`git pull`), commit when something works, and push when y
 
 ## Running it
 
-[Ask your agent to write the exact install and run commands here and in `AGENTS.md`.]
+OpenCall has **two prototypes** that the team is comparing before choosing the final product. Both use the same opportunity data (`data/opportunities.json`) and the same rule-based filters (`opencall/filters.py`).
+
+| Prototype | Built with | What it does now | Start it |
+| --- | --- | --- | --- |
+| Jasmine's | Streamlit (`jasmine_app.py`) | Preferences form and rule-based results; no AI yet | `streamlit run jasmine_app.py` |
+| Serena's | Flask (`opencall/web.py`) | Designed website, artwork upload, editable artist profile, rule-based results, AI fit explanations (needs an OpenAI key) | `python run.py` |
+
+### Install once (covers both)
+
+You need Python 3.11 or newer. From the repo folder:
+
+**Windows**
+
+```powershell
+py -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+```
+
+**Mac/Linux**
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+```
+
+### Run Jasmine's prototype
+
+- Windows: `.venv\Scripts\python -m streamlit run jasmine_app.py`
+- Mac/Linux: `.venv/bin/streamlit run jasmine_app.py`
+
+Streamlit opens it in your browser (usually http://localhost:8501).
+
+### Run Serena's prototype
+
+- Windows: `.venv\Scripts\python run.py`
+- Mac/Linux: `.venv/bin/python run.py`
+
+Then open http://127.0.0.1:5000. Stop either app with Ctrl+C.
+
+**AI features (Serena's prototype, optional):** copy `.env.example` to `.env` and paste an OpenAI API key after `OPENAI_API_KEY=`. Set a monthly budget limit on the OpenAI account. Without a key, the site still works: artists write their profile themselves and results are sorted by deadline. The `.env` file is ignored by Git and must never be committed.
+
+### Checks
+
+| Command (Windows) | Checks |
+| --- | --- |
+| `.venv\Scripts\python tests\check.py` | Shared rule-based filters |
+| `.venv\Scripts\python tests\check_jasmine_app.py` | Jasmine's prototype |
+| `.venv\Scripts\python tests\check_web.py` | Serena's prototype: website pages |
+| `.venv\Scripts\python tests\check_ai.py` | Serena's prototype: uploads and AI steps, using fake AI responses (no paid calls) |
+
+Results are recorded in [`TEST_LOG.md`](./TEST_LOG.md). Both apps run only on your own computer.

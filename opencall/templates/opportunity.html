@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}{{ listing.title }} · OpenCall{% endblock %}
+{% from "_steps.html" import progress with context %}
+{% block main %}
+{% set l = listing %}
+<header class="detail-band">
+  <div class="detail-band-art pattern-{{ l.type }}" aria-hidden="true"></div>
+  <div class="wrap detail-head">
+    {% if has_prefs %}{{ progress(4) }}{% endif %}
+    <p class="back"><a href="{{ url_for('results') if has_prefs else url_for('browse') }}"><span aria-hidden="true">&larr;</span> Back to {{ 'your results' if has_prefs else 'all opportunities' }}</a></p>
+    <p class="card-meta"><span class="type-chip"><span class="pill-swatch pattern-{{ l.type }}" aria-hidden="true"></span>{{ TYPE_LABELS[l.type] }}</span> {{ FORMAT_LABELS[l.format] }}</p>
+    <h1>{{ l.title }}</h1>
+    <p class="detail-organizer">{{ l.organizer }}</p>
+    <p class="detail-location">{{ l.location }}</p>
+    <p><a class="button button-primary" href="{{ l.source_url }}" rel="noopener noreferrer" target="_blank">Open the original listing <span aria-hidden="true">&nearr;</span><span class="visually-hidden"> (opens in a new tab)</span></a></p>
+  </div>
+</header>
+
+<div class="wrap">
+  <dl class="fact-strip">
+    <div class="fact"><dt>Deadline</dt><dd>{{ item.deadline }}<span class="time-left{% if item.closed %} closed{% endif %}">{{ item.time_left }}</span></dd></div>
+    <div class="fact"><dt>Application fee</dt><dd>{{ money(l.application_fee_usd, 'fee') }}</dd></div>
+    <div class="fact"><dt>Cost if selected</dt><dd>{{ money(l.cost_if_selected_usd, 'cost') }}</dd></div>
+    <div class="fact"><dt>Award or stipend</dt><dd>{{ money(l.award_usd, 'award') }}</dd></div>
+  </dl>
+</div>
+
+<article class="wrap detail" aria-labelledby="detail-title">
+  <h2 id="detail-title" class="visually-hidden">Details</h2>
+
+  <div class="detail-grid">
+    <div class="detail-main">
+      <section class="status-panel status-{{ check.status if check else 'none' }}" aria-labelledby="status-title">
+        <h2 id="status-title">Your eligibility</h2>
+        {% if not check %}
+          <p>We haven't checked this against your preferences. <a href="{{ url_for('discover') }}">Add your preferences</a> to see whether the practical rules fit.</p>
+        {% elif check.status == 'eligible' %}
+          <p class="status-line"><span class="dot dot-eligible" aria-hidden="true"></span><strong>Meets everything you told us.</strong> Confirm the details on the original listing before applying.</p>
+        {% elif check.status == 'needs_review' %}
+          <p class="status-line"><span class="dot dot-review" aria-hidden="true"></span><strong>Worth a closer look.</strong> Nothing rules it out, but check these first:</p>
+          <ul class="reasons reasons-needs_review">{% for r in check.review_because %}<li>{{ r }}</li>{% endfor %}</ul>
+        {% else %}
+          <p class="status-line"><span class="dot dot-excluded" aria-hidden="true"></span><strong>Not a fit right now.</strong></p>
+          <ul class="reasons reasons-excluded">{% for r in check.excluded_because %}<li>{{ r }}</li>{% endfor %}</ul>
+          {% if check.review_because %}<p class="muted">Also unconfirmed:</p><ul class="reasons reasons-needs_review">{% for r in check.review_because %}<li>{{ r }}</li>{% endfor %}</ul>{% endif %}
+        {% endif %}
+      </section>
+
+      <section class="fit-detail{% if fit %} is-on{% endif %}" aria-labelledby="fit-title">
+        <h2 id="fit-title">Artistic fit</h2>
+        {% if fit %}
+          <p class="fit-summary">{{ fit.summary }}</p>
+          <div class="evidence">
+            <div>
+              <h3>From your approved profile</h3>
+              <ul>{% for q in fit.profile_evidence %}<li>&ldquo;{{ q }}&rdquo;</li>{% endfor %}</ul>
+            </div>
+            <div>
+              <h3>From this listing</h3>
+              <ul>{% for q in fit.listing_evidence %}<li>&ldquo;{{ q }}&rdquo;</li>{% endfor %}</ul>
+            </div>
+          </div>
+          {% if fit.considerations %}
+            <h3>Worth thinking about</h3>
+            <ul>{% for c in fit.considerations %}<li>{{ c }}</li>{% endfor %}</ul>
+          {% endif %}
+          <p class="fine-print">Written by an AI model ({{ fit_entry.model }}). Every quote above was checked word for word against your profile and this listing's text. It's a suggestion, not a prediction of selection.</p>
+        {% elif check and check.status == 'excluded' %}
+          <p class="muted">Not explained: this opportunity didn't pass the rule-based checks, so it isn't sent to the AI.</p>
+        {% elif fit_entry and fit_entry.result %}
+          <p class="muted">No artistic-fit explanation for this opportunity. The AI either found no clear connection or its explanation couldn't be checked against the sources.</p>
+        {% elif profile_approved and has_prefs %}
+          <p class="muted">Not explained yet. <a href="{{ url_for('results') }}#fit">Ask for fit explanations</a> on your results page.</p>
+        {% else %}
+          <p class="muted">Add <a href="{{ url_for('portfolio') }}">your work</a> and approve your profile to see whether this may fit it artistically.</p>
+        {% endif %}
+      </section>
+
+      {% if l.details_text %}
+      <section aria-labelledby="about-title">
+        <h2 id="about-title">About this opportunity</h2>
+        <p>{{ l.details_text }}</p>
+      </section>
+      {% endif %}
+
+      <section aria-labelledby="apply-title">
+        <h2 id="apply-title">What you'll need to apply</h2>
+        <p>{{ l.application_requirements_text or 'The source does not list application materials.' }}</p>
+        {% if l.requirements_to_confirm %}
+          <h3>Conditions to confirm</h3>
+          <ul>{% for r in l.requirements_to_confirm %}<li>{{ r }}</li>{% endfor %}</ul>
+        {% endif %}
+      </section>
+
+      <section aria-labelledby="media-title">
+        <h2 id="media-title">Accepted media</h2>
+        <p>{{ l.accepted_media_text or ('Any media' if l.disciplines is none else '') }}</p>
+        {% if l.disciplines %}<p class="muted">Limited to: {% for d in l.disciplines %}{{ DISCIPLINE_LABELS[d] }}{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+      </section>
+
+      {% set uncertainties = (check.review_because if check else []) + l.review_flags + l.source_notes %}
+      {% if uncertainties or l.cost_if_selected_usd is none %}
+      <section class="uncertain" aria-labelledby="unknown-title">
+        <h2 id="unknown-title">Open questions</h2>
+        <ul>
+          {% if l.cost_if_selected_usd is none %}<li>The source doesn't mention any cost if you're selected, so the total could be higher than the application fee. That isn't the same as confirmed free.</li>{% endif %}
+          {% if l.application_fee_usd is none %}<li>The application fee isn't published. Check with the organizer.</li>{% endif %}
+          {% for flag in l.review_flags %}<li>Still being checked: {{ flag }}</li>{% endfor %}
+          {% for note in l.source_notes %}<li>{{ note }}</li>{% endfor %}
+        </ul>
+      </section>
+      {% endif %}
+    </div>
+
+    <aside class="detail-side" aria-label="More facts">
+      <dl class="facts">
+        {% if l.fee_notes %}<div><dt>Fee details</dt><dd class="small">{{ l.fee_notes }}</dd></div>{% endif %}
+        <div><dt>Open to</dt><dd>{{ OPEN_TO_LABELS[l.open_to] }}</dd></div>
+        <div><dt>Minimum age</dt><dd>{{ l.min_age if l.min_age is not none else 'None stated' }}</dd></div>
+        <div><dt>Checked against source</dt><dd>{% if l.human_verified %}{{ nice_date(l.verified_on) }}{% else %}Not yet{% endif %}</dd></div>
+        <div><dt>Source</dt><dd class="small"><a href="{{ l.source_url }}" rel="noopener noreferrer" target="_blank">{{ l.source_url }}</a></dd></div>
+      </dl>
+    </aside>
+  </div>
+</article>
+{% endblock %}

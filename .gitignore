@@ -7,6 +7,15 @@
 secrets.*
 credentials.json
 
+# Private artwork, tester material and AI usage records (never commit these)
+uploads/
+portfolio/
+portfolios/
+private/
+tester-data/
+logs/
+*.jsonl
+
 # Agent state
 .claude/
 .codex/
