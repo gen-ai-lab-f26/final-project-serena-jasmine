@@ -1,113 +1,86 @@
 {% extends "base.html" %}
-{% from "_card.html" import opportunity_card %}
+{% from "_card.html" import tile %}
 {% from "_steps.html" import progress with context %}
 {% block title %}Your results · OpenCall{% endblock %}
 {% block main %}
 {% set n_ok = groups.eligible|length %}{% set n_review = groups.needs_review|length %}{% set n_out = groups.excluded|length %}
-{% set n_all = n_ok + n_review + n_out %}
-<section class="page-band band-sage">
-  <div class="wrap">
+<div class="wrap">
+  <header class="page-head">
     {{ progress(3) }}
-    <p class="eyebrow">Your results</p>
-    <h1>{% if groups.no_match %}Nothing fits these preferences yet{% else %}Opportunities you can consider{% endif %}</h1>
-
-    {% if n_all %}
-    <div class="tally" aria-label="Summary of results">
-      <div class="tally-bar" aria-hidden="true">
-        {% if n_ok %}<span class="seg seg-eligible" style="flex: {{ n_ok }}"></span>{% endif %}
-        {% if n_review %}<span class="seg seg-review" style="flex: {{ n_review }}"></span>{% endif %}
-        {% if n_out %}<span class="seg seg-excluded" style="flex: {{ n_out }}"></span>{% endif %}
-      </div>
-      <ul class="tally-legend">
-        <li><a href="#eligible-title"><span class="dot dot-eligible" aria-hidden="true"></span><strong>{{ n_ok }}</strong> meet everything you told us</a></li>
-        <li><a href="#review-title"><span class="dot dot-review" aria-hidden="true"></span><strong>{{ n_review }}</strong> worth a closer look</a></li>
-        <li><a href="#excluded-title"><span class="dot dot-excluded" aria-hidden="true"></span><strong>{{ n_out }}</strong> not a fit right now</a></li>
-      </ul>
+    <h1>{% if groups.no_match %}Nothing fits these preferences yet{% else %}Open calls for you{% endif %}</h1>
+    {% if n_ok + n_review + n_out %}
+    <div class="counts">
+      <a class="count-tile ok" href="#eligible-title"><b>{{ n_ok }}</b><span>you can apply to</span></a>
+      <a class="count-tile rev" href="#review-title"><b>{{ n_review }}</b><span>to check first</span></a>
+      <a class="count-tile no" href="#excluded-title"><b>{{ n_out }}</b><span>not this time</span></a>
     </div>
     {% endif %}
-
-    <details class="your-prefs">
-      <summary>Your preferences</summary>
-      <dl class="summary">
-        {% for label, value in summary %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}
-      </dl>
-    </details>
-    <div class="summary-actions">
-      <a class="button button-quiet button-small" href="{{ url_for('discover') }}">Change preferences</a>
-      <form method="post" action="{{ url_for('reset') }}"><button class="link-button" type="submit">Clear and start over</button></form>
+    <div class="recap">
+      <dl aria-label="Your preferences">{% for label, value in summary %}<div><dt>{{ label }}:</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>
+      <a class="pill" href="{{ url_for('discover') }}">Change preferences</a>
+      <form method="post" action="{{ url_for('reset') }}"><button class="link" type="submit">Clear everything</button></form>
     </div>
-  </div>
-</section>
+  </header>
 
-<section class="wrap" id="fit" aria-labelledby="fit-title">
-  <div class="fit-panel{% if fit and fit.result %} is-on{% endif %}">
-    <h2 id="fit-title" class="fit-title">Artistic fit</h2>
+  <section id="fit" class="fit-panel{% if fit and fit.result %} is-on{% endif %}" aria-labelledby="fit-title">
+    <h2 id="fit-title">Artistic fit</h2>
     {% if fit and fit.result %}
       {% set n_fit = fit.result.matches|length %}
-      <p>{% if n_fit %}{{ n_fit }} {{ 'opportunity is' if n_fit == 1 else 'opportunities are' }} explained and listed first within each group, in the order the AI ({{ fit.model }}) judged the fit, based only on your approved profile and each listing's own text.{% else %}The AI ({{ fit.model }}) found no clear artistic connection it could back up with quotes from your profile and the listings. Results stay in deadline order.{% endif %}
-      {% if fit.result.dropped %} {{ fit.result.dropped }} {{ 'explanation was' if fit.result.dropped == 1 else 'explanations were' }} left out because {{ 'it' if fit.result.dropped == 1 else 'they' }} couldn't be checked against the sources.{% endif %}</p>
-      <p class="fine-print">Eligibility above comes only from rule-based checks; the AI can't change it. Fit explanations are suggestions, never a prediction of whether you'd be selected.</p>
+      <p>{% if n_fit %}{{ number_word(n_fit)|capitalize }} {{ 'call is' if n_fit == 1 else 'calls are' }} explained and listed first within each group, in the order the AI ({{ fit.model }}) judged the fit, using only your approved profile and each call's own text.{% else %}The AI ({{ fit.model }}) found no connection it could support with quotes from your profile and the calls, so everything stays in deadline order.{% endif %}
+      {% if fit.result.dropped %} {{ number_word(fit.result.dropped)|capitalize }} {{ 'explanation was' if fit.result.dropped == 1 else 'explanations were' }} left out because {{ 'it' if fit.result.dropped == 1 else 'they' }} couldn't be checked against the sources.{% endif %}</p>
+      <p class="fine">Whether you can apply comes only from the rule checks; the AI can't change it. Fit is a suggestion, never a prediction of being selected.</p>
     {% elif fit and fit.error %}
-      <p class="fit-error" role="alert">{{ fit.error }} Your results below are unaffected and sorted by deadline.</p>
-      <form method="post" action="{{ url_for('explain') }}"><button class="button button-quiet button-small" type="submit">Try again</button></form>
+      <p class="fit-error" role="alert">{{ fit.error }} Your results are unaffected and stay in deadline order.</p>
+      <form method="post" action="{{ url_for('explain') }}"><button class="pill" type="submit">Try again</button></form>
     {% elif not profile %}
-      <p>Results are sorted by deadline using rule-based checks only. <a href="{{ url_for('portfolio') }}">Add your work</a> to see which opportunities may fit it artistically.</p>
+      <p>Sorted by deadline using the rule checks only. <a href="{{ url_for('portfolio') }}">Tell us about your work</a> to see which calls may suit it.</p>
     {% elif not profile_approved %}
-      <p>Your profile isn't approved yet. <a href="{{ url_for('profile_page') }}">Review and approve it</a> to get artistic-fit explanations.</p>
+      <p>Your profile isn't approved yet. <a href="{{ url_for('profile_page') }}">Review and approve it</a> to see which calls may suit your work.</p>
     {% elif not ai_ready %}
-      <p>Results are sorted by deadline. Fit explanations need an AI service, which isn't set up on this computer.</p>
-    {% elif not candidate_count %}
-      <p>There are no opportunities to explain: none passed the rule-based checks.</p>
+      <p>Sorted by deadline. Fit explanations need an AI service, which isn't set up on this computer.</p>
+    {% elif not n_ok + n_review %}
+      <p>There's nothing to explain: no call passed the rule checks.</p>
     {% else %}
-      <p>Ask the AI to explain which of the {{ candidate_count }} {{ 'opportunity' if candidate_count == 1 else 'opportunities' }} that passed the rule checks may fit your work, quoting your approved profile and each listing. Excluded opportunities are never sent.</p>
-      <form method="post" action="{{ url_for('explain') }}" class="fit-form">
-        <button class="button button-primary" type="submit">Explain artistic fit</button>
-        <span class="fine-print">Sends your approved profile text (not your images) and those listings' text to OpenAI.</span>
+      <p>Ask the AI which of the {{ number_word(n_ok + n_review) }} {{ 'call' if n_ok + n_review == 1 else 'calls' }} that passed the rule checks may suit your work. It must quote your approved profile and the call itself. Calls that didn't pass are never sent.</p>
+      <form method="post" action="{{ url_for('explain') }}">
+        <button class="pill dark" type="submit">Explain the fit</button>
+        <span class="fine">Sends your approved profile text, your goals (not your images) and those calls' text to {{ ai_label }}{% if ai_label == "Google Gemini" %}, on its free tier, where Google may use them to improve its products{% endif %}.</span>
       </form>
     {% endif %}
+  </section>
+
+  {% if groups.no_match %}
+  <div class="empty section">
+    <h2>No calls in the collection fit, for now.</h2>
+    <p>{{ groups.message }} The collection is small and checked by hand, so this says more about the collection than about your work.</p>
+    <div class="actions"><a class="pill dark" href="{{ url_for('discover') }}">Adjust preferences</a><a class="pill" href="{{ url_for('browse') }}">Browse every call</a></div>
   </div>
-</section>
+  {% endif %}
 
-{% if groups.no_match %}
-<section class="wrap">
-  <div class="empty">
-    <div class="empty-art pattern-exhibition" aria-hidden="true"></div>
-    <div>
-      <h2>No opportunities in the current collection fit</h2>
-      <p>{{ groups.message }} The collection is small and hand-checked, so this says more about the collection than about your work.</p>
-      <p><a class="button button-primary button-small" href="{{ url_for('discover') }}">Adjust your preferences</a> <a class="button button-quiet button-small" href="{{ url_for('browse') }}">Browse everything</a></p>
-    </div>
-  </div>
-</section>
-{% endif %}
+  {% if groups.eligible %}
+  <section class="section" aria-labelledby="eligible-title">
+    <div class="bar"><h2 id="eligible-title"><span class="dot dot-ok" aria-hidden="true"></span>You can apply<span class="count">{{ n_ok }}</span></h2>
+      <span class="note">Every rule we can check passes. Read the original call before you send anything.</span></div>
+    <ul class="tiles">{% for item in groups.eligible %}{{ tile(item, item.check) }}{% endfor %}</ul>
+  </section>
+  {% endif %}
 
-{% if groups.eligible %}
-<section class="wrap result-group" aria-labelledby="eligible-title">
-  <header class="group-head">
-    <h2 id="eligible-title"><span class="dot dot-eligible" aria-hidden="true"></span>Meets everything you told us <span class="count">{{ n_ok }}</span></h2>
-    <p>Every rule we can check passes, and nothing is waiting on you. Still read the original listing before applying.</p>
-  </header>
-  <div class="card-grid">{% for item in groups.eligible %}{{ opportunity_card(item, item.check) }}{% endfor %}</div>
-</section>
-{% endif %}
+  {% if groups.needs_review %}
+  <section class="section" aria-labelledby="review-title">
+    <div class="bar"><h2 id="review-title"><span class="dot dot-check" aria-hidden="true"></span>Check first<span class="count">{{ n_review }}</span></h2>
+      <span class="note">Nothing rules these out, but something is unknown or needs your answer.</span></div>
+    <ul class="tiles">{% for item in groups.needs_review %}{{ tile(item, item.check) }}{% endfor %}</ul>
+  </section>
+  {% endif %}
 
-{% if groups.needs_review %}
-<section class="wrap result-group" aria-labelledby="review-title">
-  <header class="group-head">
-    <h2 id="review-title"><span class="dot dot-review" aria-hidden="true"></span>Worth a closer look <span class="count">{{ n_review }}</span></h2>
-    <p>Nothing rules these out, but something is missing or needs you to confirm it. The reasons are on each card.</p>
-  </header>
-  <div class="card-grid">{% for item in groups.needs_review %}{{ opportunity_card(item, item.check) }}{% endfor %}</div>
-</section>
-{% endif %}
-
-{% if groups.excluded %}
-<section class="wrap result-group" aria-labelledby="excluded-title">
-  <details class="excluded">
-    <summary><h2 id="excluded-title"><span class="dot dot-excluded" aria-hidden="true"></span>Not a fit right now <span class="count">{{ n_out }}</span></h2>
-      <span class="summary-hint">At least one confirmed rule doesn't match. Select to show them.</span></summary>
-    <div class="card-grid">{% for item in groups.excluded %}{{ opportunity_card(item, item.check) }}{% endfor %}</div>
-  </details>
-</section>
-{% endif %}
+  {% if groups.excluded %}
+  <section class="section" aria-labelledby="excluded-title">
+    <details class="later">
+      <summary><div class="bar"><h2 id="excluded-title"><span class="dot dot-no" aria-hidden="true"></span>Not this time<span class="count">{{ n_out }}</span></h2>
+        <span class="pill show-hide" aria-hidden="true"></span></div></summary>
+      <ul class="tiles">{% for item in groups.excluded %}{{ tile(item, item.check) }}{% endfor %}</ul>
+    </details>
+  </section>
+  {% endif %}
+</div>
 {% endblock %}

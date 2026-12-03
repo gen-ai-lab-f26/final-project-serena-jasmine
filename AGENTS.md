@@ -8,7 +8,7 @@ Your agent reads this file first. Keep it short and current.
 - **Who it's for:** see `INTENT.md`
 - **Stack:** Two prototypes are being compared before the team picks the final product. Both use Python, the structured JSON opportunity dataset and the same rule-based filters (`opencall/filters.py`).
   - **Jasmine's prototype:** Streamlit (`jasmine_app.py`). Preferences form and rule-based results; no AI yet.
-  - **Serena's prototype:** Flask with hand-written HTML/CSS (Jinja templates, no JavaScript framework, no database), plus the OpenAI API (Responses API, official `openai` library, default model `gpt-6-luna`) for image-based profile drafting and fit explanations.
+  - **Serena's prototype:** Flask with hand-written HTML/CSS (Jinja templates, no JavaScript framework, no database), plus an AI provider layer (`opencall/providers/`). Default: Google Gemini on the free tier (official `google-genai` library, model `gemini-3.5-flash-lite`). OpenAI (`gpt-6-luna`, paid) remains available only if `.env` selects it; the app never falls back on its own.
 - **Product Page:** `docs/index.md`, plain Markdown that GitHub Pages turns into the team's public page. Fill it only with facts from `INTENT.md` and `TEST_LOG.md`, and leave a [bracket] where the team has no answer yet.
 
 ## Commands
@@ -22,14 +22,15 @@ One environment and one `requirements.txt` cover both prototypes.
 - **Run the filters alone:** `.venv\Scripts\python -m opencall.filters` (prints results for an example artist profile)
 - **Check (filters):** `.venv\Scripts\python tests\check.py`
 - **Check (Jasmine's prototype):** `.venv\Scripts\python tests\check_jasmine_app.py`
-- **Check (Serena's prototype):** `.venv\Scripts\python tests\check_web.py` (website) and `.venv\Scripts\python tests\check_ai.py` (uploads, profiles and AI steps with fake responses: no paid calls)
-- **AI key (Serena's prototype):** put `OPENAI_API_KEY=...` in `.env` (never committed). Without it the app runs in manual-profile mode. Optional `OPENCALL_MODEL` (default `gpt-6-luna`). Never use class-managed keys without permission.
+- **Check (Serena's prototype):** `.venv\Scripts\python tests\check_web.py` (website), `.venv\Scripts\python tests\check_gemini.py` (Gemini provider and provider layer) and `.venv\Scripts\python tests\check_ai.py` (uploads, profiles and AI steps via the OpenAI provider). All AI checks use fake responses: nothing is sent and nothing is charged.
+- **AI usage report:** `.venv\Scripts\python tools\usage_report.py` (calls, outcomes, tokens, latency, actual and paid-equivalent cost, full runs).
+- **AI key (Serena's prototype):** put `GEMINI_API_KEY=...` in `.env` (never committed), created in Google AI Studio in a Cloud project **without billing** so it stays free. Without a key the app runs in manual-profile mode. Optional: `OPENCALL_MODEL`, `AI_PROVIDER` (`gemini` default, `openai`), `OPENCALL_BILLING`, `OPENCALL_MAX_CALLS_PER_MINUTE` (default 10 on the free tier). Never use class-managed keys without permission. Gemini free-tier terms: content may be used to improve Google products and read by human reviewers; users must be 18+; the consent screen says so.
 - On Windows, use `py` or the `.venv` Python, not `python`/`python3`, which may open the Microsoft Store instead.
 
 ## Files
 
 - `data/opportunities.json`: curated real opportunities of all six types. Field meanings are in its `schema_notes`. Set `human_verified` to true only after a person checks the listing against its `source_url`. Use `review_flags` for problems that still need checking (they block the listing) and `source_notes` for problems a person has already reviewed (shown as notes only).
-- `opencall/filters.py`: rule-based checks (no AI) for opportunity type, media, eligibility, deadline and total-cost budget. Shared by both prototypes.
+- `opencall/filters.py`: rule-based checks (no AI) for opportunity type, media, eligibility, deadline and total-cost budget. Shared by both prototypes. Listing text that gives orders to an AI (prompt injection) sends the listing to review; the AI step never receives it.
 - `tests/check.py`: checks matching `TEST_LOG.md` section 2, run on synthetic listings.
 
 Jasmine's prototype:
@@ -40,15 +41,23 @@ Jasmine's prototype:
 Serena's prototype:
 
 - `opencall/web.py`: the Flask website. It calls `load_listings`, `filter_listings` and `check_listing` and never re-implements or overrides them. Preferences are kept only in the browser session.
-- `opencall/templates/`, `opencall/static/opencall.css`: page layouts and styling.
-- `opencall/static/art/artwork.json`: landing-page artwork. Only list images the team owns or has permission to show, with alt text and a credit. Empty slots show OpenCall's own abstract tiles (`_art_tiles.html`).
+- `opencall/templates/`, `opencall/static/opencall.css`: page layouts and styling. Design: one typeface (Inter), pill buttons, each call shown as a poster tile with its deadline set large and coloured by type, a Grid / Index switch on Open calls, and real, licensed artwork. Never draw fake artwork.
+- `opencall/static/fonts/`: self-hosted Inter (SIL Open Font License; licence and README in the folder). Never load fonts from outside services.
+- `opencall/static/art/` and `artwork.json`: artwork shown on the site. Only images the team owns, has the artist's written permission to show, or that the source marks public domain / openly licensed. Each entry needs `file`, `alt`, `credit`, `license` and an https `source_url`, or it isn't shown (checked by W10). Current images: six public-domain (CC0) works from the Art Institute of Chicago open-access collection.
 - `opencall/portfolio.py`: checks uploaded images (1–5, JPEG/PNG/WebP, 8 MB each), removes metadata and resizes them, in memory only.
 - `opencall/profile.py`: the editable artist profile; keeps visual observations separate from interpretations. Nothing is matched until the artist approves it.
-- `opencall/ai.py`: OpenAI client (key from `.env`, strict JSON output, `store=False`, plain-English errors). Logs only numbers (tokens, estimated cost from the published price, outcome) to `logs/ai_usage.jsonl`, never content.
+- `opencall/ai.py`: provider-neutral AI layer (`call_json`, `analyze_portfolio`, consent text, local per-minute guard, usage log). Logs only numbers to `logs/ai_usage.jsonl`: provider, model, task, outcome, input/output/thinking tokens, seconds, billing tier, actual cost and paid-tier equivalent. Never images, text or keys.
+- `opencall/providers/`: `gemini.py` (default, free tier; one attempt per call, no retries) and `openai_provider.py` (optional, paid). Same small interface; `AI_PROVIDER` picks one, with no fallback.
+- `tools/usage_report.py`: summarises the usage log for evaluation.
+- `tools/ai_smoke_test.py`: one REAL end-to-end AI run (public-domain image, synthetic artist). Makes real API calls: ask before running it.
+- `tools/eval_runs.py`, `tools/eval_injection.py` (helper `tools/eval_common.py`): REAL evaluation runs on the Gemini free tier only (ten synthetic scenarios in `tools/eval_scenarios.json`; prompt-injection test on `tests/fixtures/injection_listings.json`). Make real API calls: ask before running. Results go to `logs/eval/` (not committed); completed runs are skipped. `tools/eval_report.py` summarises them (no API calls). `tools/make_test_illustration.py` makes the synthetic S03 test image.
+- `tests/fixtures/eval_art/`: public-domain test images with `credits.json`, for evaluation only (not shown on the site).
 - `opencall/matching.py`: AI fit explanations for listings the filters did not exclude. Code drops invented or excluded IDs, quotes not found word for word in the profile or listing, and scores, percentages, acceptance predictions or prestige claims. The AI never changes a status.
-- `tests/check_web.py`: website checks (W1–W9 in `TEST_LOG.md`) using Flask's test client.
-- `tests/check_ai.py`: checks A1–A11 in `TEST_LOG.md`, using a fake AI client.
+- `tests/check_web.py`: website checks (W1–W14 in `TEST_LOG.md`) using Flask's test client.
+- `tests/check_ai.py`: checks A1–A14 in `TEST_LOG.md` (OpenAI provider, fake client).
+- `tests/check_gemini.py`: checks G1–G13 in `TEST_LOG.md` (Gemini provider and provider layer, fake client).
 - `run.py`: starts the website on this computer only (127.0.0.1:5000).
+- `render.yaml`, `requirements-render.txt`, `.python-version`: the password-protected beta on Render's free plan (one gunicorn process; not deployed without approval). Secrets only in Render's dashboard. Settings: `OPENCALL_ENV=production`, `SECRET_KEY`, `BETA_PASSWORD`, `OPENCALL_MAX_CALLS_PER_DAY`, `OPENCALL_MAX_PROFILE_DRAFTS`, `OPENCALL_MAX_FIT_REQUESTS`, `OPENCALL_AI_ENABLED`, `OPENCALL_AUTH_MAX_FAILURES` (see `.env.example`).
 
 ## Rules
 

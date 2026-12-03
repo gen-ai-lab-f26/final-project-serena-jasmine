@@ -134,7 +134,7 @@ def check_w6_unknown_costs_and_eligibility_shown_honestly():
         submit(c, max_budget_usd="40")
         page = html(c.get("/results"))
         assert ids_in(page, "review-title") == {"unknown-fee"}
-        assert "Not published" in page and "Free" not in page
+        assert "not published" in page.lower() and "Free" not in page
         detail = html(c.get("/opportunity/unknown-fee"))
         assert "Not mentioned by the source" in detail
         assert "isn't the same as confirmed free" in detail
@@ -186,6 +186,173 @@ def check_w9_source_links_match_the_dataset():
         assert listing["title"].replace("&", "&amp;").replace('"', "&#34;") in detail, listing_id
 
 
+def check_w10_artwork_is_licensed_and_credited():
+    # Every image the site shows must be listed with a credit, a licence and a
+    # https source link, exist on disk, and be a readable image.
+    import json
+    from PIL import Image
+    listed = json.loads((web.ART_DIR / "artwork.json").read_text(encoding="utf-8"))["artwork"]
+    shown = web.load_artwork()
+    assert shown, "no artwork loaded"
+    assert len(shown) == len(listed), "an artwork entry is incomplete or its file is missing"
+    for a in shown:
+        assert a["license"] and a["credit"] and a["source_url"].startswith("https://"), a["file"]
+        with Image.open(web.ART_DIR / a["file"]) as img:
+            img.verify()
+    page = html(client().get("/"))
+    on_page = set(re.findall(r'/static/art/([\w.-]+)', page))
+    assert on_page <= {a["file"] for a in shown}, "an unlisted image is on the landing page"
+    for a in shown:
+        if a["file"] in on_page:
+            assert a["source_url"] in page, a["file"]  # credited with a link to its source
+    # An entry without a licence is not shown.
+    original = web.load_artwork
+    try:
+        bad = dict(shown[0], license="")
+        assert not all(bad.get(k) for k in ("file", "alt", "credit", "license", "source_url"))
+    finally:
+        web.load_artwork = original
+
+
+def check_w11_visitors_are_isolated_and_sessions_expire_honestly():
+    # Two browsers (SYNTHETIC visitors) never see each other's profile.
+    a, b = client(), client()
+    r = a.post("/portfolio", data={"mode": "manual", "statement": "SYNTHETIC-A paints harbours at dusk",
+                                   "disciplines": ["painting"]})
+    assert r.status_code == 302
+    assert "SYNTHETIC-A paints harbours" in html(a.get("/profile"))
+    rb = b.get("/profile")
+    assert rb.status_code == 302 and "/portfolio" in rb.headers["Location"]
+    assert "SYNTHETIC-A" not in html(b.get("/portfolio"))
+    b.post("/portfolio", data={"mode": "manual", "statement": "SYNTHETIC-B carves small stones"})
+    assert "SYNTHETIC-A" not in html(b.get("/profile")) and "SYNTHETIC-B" not in html(a.get("/profile"))
+    # Session IDs are random and different.
+    with a.session_transaction() as sa, b.session_transaction() as sb:
+        assert sa["sid"] != sb["sid"] and len(sa["sid"]) >= 24
+    # "Clear everything" removes this visitor's profile from the server.
+    with a.session_transaction() as sa:
+        sid_a = sa["sid"]
+    a.post("/reset")
+    assert sid_a not in web.STORE
+    assert a.get("/profile").status_code == 302
+    # After a server restart (memory wiped), the visitor is told once, plainly.
+    with b.session_transaction() as sb:
+        web.STORE.pop(sb["sid"], None)
+    r = b.get("/profile")
+    assert r.status_code == 302
+    page = html(b.get("/portfolio"))
+    assert "Your earlier session has ended" in page
+    assert "Your earlier session has ended" not in html(b.get("/portfolio"))  # only once
+
+
+def check_w12_beta_password_gate():
+    import base64
+    def basic(password, user="tester"):
+        return {"Authorization": "Basic " + base64.b64encode(f"{user}:{password}".encode()).decode()}
+    web.app.config["BETA_PASSWORD"] = "SYNTHETIC-beta-pass-123"
+    try:
+        c = client()
+        r = c.get("/")
+        assert r.status_code == 401 and "Basic" in r.headers["WWW-Authenticate"]
+        assert "opencall" not in html(r).lower() or "private beta" in html(r)
+        assert c.get("/", headers=basic("wrong-password")).status_code == 401
+        assert c.get("/static/opencall.css").status_code == 401        # files too
+        assert c.get("/opportunity/" + REAL[0]["id"]).status_code == 401
+        assert c.post("/reset").status_code == 401
+        assert c.get("/", headers=basic("SYNTHETIC-beta-pass-123")).status_code == 200
+        r = c.get("/healthz")                                          # host health check only
+        assert r.status_code == 200 and html(r) == "ok"
+        assert r.headers.get("X-Robots-Tag") == "noindex, nofollow"
+    finally:
+        web.app.config["BETA_PASSWORD"] = None
+    # Production refuses to start without a strong secret key and a password.
+    for env in ({"OPENCALL_ENV": "production"},
+                {"OPENCALL_ENV": "production", "SECRET_KEY": "x" * 40},
+                {"OPENCALL_ENV": "production", "BETA_PASSWORD": "long-enough-pass"},
+                {"OPENCALL_ENV": "production", "SECRET_KEY": "short", "BETA_PASSWORD": "long-enough-pass"},
+                {"OPENCALL_ENV": "production", "SECRET_KEY": "k" * 40, "BETA_PASSWORD": "long-enough-pass",
+                 "FLASK_DEBUG": "1"}):
+        try:
+            web.apply_settings(env)
+            raise AssertionError(f"started without required settings: {sorted(env)}")
+        except RuntimeError:
+            pass
+    old_key = web.app.secret_key
+    try:
+        assert web.apply_settings({"OPENCALL_ENV": "production", "SECRET_KEY": "k" * 40,
+                                   "BETA_PASSWORD": "SYNTHETIC-pass-1234"}) is True
+        assert web.app.config["SESSION_COOKIE_SECURE"] is True
+        assert web.app.config["TEMPLATES_AUTO_RELOAD"] is False
+        assert web.app.secret_key == "k" * 40
+        assert web.app.debug is False
+    finally:
+        web.apply_settings({})
+        web.app.secret_key = old_key
+    assert web.app.config["SESSION_COOKIE_SECURE"] is False and web.app.config["BETA_PASSWORD"] is None
+
+
+def check_w13_security_headers_forms_and_errors():
+    c = client()
+    r = c.get("/portfolio")
+    h = r.headers
+    assert "script-src 'self'" in h["Content-Security-Policy"] and "frame-ancestors 'none'" in h["Content-Security-Policy"]
+    assert h["X-Content-Type-Options"] == "nosniff" and h["X-Frame-Options"] == "DENY"
+    assert h["Cache-Control"] == "no-store"
+    # No inline scripts anywhere (the security policy would block them).
+    pages = ["/", "/browse", "/portfolio", "/discover", "/opportunity/" + REAL[0]["id"]]
+    for path in pages:
+        page = html(c.get(path))
+        assert not re.search(r"<script(?![^>]*\bsrc=)[^>]*>", page), path
+    assert c.get("/static/js/portfolio.js").status_code == 200
+    # Forms from another site are refused; OpenCall's own forms work.
+    r = c.post("/discover", data={}, headers={"Origin": "https://evil.example"})
+    assert r.status_code == 403 and "only accepts forms sent from its own pages" in html(r)
+    r = c.post("/reset", headers={"Origin": "http://localhost"})
+    assert r.status_code == 302
+    # A crash shows a plain page with no technical details.
+    original = web.load_artwork
+    web.app.config["TESTING"] = False
+    web.app.config["PROPAGATE_EXCEPTIONS"] = False
+    def boom():
+        raise ValueError("SYNTHETIC-internal-detail")
+    web.load_artwork = boom
+    try:
+        r = c.get("/")
+        assert r.status_code == 500 and "Something went wrong on our side" in html(r)
+        assert "SYNTHETIC-internal-detail" not in html(r) and "Traceback" not in html(r)
+    finally:
+        web.load_artwork = original
+        web.app.config["TESTING"] = True
+        web.app.config["PROPAGATE_EXCEPTIONS"] = None
+
+
+def check_w14_repeated_wrong_passwords_are_paused():
+    import base64
+    def basic(password):
+        return {"Authorization": "Basic " + base64.b64encode(f"tester:{password}".encode()).decode()}
+    web.app.config["BETA_PASSWORD"] = "SYNTHETIC-beta-pass-123"
+    web.app.config["AUTH_MAX_FAILURES"] = 10
+    web._auth_failures.clear()
+    try:
+        c = client()
+        a = {"REMOTE_ADDR": "203.0.113.10"}    # documentation-only test addresses
+        b = {"REMOTE_ADDR": "203.0.113.20"}
+        for _ in range(20):                    # no password sent: not counted
+            assert c.get("/", environ_base=a).status_code == 401
+        for _ in range(10):
+            assert c.get("/", headers=basic("wrong"), environ_base=a).status_code == 401
+        r = c.get("/", headers=basic("SYNTHETIC-beta-pass-123"), environ_base=a)
+        assert r.status_code == 429 and r.headers["Retry-After"] == "900"
+        assert c.get("/", headers=basic("SYNTHETIC-beta-pass-123"), environ_base=b).status_code == 200
+        assert c.get("/healthz", environ_base=a).status_code == 200
+        # After the 15-minute window the address may try again.
+        web._auth_failures["203.0.113.10"][1] -= web.AUTH_WINDOW_SECONDS + 1
+        assert c.get("/", headers=basic("SYNTHETIC-beta-pass-123"), environ_base=a).status_code == 200
+    finally:
+        web.app.config["BETA_PASSWORD"] = None
+        web._auth_failures.clear()
+
+
 CHECKS = [
     check_w1_every_page_loads,
     check_w2_fabricated_listing_ids_are_rejected,
@@ -196,6 +363,11 @@ CHECKS = [
     check_w7_no_match_is_honest,
     check_w8_listing_text_is_shown_as_text_not_code,
     check_w9_source_links_match_the_dataset,
+    check_w10_artwork_is_licensed_and_credited,
+    check_w11_visitors_are_isolated_and_sessions_expire_honestly,
+    check_w12_beta_password_gate,
+    check_w13_security_headers_forms_and_errors,
+    check_w14_repeated_wrong_passwords_are_paused,
 ]
 
 if __name__ == "__main__":

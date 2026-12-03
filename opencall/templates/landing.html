@@ -1,73 +1,72 @@
 {% extends "base.html" %}
-{% from "_art_tiles.html" import art_tile %}
-{% block body_class %}page-landing{% endblock %}
+{% from "_card.html" import poster, tile, artwork_figure %}
 {% block main %}
-<section class="hero wrap" aria-labelledby="hero-title">
-  <div class="hero-copy">
-    <p class="eyebrow eyebrow-sage">For the next generation of artists</p>
-    <h1 id="hero-title" class="display">Your work belongs out in the world.</h1>
-    <p class="lede">Discover exhibitions, residencies, grants and other open calls that fit what you make, what you can spend and what you're looking for.</p>
-    <a class="button button-primary button-block" href="{{ url_for('portfolio') }}">Find my opportunities</a>
-    <p class="hero-sub">No accounts. No endless searching.</p>
-    <p class="hero-browse"><a href="{{ url_for('browse') }}">Or browse all {{ total }} opportunities <span aria-hidden="true">&rarr;</span></a></p>
-  </div>
-  <figure class="art-grid">
-    <div class="art-tiles">
-      {% for n in range(4) %}
-        <div class="art-tile tile-{{ n }}">
-          {% if artwork[n] is defined %}
-            <img src="{{ url_for('static', filename='art/' ~ artwork[n].file) }}" alt="{{ artwork[n].alt }}" loading="{{ 'eager' if n < 2 else 'lazy' }}">
-          {% else %}
-            {{ art_tile(n) }}
-          {% endif %}
-        </div>
-      {% endfor %}
+{% set hero_art = artwork[:2] %}
+{% set band_art = artwork[2:6] %}
+<div class="wrap">
+  <section class="hero" aria-labelledby="hero-title">
+    <div>
+      <h1 id="hero-title">Your work belongs out in the world.</h1>
+      <p class="lede">Exhibitions, residencies, grants and publications for emerging artists, each checked by hand against the original call. Tell us about your work and what you can spend; see what you can actually apply to, and why it might fit.</p>
+      <div class="ctas">
+        <a class="pill dark big" href="{{ url_for('portfolio') }}">Find calls for my work <span aria-hidden="true">&rarr;</span></a>
+        <a class="pill big" href="{{ url_for('browse') }}">Browse all {{ number_word(total) }}</a>
+      </div>
+      <p class="aside">No account needed. Nothing is ever applied for or paid on your behalf.</p>
     </div>
-    {% if artwork %}
-      <figcaption class="art-credits">Shown with permission: {% for a in artwork %}{{ a.credit }}{% if not loop.last %}; {% endif %}{% endfor %}.</figcaption>
-    {% endif %}
-  </figure>
-</section>
+    <div>
+      <div class="mosaic">
+        {% if hero_art|length > 0 %}{{ artwork_figure(hero_art[0]) }}{% endif %}
+        {% for item in closing[:2] %}
+          <a href="{{ url_for('opportunity', listing_id=item.listing.id) }}" aria-label="{{ item.listing.title }}, {{ TYPE_LABELS[item.listing.type] }}, deadline {{ item.deadline }}">{{ poster(item) }}</a>
+        {% endfor %}
+        {% if hero_art|length > 1 %}{{ artwork_figure(hero_art[1]) }}{% endif %}
+      </div>
+      {% if hero_art %}<p class="art-caption">{% for a in hero_art %}{{ a.credit }}{% if not loop.last %} · {% endif %}{% endfor %}. Public domain.</p>{% endif %}
+    </div>
+  </section>
 
-<section class="strip" aria-label="What OpenCall covers">
-  <div class="wrap strip-inner">
-    <p><strong>{{ open_count }}</strong> listings open today</p>
-    <p><strong>{{ types_present|length }}</strong> kinds of opportunity</p>
-    <p>{% if last_verified %}Every listing checked by hand, most recently <strong>{{ last_verified }}</strong>{% else %}Listings checked by hand{% endif %}</p>
-  </div>
-</section>
+  {% if closing %}
+  <section class="section" aria-labelledby="closing-title">
+    <div class="bar">
+      <h2 id="closing-title">Closing soon<span class="count">{{ open_count }} open</span></h2>
+      <a class="pill" href="{{ url_for('browse') }}">See every call <span aria-hidden="true">&rarr;</span></a>
+    </div>
+    <ul class="tiles">{% for item in closing[:4] %}{{ tile(item) }}{% endfor %}</ul>
+  </section>
+  {% endif %}
 
-<section class="wrap how" id="how" aria-labelledby="how-title">
-  <p class="eyebrow">How it works</p>
-  <h2 id="how-title" class="section-title">Three steps, and you stay in charge</h2>
-  <ol class="steps">
-    <li class="step step-sage">
-      <span class="step-num" aria-hidden="true">1</span>
-      <h3>Share your work and your needs</h3>
-      <p>Describe your work, or let AI draft a profile from your images that you edit and approve. Then add the kinds of opportunities you want and the most you'd spend.</p>
-    </li>
-    <li class="step step-sky">
-      <span class="step-num" aria-hidden="true">2</span>
-      <h3>We check the practical rules</h3>
-      <p>Deadlines, total costs, age, location and format are checked by plain rules, not guessed by AI. Anything unclear is flagged for you.</p>
-    </li>
-    <li class="step step-clay">
-      <span class="step-num" aria-hidden="true">3</span>
-      <h3>You decide what to apply to</h3>
-      <p>Fit explanations quote your profile and the listing, and each opportunity links to its original source with its requirements, fees and open questions.</p>
-    </li>
-  </ol>
-</section>
+  <section class="section" id="how" aria-labelledby="how-title">
+    <div class="bar"><h2 id="how-title">How it works</h2></div>
+    <ol class="how">
+      <li><span class="n" aria-hidden="true">01</span><h3>Show us your work</h3><p>Describe it in your own words, or let AI draft a profile from your images. You edit every word before it's used.</p></li>
+      <li><span class="n" aria-hidden="true">02</span><h3>We check the rules</h3><p>Deadlines, total costs, age, location and format are checked by plain code, never guessed. Anything unclear is marked for you.</p></li>
+      <li><span class="n" aria-hidden="true">03</span><h3>You decide</h3><p>Each call links to its source, with what it asks for, what it costs, what's still unclear, and why it might suit your work.</p></li>
+    </ol>
+  </section>
 
-<section class="wrap collection" aria-labelledby="collection-title">
-  <div class="collection-text">
-    <h2 id="collection-title" class="section-title">A small, carefully checked collection</h2>
-    <p>The collection is hand-curated, not a complete list of every open call.</p>
-  </div>
-  <ul class="type-tiles">
-    {% for t in types_present %}
-      <li><a class="type-tile pattern-{{ t }}" href="{{ url_for('browse', type=t) }}"><span>{{ TYPE_LABELS[t] }}</span></a></li>
-    {% endfor %}
-  </ul>
-</section>
+  {% if band_art %}
+  <section class="section" aria-labelledby="practice-title">
+    <div class="bar"><h2 id="practice-title">For every kind of practice</h2><span class="note">Painting, prints, photography, drawing, textiles, sculpture, film and zines</span></div>
+    <ul class="art-band">
+      {% for a in band_art %}
+        <li><figure class="art" style="aspect-ratio:4/5"><img src="{{ url_for('static', filename='art/' ~ a.file) }}" alt="{{ a.alt }}" loading="lazy"></figure>
+          <p class="art-caption"><b>{{ a.medium }}</b>{{ a.credit }}. Public domain.</p></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <section class="section" aria-labelledby="collection-title">
+    <div class="bar"><h2 id="collection-title">Browse by kind</h2><span class="note">A small collection, checked by hand{% if last_verified %} · last checked {{ last_verified }}{% endif %}</span></div>
+    <ul class="pills">
+      {% for t in types_present %}
+        <li><a class="pill big" href="{{ url_for('browse', type=t) }}"><span class="swatch type-{{ t }}" aria-hidden="true"></span>{{ TYPE_LABELS[t] }} <span class="count">{{ counts[t] }}</span></a></li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}
+{% block footer_extra %}
+{% if artwork %}<p class="small">Artwork images: Art Institute of Chicago open access, public domain (CC0). {% for a in artwork %}<a href="{{ a.source_url }}" rel="noopener noreferrer">{{ a.credit.split(',')[0] }}</a>{% if not loop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
 {% endblock %}

@@ -19,6 +19,17 @@ LIST_FIELDS = {
 }
 MAX_STATEMENT = 2000
 
+# What an artist can say matters to them (preferences form). Fit explanations
+# may refer only to the goals the artist actually chose (see matching.py).
+GOALS = {
+    "artistic_alignment": "Work that fits my artistic interests",
+    "exposure": "Professional exposure",
+    "community": "Creative community",
+    "funding": "Funding for my work",
+    "first_steps": "A low-pressure first opportunity",
+    "recognition": "Recognition or awards",
+}
+
 # JSON schema the AI must follow when drafting a profile (OpenAI
 # structured outputs). Every field is required so a partial answer fails.
 AI_PROFILE_SCHEMA = {

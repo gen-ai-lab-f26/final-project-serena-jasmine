@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Error · OpenCall{% endblock %}
+{% block main %}
+<div class="wrap narrow">
+  <header class="page-head">
+    <span class="muted">{{ code }}</span>
+    <h1>{{ title }}</h1>
+    <p class="lede">{{ message }}</p>
+    <p style="margin-top:24px"><a class="pill dark big" href="{{ url_for('landing') }}">Back to OpenCall</a></p>
+  </header>
+</div>
+{% endblock %}

@@ -1,10 +1,12 @@
 {% extends "base.html" %}
 {% block title %}Not found · OpenCall{% endblock %}
 {% block main %}
-<section class="wrap page-head narrow">
-  <p class="eyebrow">404</p>
-  <h1>We couldn't find that page</h1>
-  <p class="lede">The opportunity may have been removed from the collection, or the link may be mistyped.</p>
-  <p><a class="button button-primary" href="{{ url_for('browse') }}">Browse all opportunities</a></p>
-</section>
+<div class="wrap narrow">
+  <header class="page-head">
+    <span class="muted">404</span>
+    <h1>We couldn't find that page.</h1>
+    <p class="lede">The call may have been removed from the collection, or the link may be mistyped.</p>
+    <p style="margin-top:24px"><a class="pill dark big" href="{{ url_for('browse') }}">See every open call</a></p>
+  </header>
+</div>
 {% endblock %}

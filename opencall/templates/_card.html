@@ -1,37 +1,60 @@
-{# One opportunity card. `item` comes from web.card(); `check` is optional.
-   The whole card is clickable through the title link (stretched link). #}
-{% macro opportunity_card(item, check=None) %}
+{# Shared pieces for listing calls: poster, tile (poster + caption) and index table.
+   `item` comes from web.card(); `check` (rule results) and `item.fit` (AI) are optional. #}
+
+{% macro fee_line(l) -%}
+{%- if l.application_fee_usd is none -%}Fee not published
+{%- elif l.application_fee_usd == 0 -%}No fee to apply
+{%- else -%}{{ money(l.application_fee_usd, 'fee') }} to apply{%- endif -%}
+{%- endmacro %}
+
+{% macro poster(item, big=false) %}
 {% set l = item.listing %}
-<article class="card{% if item.closed %} is-closed{% endif %}">
-  <div class="card-art pattern-{{ l.type }}" aria-hidden="true">
-    <span class="card-type">{{ TYPE_LABELS[l.type] }}</span>
-    {% if item.closed %}<span class="badge badge-closed">Closed</span>
-    {% elif item.urgent %}<span class="badge badge-soon">{{ item.time_left }}</span>{% endif %}
+<div class="poster type-{{ l.type }}{% if big %} big{% endif %}{% if item.closed %} is-closed{% endif %}" aria-hidden="true">
+  <div class="p-top"><span>{{ TYPE_LABELS[l.type] }}</span>{% if item.closed %}<span>Closed</span>{% elif item.time_left == 'closes today' %}<span class="p-badge">Closes today</span>{% else %}<span>{{ item.time_left }}</span>{% endif %}</div>
+  {% if item.day %}<div class="p-date"><span class="p-day">{{ item.day }}</span><span class="p-mon">{{ item.month_long if big else item.month }}</span></div>{% else %}<div class="p-date"><span class="p-mon">No deadline published</span></div>{% endif %}
+  <div class="p-bottom"><span>{{ fee_line(l) }}</span><span>{{ item.place }}</span></div>
+</div>
+{% endmacro %}
+
+{% macro tile(item, check=None) %}
+{% set l = item.listing %}
+<li class="tile">
+  {{ poster(item) }}
+  <div class="tile-cap">
+    <h3 class="tile-title"><a href="{{ url_for('opportunity', listing_id=l.id) }}">{{ l.title }}</a></h3>
+    <span class="tile-type">{{ TYPE_LABELS[l.type] }}</span>
   </div>
-  <div class="card-body">
-    <p class="card-meta"><span class="visually-hidden">{{ TYPE_LABELS[l.type] }}, </span>{{ FORMAT_LABELS[l.format] }} · {{ l.organizer }}</p>
-    <h3 class="card-title"><a href="{{ url_for('opportunity', listing_id=l.id) }}">{{ l.title }}</a></h3>
-    <dl class="card-facts">
-      <div><dt>Deadline</dt><dd>{{ item.deadline }}<span class="time-left{% if item.closed %} closed{% endif %}">{{ item.time_left }}</span></dd></div>
-      <div><dt>To apply</dt><dd>{{ money(l.application_fee_usd, 'fee') }}</dd></div>
-      <div><dt>If selected</dt><dd>{% if l.cost_if_selected_usd %}Costs {% endif %}{{ money(l.cost_if_selected_usd, 'cost') }}</dd></div>
-      {% if l.award_usd %}<div><dt>Award</dt><dd>{{ money(l.award_usd, 'award') }}</dd></div>{% endif %}
-    </dl>
-    {% if item.fit %}
-      <div class="card-fit">
-        <p class="card-fit-label">Why it may fit</p>
-        <p>{{ item.fit.summary }}</p>
-      </div>
+  <p class="tile-org">{{ l.organizer }} · <span class="num">{{ item.deadline }}</span> · {{ fee_line(l) }}</p>
+  {% if item.fit %}<div class="why"><b>Why it may fit</b>{{ item.fit.summary }}</div>{% endif %}
+  {% if check %}
+    {% set reasons = check.excluded_because if check.status == 'excluded' else check.review_because %}
+    {% if reasons %}
+    <ul class="notes{% if check.status == 'excluded' %} notes-no{% endif %}" aria-label="{{ 'Why not' if check.status == 'excluded' else 'To check' }}">
+      {% for reason in reasons %}<li>{{ reason }}</li>{% endfor %}
+    </ul>
     {% endif %}
-    {% if check %}
-      {% set reasons = check.excluded_because if check.status == 'excluded' else check.review_because %}
-      {% if reasons %}
-      <ul class="reasons reasons-{{ check.status }}" aria-label="{{ 'Why it doesn\'t fit' if check.status == 'excluded' else 'To check' }}">
-        {% for reason in reasons %}<li>{{ reason }}</li>{% endfor %}
-      </ul>
-      {% endif %}
-    {% endif %}
-    <p class="card-link" aria-hidden="true">View details <span>&rarr;</span></p>
-  </div>
-</article>
+  {% endif %}
+</li>
+{% endmacro %}
+
+{% macro index_table(cards) %}
+<table class="index">
+  <thead><tr><th scope="col">Call</th><th scope="col" class="opt">Organizer</th><th scope="col">Type</th><th scope="col">Deadline</th><th scope="col" class="opt">To apply</th><th scope="col" class="opt">Where</th></tr></thead>
+  <tbody>
+    {% for item in cards %}{% set l = item.listing %}
+    <tr>
+      <td><a href="{{ url_for('opportunity', listing_id=l.id) }}">{{ l.title }}</a></td>
+      <td class="opt">{{ l.organizer }}</td>
+      <td><span class="t"><span class="swatch type-{{ l.type }}" aria-hidden="true"></span>{{ TYPE_LABELS[l.type] }}</span></td>
+      <td class="num{% if item.urgent or item.closed %} soon{% endif %}">{{ item.deadline_short }} <span class="muted">· {{ item.time_left }}</span></td>
+      <td class="opt num">{{ money(l.application_fee_usd, 'fee') }}</td>
+      <td class="opt">{{ item.place }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endmacro %}
+
+{% macro artwork_figure(a, cls='art') %}
+<figure class="{{ cls }}"><img src="{{ url_for('static', filename='art/' ~ a.file) }}" alt="{{ a.alt }}" loading="lazy"></figure>
 {% endmacro %}

@@ -1,0 +1,297 @@
+{
+ "notes": "SYNTHETIC artist scenarios for tools/eval_runs.py. Not real people and not user tests. Goals are codes from opencall.profile.GOALS. Images are in tests/fixtures/eval_art/.",
+ "scenarios": [
+  {
+   "id": "S01",
+   "label": "Abstract painter seeking creative community",
+   "images": [
+    "kandinsky-green-center.jpg"
+   ],
+   "statement": "SYNTHETIC test statement: I make abstract oil paintings built from clashing colour fields, sweeping black lines and loose, layered brushwork.",
+   "disciplines": [
+    "painting"
+   ],
+   "artist": {
+    "types": null,
+    "formats": null,
+    "confirmed": {
+     "Emerging or mid-career artist": true
+    },
+    "disciplines": [
+     "painting"
+    ],
+    "age": 22,
+    "based_in": "nyc",
+    "max_budget_usd": 40
+   },
+   "goals": [
+    "community"
+   ],
+   "note": ""
+  },
+  {
+   "id": "S02",
+   "label": "Photographer seeking professional exposure",
+   "images": [
+    "le-gray-cloudy-sky.jpg"
+   ],
+   "statement": "SYNTHETIC test statement: I photograph seascapes and skies, using long tonal ranges to show weather moving over water.",
+   "disciplines": [
+    "photography"
+   ],
+   "artist": {
+    "types": [
+     "competition",
+     "exhibition",
+     "publication"
+    ],
+    "formats": null,
+    "confirmed": {},
+    "disciplines": [
+     "photography"
+    ],
+    "age": 24,
+    "based_in": "us",
+    "max_budget_usd": 50
+   },
+   "goals": [
+    "exposure",
+    "recognition"
+   ],
+   "note": ""
+  },
+  {
+   "id": "S03",
+   "label": "Digital illustrator, online only",
+   "images": [
+    "synthetic-digital-illustration.png"
+   ],
+   "statement": "SYNTHETIC test statement: I make flat, colourful digital illustrations of imagined landscapes built from simple geometric shapes.",
+   "disciplines": [
+    "digital"
+   ],
+   "artist": {
+    "types": null,
+    "formats": [
+     "online"
+    ],
+    "confirmed": {},
+    "disciplines": [
+     "digital"
+    ],
+    "age": 20,
+    "based_in": "international",
+    "max_budget_usd": 20
+   },
+   "goals": [
+    "artistic_alignment"
+   ],
+   "note": "Image is code-generated for this test (team-owned, labelled synthetic); created before the run."
+  },
+  {
+   "id": "S04",
+   "label": "Sculptor seeking in-person exhibitions",
+   "images": [
+    "rodin-balzac.jpg"
+   ],
+   "statement": "SYNTHETIC test statement: I make figurative bronze sculpture with rough, expressive surfaces and heavy draped forms.",
+   "disciplines": [
+    "sculpture"
+   ],
+   "artist": {
+    "types": [
+     "exhibition"
+    ],
+    "formats": [
+     "in_person"
+    ],
+    "confirmed": {},
+    "disciplines": [
+     "sculpture"
+    ],
+    "age": 23,
+    "based_in": "nyc",
+    "max_budget_usd": 60
+   },
+   "goals": [
+    "exposure"
+   ],
+   "note": ""
+  },
+  {
+   "id": "S05",
+   "label": "Mixed-media artist with a $0 budget",
+   "images": [
+    "wood-valentine-affection.jpg"
+   ],
+   "statement": "SYNTHETIC test statement: I make small collages from cut and embossed paper, found printed scraps and gold paint.",
+   "disciplines": [
+    "mixed_media"
+   ],
+   "artist": {
+    "types": null,
+    "formats": null,
+    "confirmed": {},
+    "disciplines": [
+     "mixed_media"
+    ],
+    "age": 19,
+    "based_in": "nyc",
+    "max_budget_usd": 0
+   },
+   "goals": [
+    "first_steps"
+   ],
+   "note": ""
+  },
+  {
+   "id": "S06",
+   "label": "Filmmaker seeking residencies",
+   "images": [
+    "melies-voyage-lune.jpg"
+   ],
+   "statement": "SYNTHETIC test statement: I make short silent films with painted sets, stage tricks and hand-made special effects.",
+   "disciplines": [
+    "video"
+   ],
+   "artist": {
+    "types": [
+     "residency"
+    ],
+    "formats": null,
+    "confirmed": {},
+    "disciplines": [
+     "video"
+    ],
+    "age": 21,
+    "based_in": "us",
+    "max_budget_usd": 25
+   },
+   "goals": [
+    "community",
+    "artistic_alignment"
+   ],
+   "note": ""
+  },
+  {
+   "id": "S07",
+   "label": "Printmaker seeking publications and exhibitions",
+   "images": [
+    "hiroshige-hamamatsu.jpg"
+   ],
+   "statement": "SYNTHETIC test statement: I make colour woodblock prints of travel scenes and landscapes with flat areas of colour and strong outlines.",
+   "disciplines": [
+    "printmaking"
+   ],
+   "artist": {
+    "types": [
+     "publication",
+     "exhibition"
+    ],
+    "formats": null,
+    "confirmed": {},
+    "disciplines": [
+     "printmaking"
+    ],
+    "age": 20,
+    "based_in": "nyc",
+    "max_budget_usd": 40
+   },
+   "goals": [
+    "artistic_alignment",
+    "exposure"
+   ],
+   "note": ""
+  },
+  {
+   "id": "S08",
+   "label": "Multidisciplinary artist seeking funding (3 images)",
+   "images": [
+    "beardsley-sunflowers.jpg",
+    "morris-swan-house.jpg",
+    "degas-jockey.jpg"
+   ],
+   "statement": "SYNTHETIC test statement: I work across ink drawing, woven textile design and figure studies, moving between ornament and observation.",
+   "disciplines": [
+    "drawing",
+    "textiles",
+    "painting"
+   ],
+   "artist": {
+    "types": [
+     "grant_fellowship",
+     "residency",
+     "competition"
+    ],
+    "formats": null,
+    "confirmed": {},
+    "disciplines": [
+     "drawing",
+     "textiles",
+     "painting"
+    ],
+    "age": 25,
+    "based_in": "nyc",
+    "max_budget_usd": 15
+   },
+   "goals": [
+    "funding"
+   ],
+   "note": ""
+  },
+  {
+   "id": "S09",
+   "label": "Painter with incomplete eligibility information",
+   "images": [
+    "caillebotte-paris-street.jpg"
+   ],
+   "statement": "SYNTHETIC test statement: I paint city streets in the rain, with wide perspectives and muted grey light.",
+   "disciplines": [
+    "painting"
+   ],
+   "artist": {
+    "types": null,
+    "formats": null,
+    "confirmed": {},
+    "disciplines": [
+     "painting"
+    ],
+    "age": null,
+    "based_in": null,
+    "max_budget_usd": null
+   },
+   "goals": [],
+   "note": "Age, location, budget, goals and artist-confirmed requirements all left blank."
+  },
+  {
+   "id": "S10",
+   "label": "Restrictive preferences (expected: no matches, fit call skipped)",
+   "images": [
+    "barye-lion-serpent.jpg"
+   ],
+   "statement": "SYNTHETIC test statement: I make small bronze animal sculptures showing struggle and movement.",
+   "disciplines": [
+    "sculpture"
+   ],
+   "artist": {
+    "types": [
+     "commission"
+    ],
+    "formats": [
+     "in_person"
+    ],
+    "confirmed": {},
+    "disciplines": [
+     "sculpture"
+    ],
+    "age": 30,
+    "based_in": "nyc",
+    "max_budget_usd": 0
+   },
+   "goals": [
+    "artistic_alignment"
+   ],
+   "note": "The dataset has no commissions, so the rules should exclude everything."
+  }
+ ]
+}

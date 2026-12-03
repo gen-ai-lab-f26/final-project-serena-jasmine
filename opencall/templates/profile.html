@@ -1,84 +1,81 @@
 {% extends "base.html" %}
 {% from "_steps.html" import progress with context %}
+{% from "_form.html" import legend, toggle with context %}
 {% block title %}Your profile · OpenCall{% endblock %}
-{% set labels = {
-  'observations': ('What can be seen in the work', 'Direct visual observations: materials, colour, composition, subjects. One per line.'),
-  'themes': ('Possible themes', 'Interpretations, not facts. Keep, rewrite or delete them. One per line.'),
-  'interests': ('Artistic interests', 'Directions or ideas you are exploring. One per line.'),
-  'uncertainties': ('Things the images can\'t show', 'For example true scale or medium. One per line.'),
-} %}
 {% block main %}
-<section class="page-band band-sage">
-  <div class="wrap narrow">
+<div class="wrap narrow">
+  <header class="page-head">
     {{ progress(1) }}
-    <p class="eyebrow">Your profile</p>
     <h1>{% if p.approved %}Your approved profile{% else %}Review your profile{% endif %}</h1>
     {% if p.source == 'ai' %}
-      <p class="lede">This draft was written by an AI model ({{ p.model }}) from your images. It describes; it doesn't judge. Correct anything that's wrong, remove anything you don't want used, then approve it.</p>
+      <p class="lede">An AI model ({{ p.model }}) drafted this from your images. It describes; it doesn't judge. Correct anything that's wrong, delete anything you don't want used, then approve it.</p>
     {% else %}
-      <p class="lede">Describe your work in your own words. Approving the profile lets OpenCall explain which opportunities may fit it.</p>
+      <p class="lede">Describe your work in your own words. Once you approve it, OpenCall can explain which calls may suit it.</p>
     {% endif %}
-  </div>
-</section>
+  </header>
 
-<form class="wrap prefs-form narrow" method="post" action="{{ url_for('profile_page') }}" novalidate>
-  {% if errors %}<div class="alert" role="alert"><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
-  {% if saved and not errors %}<p class="notice" role="status">Draft saved. It isn't used for matching until you approve it.</p>{% endif %}
-  {% if p.approved %}<p class="notice notice-ok" role="status">Approved. Editing and saving will ask you to approve again.</p>{% endif %}
+  <form class="form" method="post" action="{{ url_for('profile_page') }}" novalidate>
+    {% if errors %}<div class="alert" role="alert"><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+    {% if saved and not errors %}<p class="notice" role="status">Draft saved. It isn't used for matching until you approve it.</p>{% endif %}
+    {% if p.approved %}<p class="notice notice-ok" role="status">Approved. If you edit and save, you'll be asked to approve again.</p>{% endif %}
 
-  <fieldset class="field-group">
-    <legend><span class="legend-num">1</span> In your words</legend>
-    <div class="field">
-      <label for="statement">Artist statement</label>
-      <textarea id="statement" name="statement" rows="4" maxlength="2000">{{ p.statement }}</textarea>
-    </div>
-    <div class="field">
-      <span class="label" id="disc-label">Media you work in</span>
-      <div class="chips" role="group" aria-labelledby="disc-label">
-        {% for d in disciplines %}
-          <label class="chip"><input type="checkbox" name="disciplines" value="{{ d }}" {% if d in p.disciplines %}checked{% endif %}><span>{{ DISCIPLINE_LABELS[d] }}</span></label>
-        {% endfor %}
+    <fieldset class="form-section">
+      {{ legend(1, 'In your words') }}
+      <div class="fields">
+        <div class="field">
+          <label class="field-label" for="statement">Artist statement</label>
+          <textarea id="statement" name="statement" rows="4" maxlength="2000">{{ p.statement }}</textarea>
+        </div>
+        <div class="field">
+          <span class="field-label" id="disc-label">Your media</span>
+          <div class="toggles" role="group" aria-labelledby="disc-label">
+            {% for d in disciplines %}{{ toggle('disciplines', d, DISCIPLINE_LABELS[d], d in p.disciplines) }}{% endfor %}
+          </div>
+        </div>
       </div>
-    </div>
-  </fieldset>
+    </fieldset>
 
-  <fieldset class="field-group">
-    <legend><span class="legend-num">2</span> Observations <span class="tag-mini tag-fact">seen in the work</span></legend>
-    {% set f = 'observations' %}
-    <div class="field">
-      <label for="{{ f }}">{{ labels[f][0] }}</label>
-      <p class="hint" id="{{ f }}-hint">{{ labels[f][1] }}</p>
-      <textarea id="{{ f }}" name="{{ f }}" rows="6" aria-describedby="{{ f }}-hint">{{ p[f]|join('\n') }}</textarea>
-    </div>
-  </fieldset>
+    <fieldset class="form-section">
+      {{ legend(2, 'What can be seen') }}
+      <div class="fields">
+        <label class="field-label" for="observations">Observations<span class="kind kind-fact">In the work</span></label>
+        <p class="hint" id="observations-hint">Materials, colour, composition, subjects: things anyone could see. One per line.</p>
+        <textarea id="observations" name="observations" rows="6" aria-describedby="observations-hint">{{ p.observations|join('\n') }}</textarea>
+      </div>
+    </fieldset>
 
-  <fieldset class="field-group">
-    <legend><span class="legend-num">3</span> Interpretations <span class="tag-mini tag-interp">open to change</span></legend>
-    {% for f in ['themes', 'interests'] %}
-    <div class="field">
-      <label for="{{ f }}">{{ labels[f][0] }}</label>
-      <p class="hint" id="{{ f }}-hint">{{ labels[f][1] }}</p>
-      <textarea id="{{ f }}" name="{{ f }}" rows="4" aria-describedby="{{ f }}-hint">{{ p[f]|join('\n') }}</textarea>
-    </div>
-    {% endfor %}
-  </fieldset>
+    <fieldset class="form-section">
+      {{ legend(3, 'What it might mean') }}
+      <div class="fields">
+        <div class="field">
+          <label class="field-label" for="themes">Possible themes<span class="kind kind-interp">Interpretation</span></label>
+          <p class="hint" id="themes-hint">Readings, not facts. Keep, rewrite or delete them. One per line.</p>
+          <textarea id="themes" name="themes" rows="4" aria-describedby="themes-hint">{{ p.themes|join('\n') }}</textarea>
+        </div>
+        <div class="field">
+          <label class="field-label" for="interests">Artistic interests<span class="kind kind-interp">Interpretation</span></label>
+          <p class="hint" id="interests-hint">Directions or ideas you're exploring. One per line.</p>
+          <textarea id="interests" name="interests" rows="4" aria-describedby="interests-hint">{{ p.interests|join('\n') }}</textarea>
+        </div>
+      </div>
+    </fieldset>
 
-  <fieldset class="field-group">
-    <legend><span class="legend-num">4</span> Uncertainties</legend>
-    {% set f = 'uncertainties' %}
-    <div class="field">
-      <label for="{{ f }}">{{ labels[f][0] }}</label>
-      <p class="hint" id="{{ f }}-hint">{{ labels[f][1] }} Not used for matching.</p>
-      <textarea id="{{ f }}" name="{{ f }}" rows="3" aria-describedby="{{ f }}-hint">{{ p[f]|join('\n') }}</textarea>
-    </div>
-  </fieldset>
+    <fieldset class="form-section">
+      {{ legend(4, "What the images can't show", optional=true) }}
+      <div class="fields">
+        <label class="field-label" for="uncertainties">Uncertainties</label>
+        <p class="hint" id="uncertainties-hint">True scale, actual medium, colour accuracy and so on. One per line. Not used for matching.</p>
+        <textarea id="uncertainties" name="uncertainties" rows="3" aria-describedby="uncertainties-hint">{{ p.uncertainties|join('\n') }}</textarea>
+      </div>
+    </fieldset>
 
-  <div class="form-actions">
-    <button class="link-button" type="submit" name="action" value="save">Save draft</button>
-    <span class="actions-right">
-      <a class="button button-quiet button-small" href="{{ url_for('portfolio') }}">Start over</a>
-      <button class="button button-primary" type="submit" name="action" value="approve">Approve and continue <span aria-hidden="true">&rarr;</span></button>
-    </span>
-  </div>
-</form>
+    <div class="form-end">
+      <div class="end-actions">
+        <button class="link" type="submit" name="action" value="save">Save draft</button>
+        <a class="link" href="{{ url_for('portfolio') }}">Start over</a>
+      </div>
+      <div class="end-actions"><button class="pill dark big" type="submit" name="action" value="approve">Approve and continue <span aria-hidden="true">&rarr;</span></button></div>
+    </div>
+  </form>
+</div>
 {% endblock %}
