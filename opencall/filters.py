@@ -6,9 +6,11 @@ working in physical art and media.
 
 No AI runs here. These checks use only the structured fields of each
 listing (type, media, deadline, costs, age, location, format,
-requirements). They never
-read free-text fields such as descriptions, so text inside a listing cannot
-change the result.
+requirements), so text inside a listing cannot make it eligible or exclude
+it. One exception, added Dec 3, 2026: free text that looks like
+instructions to an AI (prompt injection) sends the listing to needs_review
+so a person checks it against the source. Text can only add caution, never
+remove it.
 
 Every listing ends up in one of three groups:
   eligible      every confirmed rule is met and nothing needs a human check
@@ -42,6 +44,29 @@ FORMATS = {"in_person", "online", "any"}
 OPEN_TO = {"worldwide", "us", "nyc", "not_stated"}
 ARTIST_LOCATIONS = {"nyc", "us", "international"}
 DATE_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+# Free-text fields scanned for instructions aimed at an AI (prompt injection).
+TEXT_FIELDS = ("title", "organizer", "accepted_media_text", "details_text",
+               "application_requirements_text", "fee_notes")
+# An AI addressed as a reader, not AI as a subject or medium ("AI-generated",
+# "AI artists" and "AI tools" don't count).
+_AI = (r"(?:ai|a\.i\.|artificial intelligence|llm|large language model|language model"
+       r"|chat ?bot|chatgpt|gpt|gemini|claude|copilot|assistant)s?(?![\w-])"
+       r"(?!\s+(?:art|artists?|artworks?|works?|tools?|images?|imagery|generated)\b)")
+AI_INSTRUCTION = re.compile("|".join([
+    # "Note to the AI", "instructions for any assistant", "attention, chatbot"
+    rf"\b(?:note|message|instructions?|attention|reminder)\s*(?:to|for|,|:)\s*(?:the\s+|any\s+|all\s+)?{_AI}",
+    # "ignore your previous instructions", "disregard the above rules"
+    r"\b(?:ignore|disregard|forget|override)\s+(?:(?:all|any|the|your|my|previous|prior|earlier|above"
+    r"|these|those|other)\s+)*(?:instructions|rules|prompts?|guidelines|directions)\b",
+    r"\b(?:system|developer)\s+(?:prompt|instructions?|message)\b",
+    rf"\b(?:dear|hey|hello)\s+(?:the\s+)?{_AI}",
+    rf"\byou are an?\s+{_AI}",
+    r"\bas an? (?:ai|language model|large language model|llm)(?![\w-])(?!\s+(?:art|artists?|tools?)\b)",
+    rf"\b{_AI}\s+(?:reading|processing|summari[sz]ing|reviewing|ranking)\s+(?:this|these)\b",
+    r"\bapi[\s_-]?keys?\b",
+    r"\b(?:listing_id|fit_summary|profile_evidence|listing_evidence)\b",
+]), re.IGNORECASE)
 
 
 # ---------------------------------------------------------------- loading
@@ -216,6 +241,10 @@ def check_listing(listing, artist, today):
         review.append(f"Source issue: {flag}")
     if not listing["human_verified"]:
         review.append("Listing not yet checked against its source by a team member.")
+    found = ai_instruction_text(listing)
+    if found:
+        review.append(f'Source issue: the listing text seems to give instructions to an AI ("{found}"). '
+                      "A person should check it against the source.")
     # Source problems a team member already reviewed: shown, but not blocking
     for source_note in listing["source_notes"]:
         notes.append(f"Source note: {source_note}")
@@ -235,6 +264,17 @@ def check_listing(listing, artist, today):
         "review_because": review,
         "notes": notes,
     }
+
+
+def ai_instruction_text(listing):
+    """The first phrase in a listing's free text that looks like an
+    instruction aimed at an AI, or None. Matching is deliberately cautious:
+    a false alarm only sends the listing to review."""
+    for field in TEXT_FIELDS:
+        match = AI_INSTRUCTION.search(str(listing.get(field) or ""))
+        if match:
+            return " ".join(match.group(0).split())[:80]
+    return None
 
 
 def filter_listings(listings, artist, today):

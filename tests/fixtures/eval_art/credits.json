@@ -1,0 +1,71 @@
+{
+ "notes": "Test images for tools/eval_runs.py only (not shown on the site). Every image is public domain; the synthetic artists in tools/eval_scenarios.json are NOT the artists who made them.",
+ "images": [
+  {
+   "file": "kandinsky-green-center.jpg",
+   "credit": "Vasily Kandinsky, Painting with Green Center, 1913, oil on canvas",
+   "license": "Public domain (CC0), Art Institute of Chicago open access",
+   "source_url": "https://www.artic.edu/artworks/8987"
+  },
+  {
+   "file": "le-gray-cloudy-sky.jpg",
+   "credit": "Gustave Le Gray, Cloudy Sky, Mediterranean Sea, 1857, albumen print",
+   "license": "Public domain (CC0), Art Institute of Chicago open access",
+   "source_url": "https://www.artic.edu/artworks/126485"
+  },
+  {
+   "file": "rodin-balzac.jpg",
+   "credit": "Auguste Rodin, Portrait of Balzac, modeled 1893, cast 1926-33, bronze",
+   "license": "Public domain (CC0), Art Institute of Chicago open access",
+   "source_url": "https://www.artic.edu/artworks/6727"
+  },
+  {
+   "file": "wood-valentine-affection.jpg",
+   "credit": "Thomas Wood, Valentine Affection, 1855/60, collage and paint on embossed paper",
+   "license": "Public domain (CC0), Art Institute of Chicago open access",
+   "source_url": "https://www.artic.edu/artworks/128972"
+  },
+  {
+   "file": "melies-voyage-lune.jpg",
+   "credit": "Georges Melies, still from Le Voyage dans la lune (A Trip to the Moon), 1902",
+   "license": "Public domain (Wikimedia Commons)",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Le_Voyage_dans_la_lune.jpg"
+  },
+  {
+   "file": "hiroshige-hamamatsu.jpg",
+   "credit": "Utagawa Hiroshige, Hamamatsu, from Fifty-three Stations of the Tokaido, c. 1837/42, colour woodblock print",
+   "license": "Public domain (CC0), Art Institute of Chicago open access",
+   "source_url": "https://www.artic.edu/artworks/4371"
+  },
+  {
+   "file": "beardsley-sunflowers.jpg",
+   "credit": "Attributed to Aubrey Beardsley, Decorative Study: Woman with Sunflowers, 1892/98, pen and ink",
+   "license": "Public domain (CC0), Art Institute of Chicago open access",
+   "source_url": "https://www.artic.edu/artworks/112885"
+  },
+  {
+   "file": "morris-swan-house.jpg",
+   "credit": "William Morris (design), Morris & Co., Swan House Carpet, 1887, wool and cotton",
+   "license": "Public domain (CC0), Art Institute of Chicago open access",
+   "source_url": "https://www.artic.edu/artworks/47947"
+  },
+  {
+   "file": "degas-jockey.jpg",
+   "credit": "Edgar Degas, Jockey, 1866-68, graphite on paper",
+   "license": "Public domain (CC0), Art Institute of Chicago open access",
+   "source_url": "https://www.artic.edu/artworks/7157"
+  },
+  {
+   "file": "caillebotte-paris-street.jpg",
+   "credit": "Gustave Caillebotte, Paris Street; Rainy Day, 1877, oil on canvas",
+   "license": "Public domain (CC0), Art Institute of Chicago open access",
+   "source_url": "https://www.artic.edu/artworks/20684"
+  },
+  {
+   "file": "barye-lion-serpent.jpg",
+   "credit": "Antoine-Louis Barye, Lion Fighting a Serpent, 1847-55, bronze",
+   "license": "Public domain (CC0), Art Institute of Chicago open access",
+   "source_url": "https://www.artic.edu/artworks/15287"
+  }
+ ]
+}
