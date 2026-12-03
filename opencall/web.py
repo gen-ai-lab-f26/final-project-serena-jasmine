@@ -10,15 +10,20 @@ Run from the repo root:  .venv\\Scripts\\python run.py
 """
 
 import hashlib
+import hmac
 import json
+import os
 import secrets
+import threading
 import time
 from datetime import date, datetime
 from pathlib import Path
+from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 from dotenv import load_dotenv
-from flask import Flask, abort, redirect, render_template, request, session, url_for
+from flask import Flask, Response, abort, redirect, render_template, request, session, url_for
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from opencall import ai, matching
 from opencall.filters import (
@@ -239,15 +244,145 @@ def is_closed(listing, today):
 # ------------------------------------------------------------------- app
 
 app = Flask(__name__)
-# A fresh random key each time the server starts: preferences live only in
-# this browser's session and are forgotten when the server restarts.
-app.secret_key = secrets.token_hex(32)
 app.config.update(
     SESSION_COOKIE_SAMESITE="Lax",
     SESSION_COOKIE_HTTPONLY=True,
-    TEMPLATES_AUTO_RELOAD=True,
     MAX_CONTENT_LENGTH=MAX_FILES * MAX_BYTES + 1024 * 1024,  # whole upload request
 )
+
+
+def apply_settings(environ=os.environ):
+    """Settings that differ between a developer's computer and the deployed
+    beta (OPENCALL_ENV=production, e.g. on Render). In production OpenCall
+    refuses to start without a SECRET_KEY and a BETA_PASSWORD, so it can
+    never go live open to everyone or with a throwaway key."""
+    production = environ.get("OPENCALL_ENV", "").strip().lower() == "production"
+    key = environ.get("SECRET_KEY", "").strip()
+    password = environ.get("BETA_PASSWORD", "")
+    if production:
+        missing = []
+        if len(key) < 32:
+            missing.append("SECRET_KEY (at least 32 characters)")
+        if len(password) < 12:
+            missing.append("BETA_PASSWORD (at least 12 characters)")
+        if missing:
+            raise RuntimeError("OpenCall won't start in production without: " + ", ".join(missing))
+        if environ.get("FLASK_DEBUG", "").strip().lower() not in ("", "0", "false", "no", "off"):
+            raise RuntimeError("OpenCall won't start in production with FLASK_DEBUG on "
+                               "(debug mode would show code and allow running it in the browser).")
+    # Locally: a fresh random key each start, so sessions end when the server stops.
+    app.secret_key = key or secrets.token_hex(32)
+    app.config.update(SESSION_COOKIE_SECURE=production, TEMPLATES_AUTO_RELOAD=not production,
+                      PRODUCTION=production, BETA_PASSWORD=password or None)
+    if production:
+        app.debug = False   # never debug mode in production, whatever starts the app
+    raw = environ.get("OPENCALL_AUTH_MAX_FAILURES", "").strip()
+    app.config["AUTH_MAX_FAILURES"] = int(raw) if raw.isdigit() else 10
+    return production
+
+
+if apply_settings():
+    # Render sits in front of the app as a proxy: trust its one hop so
+    # request.host, https and the visitor's address are seen correctly.
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+
+# Repeated wrong beta passwords from one address are paused for a while.
+# Only requests that send a password count (a browser's first request,
+# before it shows the sign-in box, sends none).
+AUTH_WINDOW_SECONDS = 15 * 60
+_auth_failures = {}          # client address -> [failures, time of first failure]
+_AUTH_LOCK = threading.Lock()
+
+
+def _auth_blocked(address, now):
+    limit = app.config.get("AUTH_MAX_FAILURES", 10)
+    with _AUTH_LOCK:
+        if len(_auth_failures) > 5000:   # keep memory bounded
+            for key in [k for k, v in _auth_failures.items() if now - v[1] > AUTH_WINDOW_SECONDS]:
+                _auth_failures.pop(key, None)
+        record = _auth_failures.get(address)
+        if record and now - record[1] > AUTH_WINDOW_SECONDS:
+            _auth_failures.pop(address, None)
+            return False
+        return bool(limit and record and record[0] >= limit)
+
+
+def _auth_failed(address, now):
+    with _AUTH_LOCK:
+        record = _auth_failures.get(address)
+        if not record or now - record[1] > AUTH_WINDOW_SECONDS:
+            _auth_failures[address] = [1, now]
+        else:
+            record[0] += 1
+
+
+CSP = ("default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; "
+       "font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; "
+       "base-uri 'none'; object-src 'none'")
+
+
+@app.before_request
+def beta_gate_and_origin_check():
+    # 1. Password-protected beta: one shared password (no accounts), checked
+    #    by the browser's own sign-in prompt over HTTPS. /healthz stays open
+    #    for the host's health check and shows nothing else.
+    password = app.config.get("BETA_PASSWORD")
+    if password and request.path != "/healthz":
+        address, now = request.remote_addr or "unknown", time.time()
+        if _auth_blocked(address, now):
+            return Response("Too many wrong passwords from this network. Please wait 15 minutes and try again.",
+                            429, {"Retry-After": str(AUTH_WINDOW_SECONDS),
+                                  "Content-Type": "text/plain; charset=utf-8"})
+        auth = request.authorization
+        given = (auth.password or "") if auth and auth.type == "basic" else ""
+        if not hmac.compare_digest(given.encode("utf-8"), password.encode("utf-8")):
+            if auth is not None:
+                _auth_failed(address, now)
+            return Response("OpenCall is in a private beta. Sign in with the beta password you were given "
+                            "(any user name).", 401,
+                            {"WWW-Authenticate": 'Basic realm="OpenCall beta", charset="UTF-8"',
+                             "Content-Type": "text/plain; charset=utf-8"})
+    # 2. Forms may only be submitted from OpenCall's own pages.
+    if request.method == "POST":
+        source = request.headers.get("Origin") or request.headers.get("Referer")
+        if source and urlsplit(source).netloc != request.host:
+            abort(403)
+
+
+@app.after_request
+def security_headers(response):
+    headers = response.headers
+    headers.setdefault("Content-Security-Policy", CSP)
+    headers.setdefault("X-Content-Type-Options", "nosniff")
+    headers.setdefault("X-Frame-Options", "DENY")
+    headers.setdefault("Referrer-Policy", "same-origin")
+    headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    if not request.path.startswith("/static/"):
+        headers["Cache-Control"] = "no-store"   # pages can show a private profile
+    if app.config.get("PRODUCTION"):
+        headers.setdefault("Strict-Transport-Security", "max-age=31536000")
+    if app.config.get("PRODUCTION") or app.config.get("BETA_PASSWORD"):
+        headers.setdefault("X-Robots-Tag", "noindex, nofollow")
+    return response
+
+
+@app.route("/healthz")
+def healthz():
+    return Response("ok", 200, {"Content-Type": "text/plain; charset=utf-8"})
+
+
+@app.errorhandler(403)
+def forbidden(_error):
+    return render_template("error.html", code=403, title="That form came from somewhere else.",
+                           message="For your safety, OpenCall only accepts forms sent from its own pages. "
+                                   "Go back and try again."), 403
+
+
+@app.errorhandler(500)
+def server_error(_error):
+    # Never show technical details to visitors.
+    return render_template("error.html", code=500, title="Something went wrong on our side.",
+                           message="Your rule-based results are unaffected. Please try again in a moment."), 500
 
 # ----------------------------------------------- server-side session store
 # Profiles and fit explanations are too large for a cookie, so they live in
@@ -258,24 +393,54 @@ app.config.update(
 STORE = {}
 STORE_TTL_SECONDS = 3 * 3600
 STORE_MAX = 500
+STORE_LOCK = threading.Lock()   # the server answers several requests at once
 
 
 def state(create=False):
     now = time.time()
-    for key in [k for k, v in STORE.items() if now - v["t"] > STORE_TTL_SECONDS]:
-        STORE.pop(key, None)
     sid = session.get("sid")
-    if sid in STORE:
-        STORE[sid]["t"] = now
+    with STORE_LOCK:
+        for key in [k for k, v in STORE.items() if now - v["t"] > STORE_TTL_SECONDS]:
+            STORE.pop(key, None)
+        if sid in STORE:
+            STORE[sid]["t"] = now
+            return STORE[sid]
+        if sid:
+            # The browser had a profile here, but the server restarted or the
+            # 3 hours ran out. Say so once instead of failing silently.
+            session.pop("sid", None)
+            session["notice"] = "expired"
+        if not create:
+            return None
+        if len(STORE) >= STORE_MAX:
+            STORE.pop(min(STORE, key=lambda k: STORE[k]["t"]), None)
+        sid = secrets.token_urlsafe(24)
+        session["sid"] = sid
+        STORE[sid] = {"t": now}
         return STORE[sid]
-    if not create:
-        return None
-    if len(STORE) >= STORE_MAX:
-        STORE.pop(min(STORE, key=lambda k: STORE[k]["t"]), None)
-    sid = secrets.token_urlsafe(24)
-    session["sid"] = sid
-    STORE[sid] = {"t": now}
-    return STORE[sid]
+
+
+# AI requests per visitor on the deployed beta (0 = no limit). Counted in the
+# signed cookie, so "Clear everything" doesn't reset them; the app-wide daily
+# cap in opencall/ai.py is the backstop.
+VISIT_LIMITS = {"profile": ("OPENCALL_MAX_PROFILE_DRAFTS", 2), "fit": ("OPENCALL_MAX_FIT_REQUESTS", 3)}
+
+
+def visit_limit(kind):
+    name, default = VISIT_LIMITS[kind]
+    raw = os.environ.get(name, "").strip()
+    if raw.isdigit():
+        return int(raw)
+    return default if ai.production() else 0
+
+
+def allowance_left(kind):
+    limit = visit_limit(kind)
+    return not limit or session.get(f"n_{kind}", 0) < limit
+
+
+def use_allowance(kind):
+    session[f"n_{kind}"] = session.get(f"n_{kind}", 0) + 1
 
 
 def current_profile():
@@ -294,7 +459,8 @@ app.jinja_env.globals.update(
 @app.context_processor
 def inject_session_state():
     profile = current_profile()
-    return {"has_prefs": "prefs" in session, "profile": profile,
+    notice = session.pop("notice", None)
+    return {"has_prefs": "prefs" in session, "profile": profile, "session_notice": notice,
             "profile_approved": bool(profile and profile["approved"]),
             "ai_ready": ai.is_configured(), "ai_label": ai.provider_label()}
 
@@ -328,8 +494,11 @@ def portfolio():
         elif ai.requires_adult() and request.form.get("adult") != "yes":
             errors.append("This AI service may only be used by people aged 18 or over. "
                           "Please confirm your age, or write your profile yourself.")
+        elif not allowance_left("profile"):
+            errors.append(ai.MESSAGES["session_cap"])
         else:
             state(create=True)  # so this run's calls share one (hashed) session id
+            use_allowance("profile")
             files = [(f.filename, f.read()) for f in request.files.getlist("images")]
             try:
                 images = prepare_images(files)
@@ -502,6 +671,12 @@ def explain():
     groups = filter_listings(LISTINGS, artist_from_prefs(prefs), today_eastern())
     ids = candidate_ids(groups)
     entry = {"key": fit_key(profile, ids), "model": ai.model_name()}
+    if ids and not allowance_left("fit"):
+        entry["error"] = ai.MESSAGES["session_cap"]
+        s["fit"] = entry
+        return redirect(url_for("results") + "#fit")
+    if ids:
+        use_allowance("fit")
     try:
         goals = [GOALS[g] for g in prefs.get("goals") or [] if g in GOALS]
         result, usage = matching.explain_fit(profile, [BY_ID[i] for i in ids], goals=goals,
@@ -550,7 +725,8 @@ def reset():
     """Forget preferences, profile and explanations for this browser."""
     session.pop("prefs", None)
     sid = session.pop("sid", None)
-    STORE.pop(sid, None)
+    with STORE_LOCK:
+        STORE.pop(sid, None)
     return redirect(url_for("landing"))
 
 

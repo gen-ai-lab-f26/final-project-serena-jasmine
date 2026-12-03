@@ -32,6 +32,7 @@ from opencall.portfolio import prepare_images  # noqa: E402
 from opencall.providers import gemini, openai_provider  # noqa: E402
 
 FAKE_KEY = "FAKE-GEMINI-TEST-KEY-0000"
+DEPLOY_ENV = ('OPENCALL_MAX_CALLS_PER_DAY', 'OPENCALL_ENV', 'OPENCALL_AI_ENABLED', 'OPENCALL_MAX_PROFILE_DRAFTS', 'OPENCALL_MAX_FIT_REQUESTS')  # deployed-beta settings; tests start without them
 ai.USAGE_LOG = Path(tempfile.gettempdir()) / "opencall_test_gemini_usage.jsonl"  # never the real log
 
 
@@ -77,10 +78,11 @@ class FakeGemini:
 
 def with_gemini(fake, **env):
     os.environ.update({"AI_PROVIDER": "gemini", "GEMINI_API_KEY": FAKE_KEY})
-    for name in ("OPENCALL_MODEL", "OPENCALL_MAX_CALLS_PER_MINUTE", "OPENCALL_BILLING", "OPENAI_API_KEY"):
+    for name in ("OPENCALL_MODEL", "OPENCALL_MAX_CALLS_PER_MINUTE", "OPENCALL_BILLING", "OPENAI_API_KEY") + DEPLOY_ENV:
         os.environ.pop(name, None)
     os.environ.update(env)
     ai._recent_calls.clear()
+    ai._daily.update(day=None, calls=0)
 
     def make_client(key):
         fake.keys.append(key)
@@ -90,7 +92,7 @@ def with_gemini(fake, **env):
 
 def reset_env():
     for name in ("AI_PROVIDER", "GEMINI_API_KEY", "OPENAI_API_KEY", "OPENCALL_MODEL",
-                 "OPENCALL_MAX_CALLS_PER_MINUTE", "OPENCALL_BILLING"):
+                 "OPENCALL_MAX_CALLS_PER_MINUTE", "OPENCALL_BILLING") + DEPLOY_ENV:
         os.environ.pop(name, None)
 
 
@@ -361,6 +363,74 @@ def check_g11_weak_evidence_invented_goals_and_logistics_dropped():
 
 ORIGINAL_MAKE = gemini.make_client
 
+def check_g12_beta_quota_protection():
+    # App-wide daily cap: the call over the cap never leaves the computer.
+    fake = FakeGemini(ok({"x": 1}))
+    with_gemini(fake, OPENCALL_MAX_CALLS_PER_DAY="2")
+    call(); call()
+    e = expect_kind("daily_cap", call)
+    assert len(fake.requests) == 2 and "midnight Pacific" in e.user_message
+    log = [json.loads(l) for l in ai.USAGE_LOG.read_text(encoding="utf-8").splitlines() if l.strip()]
+    assert log[-1]["outcome"] == "daily_cap_local"
+    # Defaults: 8 a day on the deployed beta, no app cap on a developer's computer.
+    with_gemini(fake)
+    assert ai.max_calls_per_day() == 0
+    with_gemini(fake, OPENCALL_ENV="production")
+    assert ai.max_calls_per_day() == 8
+    # Off switch: AI off means manual mode; nothing is sent.
+    fake = FakeGemini(ok(GOOD_PROFILE_ANSWER))
+    with_gemini(fake, OPENCALL_AI_ENABLED="false")
+    assert ai.is_configured() is False
+    page = page_text(web.app.test_client().get("/portfolio"))
+    assert "switched off or not set up" in page
+    # Per-visitor limit: a second AI draft in the same browser is refused before sending.
+    fake = FakeGemini(ok(GOOD_PROFILE_ANSWER))
+    with_gemini(fake, OPENCALL_MAX_PROFILE_DRAFTS="1")
+    c = web.app.test_client()
+    def draft():
+        data = {"mode": "ai", "consent": "yes", "adult": "yes", "images": (io.BytesIO(png_bytes()), "w.png")}
+        return c.post("/portfolio", data=data, content_type="multipart/form-data")
+    assert draft().status_code == 302 and len(fake.requests) == 1
+    r = draft()
+    assert r.status_code == 400 and "per visit" in page_text(r) and len(fake.requests) == 1
+    c.post("/reset")                       # clearing the profile doesn't reset the allowance
+    assert draft().status_code == 400 and len(fake.requests) == 1
+    assert c.post("/portfolio", data={"mode": "manual", "statement": "SYNTHETIC"}).status_code == 302
+    # Per-visitor fit limit.
+    fake = FakeGemini(ok({"matches": []}))
+    with_gemini(fake, OPENCALL_MAX_FIT_REQUESTS="1")
+    c = web.app.test_client()
+    c.post("/portfolio", data={"mode": "manual", "statement": "SYNTHETIC oil washes", "disciplines": ["painting"]})
+    c.post("/profile", data={"action": "approve", "statement": "SYNTHETIC oil washes", "disciplines": ["painting"]})
+    c.post("/discover", data={"disciplines": ["painting"], "max_budget_usd": "40", "age": "21", "based_in": "nyc"})
+    c.post("/results/explain")
+    c.post("/results/explain")
+    assert len(fake.requests) == 1
+    assert "per visit" in page_text(c.get("/results"))
+
+
+def check_g13_daily_cap_holds_under_simultaneous_requests():
+    # 12 requests at the same moment with a cap of 3: exactly 3 are sent.
+    import threading
+    fake = FakeGemini(ok({"x": 1}))
+    with_gemini(fake, OPENCALL_MAX_CALLS_PER_DAY="3", OPENCALL_MAX_CALLS_PER_MINUTE="0")
+    outcomes, start = [], threading.Barrier(12)
+    def worker():
+        start.wait()
+        try:
+            call()
+            outcomes.append("ok")
+        except ai.AIError as e:
+            outcomes.append(e.kind)
+    threads = [threading.Thread(target=worker) for _ in range(12)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert outcomes.count("ok") == 3 and outcomes.count("daily_cap") == 9, outcomes
+    assert len(fake.requests) == 3
+
+
 CHECKS = [
     check_g1_default_provider_and_request_shape,
     check_g2_client_makes_one_attempt_only,
@@ -373,6 +443,8 @@ CHECKS = [
     check_g9_usage_log_numbers_only,
     check_g10_usage_report_summarises,
     check_g11_weak_evidence_invented_goals_and_logistics_dropped,
+    check_g12_beta_quota_protection,
+    check_g13_daily_cap_holds_under_simultaneous_requests,
 ]
 
 if __name__ == "__main__":

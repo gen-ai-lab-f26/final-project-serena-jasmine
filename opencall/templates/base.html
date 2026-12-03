@@ -25,6 +25,7 @@
   </header>
 
   <main id="main" tabindex="-1">
+    {% if session_notice == 'expired' %}<div class="wrap"><p class="notice" role="status" style="margin-top:16px">Your earlier session has ended (it lasts up to 3 hours and is cleared when the beta server restarts), so your profile was not kept. Please start again; your images were never stored.</p></div>{% endif %}
     {% block main %}{% endblock %}
   </main>
 

@@ -109,7 +109,7 @@ Then open http://127.0.0.1:5000. Stop either app with Ctrl+C.
 
 Without a key the site still works: artists write their profile themselves and results are sorted by deadline. The free tier has limits Google shows only in AI Studio; when they're reached the app says so and keeps working without AI. On the free tier Google may use what is sent to improve its products and human reviewers may read it, and users must be 18+; the upload page explains this before anything is sent. `.env` is ignored by Git and must never be committed. To use OpenAI instead (paid), set `AI_PROVIDER=openai` and `OPENAI_API_KEY`.
 
-**Real AI test:** `.venv\Scripts\python toolsi_smoke_test.py` runs one full profile + fit run with a public-domain image and a synthetic artist. It makes real API calls (free on Gemini's free tier, but data goes to Google), so run it only when you mean to.
+**Real AI test:** `.venv\Scripts\python tools\ai_smoke_test.py` runs one full profile + fit run with a public-domain image and a synthetic artist. It makes real API calls (free on Gemini's free tier, but data goes to Google), so run it only when you mean to.
 
 **Usage report:** `.venv\Scripts\python tools\usage_report.py` summarises AI calls, errors, tokens, latency and cost from `logs/ai_usage.jsonl` (numbers only, not committed).
 
@@ -123,4 +123,16 @@ Without a key the site still works: artists write their profile themselves and r
 | `.venv\Scripts\python tests\check_gemini.py` | Serena's prototype: Gemini provider and AI provider layer, using fake responses (nothing sent to Google) |
 | `.venv\Scripts\python tests\check_ai.py` | Serena's prototype: uploads and AI steps via the OpenAI provider, using fake responses (no paid calls) |
 
-Results are recorded in [`TEST_LOG.md`](./TEST_LOG.md). Both apps run only on your own computer.
+Results are recorded in [`TEST_LOG.md`](./TEST_LOG.md). Both apps run on your own computer; Serena's prototype can also be deployed as a password-protected beta (below).
+
+### Deploying the beta (Serena's prototype, Render free plan)
+
+Not deployed yet: this needs the team's approval first. `render.yaml` describes the service; `requirements-render.txt` lists what it installs (no Streamlit); `.python-version` pins Python 3.14.
+
+- **Server:** gunicorn with **one** process and 4 threads. Keep one process: profiles and AI limits live in that process's memory.
+- **Secrets go only in Render's dashboard,** never in files or chats: `GEMINI_API_KEY` (free-tier key, project without billing) and `BETA_PASSWORD` (12+ characters, shared privately with testers). Render generates `SECRET_KEY`. With `OPENCALL_ENV=production` the app refuses to start if `SECRET_KEY` or `BETA_PASSWORD` is missing or too short.
+- **Access:** every page asks for the beta password (any user name) through the browser's sign-in prompt over HTTPS. Only `/healthz` (the host's health check, which returns "ok") is open. Pages ask search engines not to index them. After 10 wrong passwords from one address within 15 minutes (`OPENCALL_AUTH_MAX_FAILURES`), that address is paused for 15 minutes.
+- **AI quota protection:** at most 8 AI calls a day for the whole site (resets at midnight Pacific), 10 a minute, and 2 profile drafts and 3 fit requests per visitor. `OPENCALL_AI_ENABLED=false` switches AI off (manual mode). These counters live in memory and reset when the server restarts; Google's own free limit is the final stop.
+- **Free plan behaviour:** the site sleeps after 15 minutes without visitors and takes about a minute to wake. Restarts erase in-progress profiles (visitors see a short "session ended" note) and the usage log file; usage numbers are also printed to Render's log viewer.
+- **Security:** debug mode can't be on in production (the app refuses to start if `FLASK_DEBUG` is set), HTTPS-only cookies, security headers (including a policy that blocks inline scripts and framing), forms accepted only from OpenCall's own pages, and a plain error page without technical details.
+- Gunicorn doesn't run on Windows, so the production server itself can only be tried on Render; `tests/check_web.py` W11–W13 and `tests/check_gemini.py` G12 check these settings locally (W14 and G13 cover the password pause and simultaneous requests).

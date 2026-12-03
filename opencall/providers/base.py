@@ -9,6 +9,8 @@ MESSAGES = {
     "credits": "The AI account has no credit left or has reached its budget limit.",
     "quota": "Today's free AI limit has been reached. It resets at midnight Pacific time; meanwhile you can write your profile yourself.",
     "rate_limit": "The AI service's limit for this minute has been reached. Wait a minute and try again.",
+    "daily_cap": "OpenCall's AI allowance for today has been used up. It resets at midnight Pacific time; meanwhile you can write your profile yourself, and all rule-based results still work.",
+    "session_cap": "You've reached the number of AI requests available per visit in this beta. You can still edit your profile by hand, and all rule-based results still work.",
     "blocked": "The AI service declined this request, so nothing was generated.",
     "model": "The AI model named in the settings isn't available. Check OPENCALL_MODEL in the .env file.",
     "timeout": "The AI service took too long to respond. Please try again.",

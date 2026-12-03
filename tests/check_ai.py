@@ -116,7 +116,9 @@ def with_ai(fake):
     os.environ["AI_PROVIDER"] = "openai"
     os.environ["OPENAI_API_KEY"] = FAKE_KEY
     # Ignore the developer's own .env settings so results don't depend on them.
-    for name in ("GEMINI_API_KEY", "OPENCALL_MODEL", "OPENCALL_BILLING", "OPENCALL_MAX_CALLS_PER_MINUTE"):
+    for name in ("GEMINI_API_KEY", "OPENCALL_MODEL", "OPENCALL_BILLING", "OPENCALL_MAX_CALLS_PER_MINUTE",
+                 "OPENCALL_MAX_CALLS_PER_DAY", "OPENCALL_ENV", "OPENCALL_AI_ENABLED",
+                 "OPENCALL_MAX_PROFILE_DRAFTS", "OPENCALL_MAX_FIT_REQUESTS"):
         os.environ.pop(name, None)
     ai._recent_calls.clear()
 

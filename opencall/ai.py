@@ -33,6 +33,8 @@ USAGE_LOG = Path(__file__).resolve().parent.parent / "logs" / "ai_usage.jsonl"
 
 _recent_calls = deque()
 _lock = threading.Lock()
+_daily = {"day": None, "calls": 0}
+PACIFIC = ZoneInfo("America/Los_Angeles")
 
 
 # ------------------------------------------------------------ configuration
@@ -57,8 +59,18 @@ def api_key():
     return p.api_key() if p else ""
 
 
+def ai_enabled():
+    """Off switch: OPENCALL_AI_ENABLED=false turns all AI off (manual mode)."""
+    return os.environ.get("OPENCALL_AI_ENABLED", "").strip().lower() not in ("false", "0", "no", "off")
+
+
 def is_configured():
-    return bool(api_key())
+    return ai_enabled() and bool(api_key())
+
+
+def production():
+    """True on the deployed beta (OPENCALL_ENV=production)."""
+    return os.environ.get("OPENCALL_ENV", "").strip().lower() == "production"
 
 
 def model_name():
@@ -91,6 +103,17 @@ def max_calls_per_minute():
     return 10 if billing() == "free" else 0
 
 
+def max_calls_per_day():
+    """App-wide daily cap, counted on this server (resets at midnight Pacific,
+    like Google's free quota). 0 = no cap. Default 8 on the deployed beta,
+    none on a developer's computer. The counter is in memory, so it also
+    resets if the server restarts; Google's own limit is the final stop."""
+    raw = os.environ.get("OPENCALL_MAX_CALLS_PER_DAY", "").strip()
+    if raw.isdigit():
+        return int(raw)
+    return 8 if production() else 0
+
+
 def run_id(seed):
     """A short, non-reversible id grouping one artist session's calls."""
     return hashlib.sha256(str(seed).encode("utf-8")).hexdigest()[:10] if seed else None
@@ -109,6 +132,19 @@ def _check_local_rate():
         if len(_recent_calls) >= limit:
             raise AIError("rate_limit", "local per-minute guard")
         _recent_calls.append(now)
+
+
+def _check_daily_cap():
+    limit = max_calls_per_day()
+    if not limit:
+        return
+    today = datetime.now(PACIFIC).date()
+    with _lock:
+        if _daily["day"] != today:
+            _daily.update(day=today, calls=0)
+        if _daily["calls"] >= limit:
+            raise AIError("daily_cap", "app-wide daily cap")
+        _daily["calls"] += 1   # counted when sent: a failed call may still use Google's quota
 
 
 def _costs(model, input_tokens, output_tokens, thought_tokens):
@@ -141,6 +177,7 @@ def call_json(task, instructions, parts, schema_name, schema, max_tokens=6000, r
     try:
         if p is None or not p.api_key():
             raise AIError("not_configured")
+        _check_daily_cap()
         _check_local_rate()
         try:
             data, usage = p.generate_json(model_name(), instructions, parts, schema_name, schema, max_tokens)
@@ -151,7 +188,9 @@ def call_json(task, instructions, parts, schema_name, schema, max_tokens=6000, r
         return data, dict(usage, provider=provider_name())
     except AIError as error:
         record["outcome"] = error.kind
-        if str(error).endswith("local per-minute guard"):
+        if error.kind == "daily_cap":
+            record["outcome"] = "daily_cap_local"
+        elif str(error).endswith("local per-minute guard"):
             record["outcome"] = "rate_limit_local"
         raise
     finally:
@@ -173,6 +212,9 @@ def _log_usage(record):
         USAGE_LOG.parent.mkdir(exist_ok=True)
         line = {"time_et": datetime.now(ZoneInfo("America/New_York")).isoformat(timespec="seconds")}
         line.update(record)
+        if production():
+            # Render's disk is wiped on restart: also send the same numbers to its log viewer.
+            print("ai_usage " + json.dumps(line), flush=True)
         with open(USAGE_LOG, "a", encoding="utf-8") as f:
             f.write(json.dumps(line) + "\n")
     except OSError:

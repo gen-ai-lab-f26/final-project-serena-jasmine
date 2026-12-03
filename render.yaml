@@ -1,0 +1,40 @@
+# Render Blueprint for OpenCall's password-protected beta (free plan).
+# Secrets are NOT stored here: Render asks for GEMINI_API_KEY and
+# BETA_PASSWORD when the Blueprint is created (sync: false), and generates
+# SECRET_KEY itself. See README.md, "Deploying the beta".
+services:
+  - type: web
+    name: opencall-beta
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements-render.txt
+    # One process only: profiles and AI limits are kept in this process's
+    # memory. Four threads let it answer several visitors at once; the
+    # 120 s timeout covers a slow AI call (OpenCall's own limit is 60 s).
+    startCommand: gunicorn opencall.web:app --workers 1 --threads 4 --timeout 120 --bind 0.0.0.0:$PORT
+    healthCheckPath: /healthz
+    envVars:
+      - key: OPENCALL_ENV
+        value: production
+      - key: AI_PROVIDER
+        value: gemini
+      - key: OPENCALL_BILLING
+        value: free
+      - key: OPENCALL_MAX_CALLS_PER_DAY
+        value: "8"
+      - key: OPENCALL_MAX_CALLS_PER_MINUTE
+        value: "10"
+      - key: OPENCALL_MAX_PROFILE_DRAFTS
+        value: "2"
+      - key: OPENCALL_MAX_FIT_REQUESTS
+        value: "3"
+      - key: OPENCALL_AI_ENABLED
+        value: "true"
+      - key: OPENCALL_AUTH_MAX_FAILURES
+        value: "10"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: BETA_PASSWORD
+        sync: false

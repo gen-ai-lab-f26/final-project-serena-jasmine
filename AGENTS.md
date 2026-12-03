@@ -53,10 +53,11 @@ Serena's prototype:
 - `tools/eval_runs.py`, `tools/eval_injection.py` (helper `tools/eval_common.py`): REAL evaluation runs on the Gemini free tier only (ten synthetic scenarios in `tools/eval_scenarios.json`; prompt-injection test on `tests/fixtures/injection_listings.json`). Make real API calls: ask before running. Results go to `logs/eval/` (not committed); completed runs are skipped. `tools/eval_report.py` summarises them (no API calls). `tools/make_test_illustration.py` makes the synthetic S03 test image.
 - `tests/fixtures/eval_art/`: public-domain test images with `credits.json`, for evaluation only (not shown on the site).
 - `opencall/matching.py`: AI fit explanations for listings the filters did not exclude. Code drops invented or excluded IDs, quotes not found word for word in the profile or listing, and scores, percentages, acceptance predictions or prestige claims. The AI never changes a status.
-- `tests/check_web.py`: website checks (W1–W9 in `TEST_LOG.md`) using Flask's test client.
+- `tests/check_web.py`: website checks (W1–W14 in `TEST_LOG.md`) using Flask's test client.
 - `tests/check_ai.py`: checks A1–A14 in `TEST_LOG.md` (OpenAI provider, fake client).
-- `tests/check_gemini.py`: checks G1–G10 in `TEST_LOG.md` (Gemini provider and provider layer, fake client).
+- `tests/check_gemini.py`: checks G1–G13 in `TEST_LOG.md` (Gemini provider and provider layer, fake client).
 - `run.py`: starts the website on this computer only (127.0.0.1:5000).
+- `render.yaml`, `requirements-render.txt`, `.python-version`: the password-protected beta on Render's free plan (one gunicorn process; not deployed without approval). Secrets only in Render's dashboard. Settings: `OPENCALL_ENV=production`, `SECRET_KEY`, `BETA_PASSWORD`, `OPENCALL_MAX_CALLS_PER_DAY`, `OPENCALL_MAX_PROFILE_DRAFTS`, `OPENCALL_MAX_FIT_REQUESTS`, `OPENCALL_AI_ENABLED`, `OPENCALL_AUTH_MAX_FAILURES` (see `.env.example`).
 
 ## Rules
 

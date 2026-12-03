@@ -29,7 +29,7 @@
             <span class="mode-body">
               <strong>Draft it from my images</strong>
               <span>An AI model describes what it sees in up to {{ max_files }} images. You correct the draft.</span>
-              {% if not ai_ready %}<span class="mode-note">Not available: no AI service is set up on this computer.</span>{% endif %}
+              {% if not ai_ready %}<span class="mode-note">Not available right now: AI drafting is switched off or not set up.</span>{% endif %}
             </span>
           </label>
           <label class="mode">
@@ -92,16 +92,5 @@
     </div>
   </form>
 </div>
-<script>
-  // Show chosen file names (the form works without this).
-  (function () {
-    var input = document.querySelector('input[name="images"]');
-    var list = document.querySelector('.file-list');
-    if (!input || !list) return;
-    input.addEventListener('change', function () {
-      var names = Array.prototype.map.call(input.files, function (f) { return f.name; });
-      list.textContent = names.length ? names.length + ' selected: ' + names.join(', ') : '';
-    });
-  })();
-</script>
+<script src="{{ url_for('static', filename='js/portfolio.js') }}" defer></script>
 {% endblock %}
