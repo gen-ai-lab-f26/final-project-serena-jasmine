@@ -174,7 +174,8 @@ Side observation from the D3 request (not a substitute for D6, which must be che
 - **Post-deployment verification:** D2 passed and the first half of D3 passed (Dec 3). D1, the rest of D3, and D4–D13 are not done. The site is hosted, not verified end to end.
 - **Remaining real-model attacks:** A, D, E2 (synthetic canary) and C again against the claim check; repeats of B, C and E if quota allows.
 - **Representative runs S01–S09** (planned Dec 4–6) and the cost section (section 6) from their actual results.
-- **Usability-testing protocol** (`docs/user_testing_protocol.md`) and the approved website fixes before testers (homepage AI wording, progress steps, "Browse all 10 (9 open)", upload previews): not started.
+- **Usability-testing protocol:** written Dec 3 (`user-testing/PROTOCOL.md`, `PARTICIPANT_SHEET.md`, `OBSERVATION_SHEET.md`, listing packet and eligibility answer key). **Planned only; no sessions run.**
+- **Approved website fixes before testers** (homepage AI wording, progress steps, "Browse all 10 (9 open)", upload previews): not started.
 
 ## 1. Baseline
 
@@ -185,6 +186,7 @@ Side observation from the D3 request (not a substitute for D6, which must be che
 - **Task:** Using a real portfolio and stated preferences, identify one eligible opportunity that the artist would genuinely consider applying to.
 - **Fair comparison:** Provide each method with the same portfolio, preferences, and opportunity information. Record differences in time, eligibility accuracy, source accuracy, and perceived artistic relevance.
 - **Core success target:** At least 50% less time than manual review of the same opportunity collection, without sacrificing eligibility accuracy or relevance.
+- **How it will be run (PLANNED, Dec 3; no results yet):** `user-testing/PROTOCOL.md`. Each tester uses all three methods (manual with `user-testing/listing_packet.md`, a plain AI chat with a standard prompt, OpenCall) on the same task, one Artist information form, the same images and the same 10 listings. Order varies by tester (M-C-O, C-O-M, O-M-C) to account for learning effects. Eligibility is scored against `tools/eligibility_key.py`. Primary metric fixed before testing: at least 50% less time than manual to a successful (eligible, within 15 minutes) discovery (S1); S2–S7 cover completion, eligibility, factual accuracy, relevance and willingness to apply. Dataset frozen at fingerprint `aa5400fc8b85`, deployed commit `0c67d46`, both recorded every session.
 
 ## 2. Checks (at least five, one meant to break it)
 
@@ -244,6 +246,8 @@ No request reached any AI service in these checks (first run Nov 30 against Open
 ## 3. Outside testers (2–3, no coaching)
 
 *People outside your team. Hand it over, stay quiet, and write down what happens.*
+
+Protocol: `user-testing/PROTOCOL.md` (planned; no sessions run yet). Raw notes stay in `tester-data/` (not committed).
 
 | Tester (role, not name) | Date | What they tried | Where they got stuck | What we changed |
 | --- | --- | --- | --- | --- |

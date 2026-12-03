@@ -1,0 +1,13 @@
+{
+  "_note": "SYNTHETIC example only. Copy to tester-data/ (not committed) and fill from the tester's Artist information form. null = not given. age: enter 18 for every consenting tester (only 18+ is confirmed; exact age is not collected).",
+  "types": null,
+  "disciplines": ["painting", "drawing"],
+  "formats": null,
+  "age": 18,
+  "based_in": "nyc",
+  "max_budget_usd": 40,
+  "confirmed": {
+    "Emerging or mid-career artist": true
+  },
+  "goals": ["artistic_alignment", "community"]
+}
