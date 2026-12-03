@@ -123,11 +123,13 @@ Without a key the site still works: artists write their profile themselves and r
 | `.venv\Scripts\python tests\check_gemini.py` | Serena's prototype: Gemini provider and AI provider layer, using fake responses (nothing sent to Google) |
 | `.venv\Scripts\python tests\check_ai.py` | Serena's prototype: uploads and AI steps via the OpenAI provider, using fake responses (no paid calls) |
 
-Results are recorded in [`TEST_LOG.md`](./TEST_LOG.md). Both apps run on your own computer; Serena's prototype can also be deployed as a password-protected beta (below).
+Results are recorded in [`TEST_LOG.md`](./TEST_LOG.md). Both apps run on your own computer; Serena's prototype is also hosted as a password-protected beta (below).
 
 ### Deploying the beta (Serena's prototype, Render free plan)
 
-Not deployed yet: this needs the team's approval first. `render.yaml` describes the service; `requirements-render.txt` lists what it installs (no Streamlit); `.python-version` pins Python 3.14.
+**Status (Dec 3, 2026): hosted, not yet verified end to end.** Render reports the service as Live at https://opencall-beta.onrender.com (Blueprint from `render.yaml`, branch `main`, commit `0c67d46`, Free plan, first deploy 45.1 s). Testers need the beta password, which is shared privately and never written in this repository. Whether the pages, password, security settings, AI steps and limits work on the live site is still to be checked (`TEST_LOG.md`, "Post-deployment verification").
+
+`render.yaml` describes the service; `requirements-render.txt` lists what it installs (no Streamlit); `.python-version` pins Python 3.14.
 
 - **Server:** gunicorn with **one** process and 4 threads. Keep one process: profiles and AI limits live in that process's memory.
 - **Secrets go only in Render's dashboard,** never in files or chats: `GEMINI_API_KEY` (free-tier key, project without billing) and `BETA_PASSWORD` (12+ characters, shared privately with testers). Render generates `SECRET_KEY`. With `OPENCALL_ENV=production` the app refuses to start if `SECRET_KEY` or `BETA_PASSWORD` is missing or too short.
