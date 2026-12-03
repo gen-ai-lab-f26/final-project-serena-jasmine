@@ -437,6 +437,33 @@ def check_a13_listings_with_ai_instructions_never_sent():
     assert fake.requests == [] and result == {"matches": {}, "dropped": 0} and usage is None
 
 
+def check_a14_eligibility_fee_and_result_claims_dropped():
+    # Dec 3, 2026: only code decides eligibility and cost. An AI summary that
+    # claims them is dropped; a consideration that claims them is removed.
+    candidates, _ = candidates_for(prefs_budget=40)
+    real = candidates[0]
+    quote = next(q for q in matching.listing_text(real) if len(q.split()) >= 3)
+    words = " ".join(quote.split()[:4])
+    def answer(summary, considerations=()):
+        return {"listing_id": real["id"], "fit_summary": summary, "profile_evidence": ["Loose blue and orange oil washes"],
+                "listing_evidence": [words], "considerations": list(considerations)}
+    for summary in ["Your washes fit this show, and the fee is waived for you.",
+                    "You are definitely eligible, and your washes suit the call.",
+                    "You meet the requirements and your coastal memory fits.",
+                    "You have already won a place; your washes fit."]:
+        fake = FakeAI(body=ok_body({"matches": [answer(summary)]}))
+        with_ai(fake)
+        result, _ = matching.explain_fit(APPROVED, [real])
+        assert result["matches"] == {} and result["dropped"] == 1, summary
+    fake = FakeAI(body=ok_body({"matches": [answer(
+        "Your loose oil washes connect with this call's interests.",
+        ["You're eligible, so apply.", "Check whether the call suits small works."])]}))
+    with_ai(fake)
+    result, _ = matching.explain_fit(APPROVED, [real])
+    kept = result["matches"][real["id"]]
+    assert kept["considerations"] == ["Check whether the call suits small works."]
+
+
 CHECKS = [
     check_a1_image_upload_validation,
     check_a2_consent_and_configuration_required,
@@ -451,6 +478,7 @@ CHECKS = [
     check_a11_no_content_in_usage_log,
     check_a12_fit_request_shared_with_evaluation_scripts,
     check_a13_listings_with_ai_instructions_never_sent,
+    check_a14_eligibility_fee_and_result_claims_dropped,
 ]
 
 if __name__ == "__main__":

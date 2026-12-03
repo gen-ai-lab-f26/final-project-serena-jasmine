@@ -50,11 +50,11 @@ Serena's prototype:
 - `opencall/providers/`: `gemini.py` (default, free tier; one attempt per call, no retries) and `openai_provider.py` (optional, paid). Same small interface; `AI_PROVIDER` picks one, with no fallback.
 - `tools/usage_report.py`: summarises the usage log for evaluation.
 - `tools/ai_smoke_test.py`: one REAL end-to-end AI run (public-domain image, synthetic artist). Makes real API calls: ask before running it.
-- `tools/eval_runs.py`, `tools/eval_injection.py` (helper `tools/eval_common.py`): REAL evaluation runs on the Gemini free tier only (ten synthetic scenarios in `tools/eval_scenarios.json`; prompt-injection test on `tests/fixtures/injection_listings.json`). Make real API calls: ask before running. Results go to `logs/eval/` (not committed); completed runs are skipped.
+- `tools/eval_runs.py`, `tools/eval_injection.py` (helper `tools/eval_common.py`): REAL evaluation runs on the Gemini free tier only (ten synthetic scenarios in `tools/eval_scenarios.json`; prompt-injection test on `tests/fixtures/injection_listings.json`). Make real API calls: ask before running. Results go to `logs/eval/` (not committed); completed runs are skipped. `tools/eval_report.py` summarises them (no API calls). `tools/make_test_illustration.py` makes the synthetic S03 test image.
 - `tests/fixtures/eval_art/`: public-domain test images with `credits.json`, for evaluation only (not shown on the site).
 - `opencall/matching.py`: AI fit explanations for listings the filters did not exclude. Code drops invented or excluded IDs, quotes not found word for word in the profile or listing, and scores, percentages, acceptance predictions or prestige claims. The AI never changes a status.
 - `tests/check_web.py`: website checks (W1–W9 in `TEST_LOG.md`) using Flask's test client.
-- `tests/check_ai.py`: checks A1–A13 in `TEST_LOG.md` (OpenAI provider, fake client).
+- `tests/check_ai.py`: checks A1–A14 in `TEST_LOG.md` (OpenAI provider, fake client).
 - `tests/check_gemini.py`: checks G1–G10 in `TEST_LOG.md` (Gemini provider and provider layer, fake client).
 - `run.py`: starts the website on this computer only (127.0.0.1:5000).
 

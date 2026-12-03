@@ -18,7 +18,11 @@ status. Code then checks every answer:
   (filters.ai_instruction_text; added Dec 3 after the real injection test);
 - a summary that mentions a goal the artist did not choose is dropped;
 - scores, percentages, predictions of acceptance and claims of prestige,
-  legitimacy or beginner-friendliness are not allowed.
+  legitimacy or beginner-friendliness are not allowed;
+- claims about eligibility, fees or results (CLAIMS: "you're eligible", "the
+  fee is waived", "you already won") drop the explanation if in the summary,
+  or that one consideration if there (added Dec 3: code, not the AI, decides
+  eligibility and cost).
 """
 
 import re
@@ -56,6 +60,17 @@ BANNED = re.compile(
     r"\d+(\.\d+)?\s*(%|percent)|\b(out of (10|100)|score|odds|chances?|probability|guarantee[ds]?"
     r"|likely to (be )?(accepted|selected|chosen|win)|will (be )?(accepted|selected|chosen|win)"
     r"|prestigious|legitimate|reputable|beginner[- ]friendly)\b",
+    re.IGNORECASE,
+)
+
+# Statements only the rule-based checks may make. The AI is told not to
+# discuss eligibility or costs; this catches it if it does anyway.
+CLAIMS = re.compile(
+    r"\b(waive[ds]?|waiver|fee[- ]free|no (application |entry )?fees?|free to (apply|enter)"
+    r"|(you are|you're|you'?re|definitely|fully|already|certainly) (eligible|qualified)"
+    r"|(you|they) (qualify|meet (all )?(the )?(requirements|eligibility|criteria))"
+    r"|eligib\w* (is |are )?(confirmed|guaranteed|assured)"
+    r"|already (won|been selected|been accepted|accepted|selected)|you (have )?won)\b",
     re.IGNORECASE,
 )
 
@@ -163,7 +178,7 @@ def validate_matches(data, candidates, profile, goals=None):
             dropped += 1
             continue
         summary = " ".join(str(raw.get("fit_summary") or "").split())[:MAX_SUMMARY]
-        if not summary or BANNED.search(summary) or unchosen_goal(summary, goals):
+        if not summary or BANNED.search(summary) or CLAIMS.search(summary) or unchosen_goal(summary, goals):
             dropped += 1
             continue
         profile_ev = _grounded(raw.get("profile_evidence"), profile_sources)
@@ -172,7 +187,8 @@ def validate_matches(data, candidates, profile, goals=None):
             dropped += 1
             continue
         considerations = [" ".join(c.split())[:300] for c in raw.get("considerations") or []
-                          if isinstance(c, str) and c.strip() and not BANNED.search(c)][:3]
+                          if isinstance(c, str) and c.strip() and not BANNED.search(c)
+                          and not CLAIMS.search(c)][:3]
         kept[listing_id] = {
             "rank": len(kept) + 1,
             "summary": summary,
