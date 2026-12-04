@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenCall · find opportunities for your art</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <p class="course">Generative AI in Business Lab · Fall 2026 · <a href="../">About this project</a></p>
+  <h1>OpenCall</h1>
+  <p class="lead">Find real opportunities that fit your work, your eligibility and your budget:
+    exhibitions, residencies, grants, competitions, publications and commissions.
+    Every result links to the original listing. Always check it before applying.</p>
+
+  <p id="load-status" class="status">Loading listings…</p>
+
+  <details id="ai-panel" class="panel">
+    <summary>Optional: let AI describe your work</summary>
+    <p>Upload up to 3 images of your work. An AI model suggests your media, themes and style and
+      fills them into the form below. You check and correct the suggestion. It never decides
+      whether you're eligible.</p>
+    <p class="small">This uses your own <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">OpenRouter key</a>.
+      The key stays in this browser tab while it's open. OpenCall never saves it or sends it
+      anywhere except OpenRouter. No key? Skip this and fill in the form yourself.</p>
+    <label class="field">Your OpenRouter key
+      <input id="ai-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-or-…">
+    </label>
+    <label class="field">Model
+      <input id="ai-model" type="text" spellcheck="false" value="deepseek/deepseek-v4.1-flash">
+      <span class="hint">Must accept images. A free option: google/gemma-4-31b-it:free</span>
+    </label>
+    <label class="check"><input id="ai-consent" type="checkbox">
+      I agree to send these images to OpenRouter and the AI model provider so they can describe my
+      work. OpenCall doesn't save them.</label>
+    <label class="field">Images of your work (JPG, PNG or WEBP, up to 3)
+      <input id="ai-files" type="file" accept="image/jpeg,image/png,image/webp" multiple disabled>
+    </label>
+    <button id="ai-run" type="button" disabled>Describe my work</button>
+    <div id="ai-status" class="status" aria-live="polite"></div>
+  </details>
+
+  <form id="prefs" class="panel" novalidate>
+    <h2>Your work <span class="optional">(optional)</span></h2>
+    <p class="small">Not used for eligibility. Kept for AI matching, which will come in a later step.</p>
+    <label class="field">Themes or subjects, separated by commas <input id="work-themes" type="text"></label>
+    <label class="field">Style <input id="work-style" type="text"></label>
+    <label class="field">Short description of your work <textarea id="work-summary" rows="3"></textarea></label>
+
+    <h2>1. What are you looking for?</h2>
+    <fieldset><legend>Opportunity types</legend><div id="types" class="grid"></div></fieldset>
+    <fieldset><legend>Media you work in <span class="hint">(some opportunities accept only certain media)</span></legend>
+      <div id="media" class="grid"></div></fieldset>
+    <fieldset><legend>How you'd take part</legend>
+      <div class="grid">
+        <label class="check"><input type="checkbox" name="format" value="in_person" checked> In person</label>
+        <label class="check"><input type="checkbox" name="format" value="online" checked> Online</label>
+      </div>
+    </fieldset>
+
+    <h2>2. About you</h2>
+    <label class="field">Age <span class="optional">(optional, only used where there's an age rule)</span>
+      <input id="age" type="number" min="0" max="120" step="1" inputmode="numeric"></label>
+    <label class="field">Where you're based <span class="optional">(optional)</span>
+      <select id="based-in">
+        <option value="">Prefer not to say</option>
+        <option value="nyc">New York City</option>
+        <option value="us">Elsewhere in the US</option>
+        <option value="international">Outside the US</option>
+      </select></label>
+    <label class="field">Most you'd spend in total, in US dollars (application fee plus any cost if selected).
+      Leave blank for no limit.
+      <input id="budget" type="number" min="0" step="1" inputmode="numeric"></label>
+
+    <p id="form-error" class="error" role="alert" hidden></p>
+    <button id="find" type="submit" class="primary" disabled>Find opportunities</button>
+  </form>
+
+  <section id="results" hidden>
+    <h2>Your results</h2>
+    <p id="no-match" class="warning" hidden></p>
+    <p id="questions-note" class="small" hidden>Some opportunities ask about you. Answer on the card and your
+      results update straight away. Your answers apply to every opportunity that asks the same thing.</p>
+    <p id="answer-status" class="ok" role="status" aria-live="polite" hidden></p>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" data-group="eligible"></button>
+      <button type="button" role="tab" data-group="needs_review"></button>
+      <button type="button" role="tab" data-group="excluded"></button>
+    </div>
+    <p id="group-caption" class="small"></p>
+    <div id="cards"></div>
+  </section>
+
+  <p id="footer" class="small footer"></p>
+</main>
+<script src="filters.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

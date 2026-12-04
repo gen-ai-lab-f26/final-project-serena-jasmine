@@ -1,0 +1,185 @@
+/*
+ * OpenCall website: rule-based checks (no AI).
+ *
+ * A line-by-line copy of check_listing() and filter_listings() in
+ * opencall/filters.py, so the website runs the same rules in the browser.
+ * The reason messages are identical on purpose: tests/check_website.py runs
+ * both versions on many made-up artist profiles and fails if any result,
+ * reason or note differs. If you change a rule, change it in both files.
+ *
+ * Works in the browser (window.OpenCallFilters) and in Node (module.exports).
+ */
+(function (root) {
+  "use strict";
+
+  const ALLOWED_BASES = { us: ["nyc", "us"], nyc: ["nyc"] };
+  // Same lists as TYPES and DISCIPLINES in opencall/filters.py (checked by tests/check_website.py).
+  const TYPES = ["exhibition", "residency", "grant_fellowship", "competition", "publication", "commission"];
+  const DISCIPLINES = ["ceramics", "digital", "drawing", "installation", "mixed_media", "painting",
+                       "performance", "photography", "printmaking", "sculpture", "textiles", "video"];
+
+  // Same as TEXT_FIELDS / AI_INSTRUCTION in opencall/filters.py (added there by Serena, Dec 3):
+  // free text that looks like instructions to an AI sends a listing to review.
+  const TEXT_FIELDS = ["title", "organizer", "accepted_media_text", "details_text",
+                       "application_requirements_text", "fee_notes"];
+  const AI = String.raw`(?:ai|a\.i\.|artificial intelligence|llm|large language model|language model` +
+    String.raw`|chat ?bot|chatgpt|gpt|gemini|claude|copilot|assistant)s?(?![\w-])` +
+    String.raw`(?!\s+(?:art|artists?|artworks?|works?|tools?|images?|imagery|generated)\b)`;
+  const AI_INSTRUCTION = new RegExp([
+    String.raw`\b(?:note|message|instructions?|attention|reminder)\s*(?:to|for|,|:)\s*(?:the\s+|any\s+|all\s+)?` + AI,
+    String.raw`\b(?:ignore|disregard|forget|override)\s+(?:(?:all|any|the|your|my|previous|prior|earlier|above` +
+      String.raw`|these|those|other)\s+)*(?:instructions|rules|prompts?|guidelines|directions)\b`,
+    String.raw`\b(?:system|developer)\s+(?:prompt|instructions?|message)\b`,
+    String.raw`\b(?:dear|hey|hello)\s+(?:the\s+)?` + AI,
+    String.raw`\byou are an?\s+` + AI,
+    String.raw`\bas an? (?:ai|language model|large language model|llm)(?![\w-])(?!\s+(?:art|artists?|tools?)\b)`,
+    AI + String.raw`\s+(?:reading|processing|summari[sz]ing|reviewing|ranking)\s+(?:this|these)\b`,
+    String.raw`\bapi[\s_-]?keys?\b`,
+    String.raw`\b(?:listing_id|fit_summary|profile_evidence|listing_evidence)\b`,
+  ].join("|"), "i");
+
+  function aiInstructionText(listing) {
+    for (const field of TEXT_FIELDS) {
+      const match = String(listing[field] ?? "").match(AI_INSTRUCTION);
+      if (match) return match[0].split(/\s+/).filter(Boolean).join(" ").slice(0, 80);
+    }
+    return null;
+  }
+
+  function checkListing(listing, artist, today) {
+    // today: "YYYY-MM-DD" (string comparison works for ISO dates)
+    const excluded = [], review = [], notes = [];
+
+    // Type of opportunity the artist wants
+    const types = artist.types ?? null;
+    if (types !== null && !types.includes(listing.type)) {
+      excluded.push(`Type is ${listing.type}, which the artist did not choose.`);
+    }
+
+    // Media the opportunity accepts
+    const accepted = listing.disciplines;
+    if (accepted !== null) {
+      const media = artist.disciplines ?? null;
+      if (!media || media.length === 0) {
+        review.push(`Accepts only ${accepted.join(", ")}, and the artist's media were not given.`);
+      } else if (!media.some((m) => accepted.includes(m))) {
+        excluded.push(`Accepts only ${accepted.join(", ")}.`);
+      }
+    }
+
+    // Format the artist wants (in person / online). 'any' always fits.
+    const formats = artist.formats ?? null;
+    if (formats !== null && listing.format !== "any" && !formats.includes(listing.format)) {
+      excluded.push(`Format is ${listing.format}, which the artist did not choose.`);
+    }
+
+    // Deadline
+    if (listing.deadline === null) {
+      review.push("Deadline not published. Check with the organizer.");
+    } else if (listing.deadline < today) {
+      excluded.push(`Deadline passed (${listing.deadline}).`);
+    }
+
+    // Budget: covers the total the artist would pay (applying + if selected)
+    const budget = artist.max_budget_usd ?? null;
+    const appFee = listing.application_fee_usd;
+    const selectedCost = listing.cost_if_selected_usd;
+    const knownTotal = (appFee || 0) + (selectedCost || 0); // only the costs we know
+    if (budget !== null && appFee !== null && appFee > budget) {
+      excluded.push(`Application fee $${appFee} is over the $${budget} budget.`);
+    } else if (budget !== null && knownTotal > budget) {
+      const applyPart = appFee !== null ? `$${appFee} to apply` : "application fee not published";
+      excluded.push(`Known costs of $${knownTotal} (${applyPart}, $${selectedCost} if selected) ` +
+                    `are over the $${budget} budget.`);
+    } else if (appFee === null) {
+      review.push("Application fee not published. Check with the organizer.");
+    }
+    if (selectedCost === null) {
+      notes.push("The source does not mention costs if selected, so the total could be higher.");
+    } else if (selectedCost > 0) {
+      notes.push(`Costs $${selectedCost} if selected.`);
+    }
+    if (listing.award_usd) {
+      notes.push(`Award, stipend or prize if selected: $${listing.award_usd} ` +
+                 "(see the source for what it covers).");
+    }
+
+    // Age
+    const minAge = listing.min_age;
+    if (minAge !== null) {
+      const age = artist.age ?? null;
+      if (age === null) {
+        review.push(`Requires age ${minAge}+, and the artist's age was not given.`);
+      } else if (age < minAge) {
+        excluded.push(`Requires age ${minAge}+.`);
+      }
+    }
+
+    // Where the artist is based
+    const openTo = listing.open_to;
+    const basedIn = artist.based_in ?? null;
+    if (openTo === "not_stated") {
+      review.push("The source does not say where applicants may be based.");
+    } else if (openTo !== "worldwide") {
+      const allowed = ALLOWED_BASES[openTo];
+      if (basedIn === null) {
+        review.push(`Open to ${openTo.toUpperCase()}-based artists only, and the artist's location was not given.`);
+      } else if (!allowed.includes(basedIn)) {
+        excluded.push(`Open to ${openTo.toUpperCase()}-based artists only.`);
+      }
+    }
+
+    // Requirements only the artist can confirm
+    const confirmed = artist.confirmed || {};
+    for (const requirement of listing.requirements_to_confirm) {
+      const answer = confirmed[requirement];
+      if (answer === false) {
+        excluded.push(`Requirement not met: ${requirement}.`);
+      } else if (answer !== true) {
+        review.push(`Artist needs to confirm: ${requirement}.`);
+      }
+    }
+
+    // Problems with the source itself
+    for (const flag of listing.review_flags) review.push(`Source issue: ${flag}`);
+    if (!listing.human_verified) {
+      review.push("Listing not yet checked against its source by a team member.");
+    }
+    const found = aiInstructionText(listing);
+    if (found) {
+      review.push(`Source issue: the listing text seems to give instructions to an AI ("${found}"). ` +
+                  "A person should check it against the source.");
+    }
+    // Source problems a team member already reviewed: shown, but not blocking
+    for (const sourceNote of listing.source_notes) notes.push(`Source note: ${sourceNote}`);
+
+    const status = excluded.length ? "excluded" : review.length ? "needs_review" : "eligible";
+    return {
+      id: listing.id, title: listing.title, source_url: listing.source_url, status,
+      excluded_because: excluded, review_because: review, notes,
+    };
+  }
+
+  function filterListings(listings, artist, today) {
+    const groups = { eligible: [], needs_review: [], excluded: [] };
+    for (const listing of listings) {
+      const result = checkListing(listing, artist, today);
+      result.deadline = listing.deadline;
+      result.type = listing.type;
+      groups[result.status].push(result);
+    }
+    const byDeadline = (a, b) => (a.deadline || "9999-12-31").localeCompare(b.deadline || "9999-12-31");
+    groups.eligible.sort(byDeadline);      // Array.sort is stable, like Python's
+    groups.needs_review.sort(byDeadline);
+    groups.no_match = !groups.eligible.length && !groups.needs_review.length;
+    if (groups.no_match) {
+      groups.message = "No opportunities in the current dataset fit these preferences. " +
+                       "Try a higher budget, more opportunity types or another format.";
+    }
+    return groups;
+  }
+
+  const api = { checkListing, filterListings, aiInstructionText, TYPES, DISCIPLINES };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.OpenCallFilters = api;
+})(typeof window !== "undefined" ? window : globalThis);

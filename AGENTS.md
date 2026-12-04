@@ -8,6 +8,7 @@ Your agent reads this file first. Keep it short and current.
 - **Who it's for:** see `INTENT.md`
 - **Stack:** Two prototypes are being compared before the team picks the final product. Both use Python, the structured JSON opportunity dataset and the same rule-based filters (`opencall/filters.py`).
   - **Jasmine's prototype:** Streamlit (`jasmine_app.py`). Preferences form and rule-based results; no AI yet.
+  - **Jasmine's website:** plain HTML/CSS/JavaScript in `docs/app/`, served by GitHub Pages at https://gen-ai-lab-f26.github.io/final-project-serena-jasmine/app/. Runs the same rules in the browser (`filters.js`) and has an optional AI step that uses the visitor's own OpenRouter key.
   - **Serena's prototype:** Flask with hand-written HTML/CSS (Jinja templates, no JavaScript framework, no database), plus an AI provider layer (`opencall/providers/`). Default: Google Gemini on the free tier (official `google-genai` library, model `gemini-3.5-flash-lite`). OpenAI (`gpt-6-luna`, paid) remains available only if `.env` selects it; the app never falls back on its own.
 - **Product Page:** `docs/index.md`, plain Markdown that GitHub Pages turns into the team's public page. Fill it only with facts from `INTENT.md` and `TEST_LOG.md`, and leave a [bracket] where the team has no answer yet.
 
@@ -22,6 +23,8 @@ One environment and one `requirements.txt` cover both prototypes.
 - **Run the filters alone:** `.venv\Scripts\python -m opencall.filters` (prints results for an example artist profile)
 - **Check (filters):** `.venv\Scripts\python tests\check.py`
 - **Check (Jasmine's prototype):** `.venv\Scripts\python tests\check_jasmine_app.py`
+- **Try Jasmine's website locally:** `.venv\Scripts\python -m http.server 8000`, then open http://localhost:8000/docs/app/?data=/data/opportunities.json
+- **Check (Jasmine's website):** `.venv\Scripts\python tests\check_website.py` (needs Node.js) and `.venv\Scripts\python tests\check_website_browser.py` (needs `pip install playwright` and Chrome). AI parts use a local fake server: nothing is sent and nothing is charged.
 - **Check (Serena's prototype):** `.venv\Scripts\python tests\check_web.py` (website), `.venv\Scripts\python tests\check_gemini.py` (Gemini provider and provider layer) and `.venv\Scripts\python tests\check_ai.py` (uploads, profiles and AI steps via the OpenAI provider). All AI checks use fake responses: nothing is sent and nothing is charged.
 - **AI usage report:** `.venv\Scripts\python tools\usage_report.py` (calls, outcomes, tokens, latency, actual and paid-equivalent cost, full runs).
 - **AI key (Serena's prototype):** put `GEMINI_API_KEY=...` in `.env` (never committed), created in Google AI Studio in a Cloud project **without billing** so it stays free. Without a key the app runs in manual-profile mode. Optional: `OPENCALL_MODEL`, `AI_PROVIDER` (`gemini` default, `openai`), `OPENCALL_BILLING`, `OPENCALL_MAX_CALLS_PER_MINUTE` (default 10 on the free tier). Never use class-managed keys without permission. Gemini free-tier terms: content may be used to improve Google products and read by human reviewers; users must be 18+; the consent screen says so.
@@ -37,6 +40,8 @@ Jasmine's prototype:
 
 - `jasmine_app.py`: Jasmine's Streamlit app (one of two team prototypes being compared).
 - `tests/check_jasmine_app.py`: fills in Jasmine's app form automatically and checks the results match the filters.
+- `docs/app/`: Jasmine's website (`index.html`, `style.css`, `app.js`, `filters.js`). It reads `data/opportunities.json` from the repo on GitHub, so listings stay in one place. `filters.js` is a line-by-line copy of the rules in `opencall/filters.py`, including the prompt-injection check: **if you change a rule, change it in both files** (`tests/check_website.py` fails if they disagree). The optional AI step uses the visitor's own OpenRouter key, kept in their browser tab only.
+- `tests/check_website.py`, `tests/check_website_browser.py`, `tests/fake_openrouter.py`: website checks. The AI parts use a local fake server with simulated answers, so they make no real AI calls.
 
 Serena's prototype:
 
