@@ -71,8 +71,9 @@ class Site:
     def __init__(self, page, base, ai_url):
         self.page, self.base, self.ai_url = page, base, ai_url
 
-    async def open(self, data="/data/opportunities.json"):
-        await self.page.goto(f"{self.base}/docs/app/?data={data}&today={TODAY}&ai_base={self.ai_url}")
+    async def open(self, data="/data/opportunities.json", finds="/data/ai_finds.json", presenter=False):
+        await self.page.goto(f"{self.base}/docs/app/?data={data}&finds={finds}&today={TODAY}&ai_base={self.ai_url}"
+                             + ("&presenter=1" if presenter else ""))
         await self.page.wait_for_selector("#find:not([disabled])", timeout=15000)
 
     async def submit(self):
@@ -203,7 +204,7 @@ async def check_h_listing_text_cannot_run_code(site, tmp):
 async def check_i_ai_flow_with_fake_server(site, tmp):
     fake_openrouter.State.requests.clear()
     fake_openrouter.State.status = 200
-    await site.open()
+    await site.open(presenter=True)
     p = site.page
     await p.click("#ai-panel summary")
     assert await p.is_disabled("#ai-files") and await p.is_disabled("#ai-run")
@@ -237,10 +238,14 @@ async def check_i_ai_flow_with_fake_server(site, tmp):
     await p.reload()
     await p.wait_for_selector("#find:not([disabled])")
     assert await p.input_value("#ai-key") == ""
+    # Visitors (no presenter link) never see a key box.
+    await site.open()
+    assert await p.is_hidden("#ai-panel")
+    assert await p.locator("input[type=password]:visible").count() == 0
 
 
 async def check_j_ai_errors_are_plain(site, tmp):
-    await site.open()
+    await site.open(presenter=True)
     p = site.page
     await p.click("#ai-panel summary")
     await p.check("#ai-consent")
@@ -299,7 +304,7 @@ async def check_m_about_page_and_credits(site):
     await p.screenshot(path=str(SHOTS / "web-5-about.png"), full_page=True)
     about = await site.text("#about-view")
     assert f"({len(load_listings())} right now)" in about, "listing count missing on About page"
-    for must in ("Jasmine Lamba", "Serena Hu", "not affiliated with", "OpenRouter key",
+    for must in ("Jasmine Lamba", "Serena Hu", "not affiliated with", "never need an API key",
                  "Bierstadt", "Degas", "Hokusai", "JP1847", "Public domain"):
         assert must in about, f"About page is missing: {must}"
     assert "Claude" not in about
@@ -311,6 +316,48 @@ async def check_m_about_page_and_credits(site):
     assert await p.is_visible("#prefs")
 
 
+async def check_n_ai_finds_shown_tagged_never_eligible(site):
+    """AI finds from data/ai_finds.json: tagged, never Eligible, shown as plain text; bad entries skipped."""
+    p = site.page
+    dialogs = []
+    p.on("dialog", lambda d: (dialogs.append(d.message), asyncio.ensure_future(d.dismiss())))
+    await site.open()
+    await site.submit()
+    before = await site.groups()
+    await site.open(finds="/tests/fixtures/ai_finds_simulated.json")
+    assert "10 verified listings and 6 found by AI (not verified)" in await site.text("#footer")
+    assert await p.locator("input[type=password]:visible").count() == 0, "a key box is visible"
+    await site.submit()
+    after = await site.groups()
+    for group, ids in after.items():
+        assert set(before[group]) <= set(ids), f"verified listings changed in {group}"
+    new = {g: sorted(i for i in ids if i.startswith("ai-")) for g, ids in after.items()}
+    assert new["eligible"] == [], new
+    assert sorted(new["needs_review"] + new["excluded"]) == sorted(
+        [f"ai-20261204-{n}" for n in range(1, 6)] + ["ai-20261204-90"]), new
+    assert "ai-20261204-91" not in str(new)     # the broken entry is skipped
+    await p.click('.tabs button[data-group="needs_review"]')
+    await p.screenshot(path=str(SHOTS / "web-6-ai-finds.png"), full_page=True)
+    tags = await p.eval_on_selector_all("#cards article.ai-find .tag", "els => els.map(e => e.textContent)")
+    assert tags and set(tags) == {"Found by AI, not verified"}, tags
+    assert len(tags) == len(new["needs_review"])
+    assert await p.locator("#cards img").count() == 0, "a title was turned into an image tag"
+    assert await p.locator("#cards", has_text="<img src=x onerror=alert(1)> SIMULATED Markup Title").count() == 1
+    assert await p.locator("article", has_text="SIMULATED Same Id Twice").count() == 0
+    claims = p.locator("article", has_text="SIMULATED Claims To Be Verified")
+    assert "not yet checked against its source" in await claims.inner_text()
+    assert "Found by an AI web search" in await claims.inner_text()
+    sneaky = p.locator("article", has_text="SIMULATED Sneaky Call")
+    assert "instructions to an AI" in await sneaky.inner_text()
+    upstate = p.locator("article", has_text="SIMULATED Residency Upstate")
+    assert await upstate.locator(".question").count() == 1
+    assert "Not checked by anyone on the OpenCall team" in await upstate.text_content()
+    assert not dialogs, dialogs
+    await p.click(".topnav a[data-view=about]")
+    assert "finds (6 right now)" in await site.text("#about-view")
+    await p.click(".topnav a[data-view=find]")
+
+
 async def main():
     web, base = serve_repo()
     ai, ai_url = fake_openrouter.start()
@@ -319,7 +366,8 @@ async def main():
               check_d_answering_no_excludes, check_e_form_errors, check_f_no_match_message,
               check_g_every_card_links_to_its_source, check_h_listing_text_cannot_run_code,
               check_i_ai_flow_with_fake_server, check_j_ai_errors_are_plain, check_k_phone_screen,
-              check_l_art_and_fonts_load_from_this_site, check_m_about_page_and_credits]
+              check_l_art_and_fonts_load_from_this_site, check_m_about_page_and_credits,
+              check_n_ai_finds_shown_tagged_never_eligible]
     failures = 0
     async with async_playwright() as pw:
         browser = await pw.chromium.launch(executable_path=CHROME, args=["--no-sandbox"])

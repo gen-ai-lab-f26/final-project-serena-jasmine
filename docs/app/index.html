@@ -36,7 +36,7 @@
 <main id="find-view">
   <p id="load-status" class="status">Loading listings…</p>
 
-  <details id="ai-panel" class="panel">
+  <details id="ai-panel" class="panel" hidden>
     <summary>Optional: let AI describe your work</summary>
     <p>Upload up to 3 images of your work. An AI model suggests your media, themes and style and
       fills them into the form below. You check and correct the suggestion. It never decides
@@ -141,24 +141,29 @@
     <p>If something is missing or unclear, the listing goes to <strong>Needs review</strong> with the reason,
       never to Eligible. Problems we know about on an organizer's page are shown as notes.</p>
 
-    <h3>What the AI does (optional)</h3>
-    <p>If you choose, you can upload up to 3 images of your work and an AI model suggests your media, themes
-      and style. This uses your own OpenRouter key, which stays in your browser tab. You check and correct the suggestion. The AI never decides whether you're eligible, never judges
-      the quality of your work and never predicts whether you'll be accepted.</p>
+    <h3>What the AI does</h3>
+    <p>The OpenCall team runs an AI agent that searches the web for new open calls and describes each one in
+      the same format as our listings. It only keeps finds that link to a page the search actually returned,
+      and drops anything incomplete or already listed. Its finds (<span id="ai-count">0</span> right now) are
+      tagged <strong>Found by AI, not verified</strong>: no one has checked them yet, so the same rules can only
+      put them in Needs review or Excluded, never Eligible. Treat them as leads to check, not recommendations.
+      Once a team member checks a find against its source, it becomes a regular listing.</p>
+    <p>The AI never decides whether you're eligible, never judges the quality of your work and never predicts
+      whether you'll be accepted. You never need an API key to use OpenCall.</p>
 
     <h3>Your privacy</h3>
     <ul>
       <li>No account, no sign-up.</li>
       <li>OpenCall doesn't save anything you type or upload. Your answers stay in this browser tab while it's open.</li>
-      <li>Images are only sent to OpenRouter and the AI model provider if you enter your own key, tick the
-        consent box and press "Describe my work". Your key is never saved.</li>
+      <li>Nothing you enter on this page is sent to an AI. The AI search runs separately, on the team's side,
+        and never sees your answers.</li>
     </ul>
 
     <h3>What it doesn't do</h3>
     <ul>
       <li>It never applies, pays or submits anything for you.</li>
-      <li>It only knows the listings shown here (<span id="listing-count">all of them</span> right now), so it's a starting point, not a
-        complete list of opportunities.</li>
+      <li>It only knows the listings we've checked (<span id="listing-count">all of them</span> right now) and
+        what the AI search has found, so it's a starting point, not a complete list of opportunities.</li>
       <li>Organizers can change their calls at any time. Always read the original listing before applying.</li>
     </ul>
 
