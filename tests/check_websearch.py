@@ -14,7 +14,8 @@ server. Run: python3 tests/check_websearch.py
   C. The search request only describes the search (types, media, format, location,
      budget) and uses the web plugin with the planned engine and page count.
   D. At most 8 finds are kept per search.
-  E. Replies with no search pages, broken JSON or no text add nothing.
+  E. Replies with no search pages, broken JSON, no text, or an answer cut off at the
+     length limit (a real failure from the first cube run) add nothing.
   F. Every kept find passes the normal listing check (validate_listing).
   G. The script asks before spending; "no" sends nothing. "yes" saves the finds with
      new ids, skips finds already saved by an earlier run, logs the cost, and never
@@ -153,6 +154,14 @@ def check_e_unusable_replies_add_nothing():
                        ({"choices": []}, "empty answer"), ("not even a dict", "empty answer")]:
         out = parse(rep)
         assert out["finds"] == [] and words in (out["error"] or ""), out
+    # A real failure (Dec 4, first cube run): the answer stopped at the length limit, mid-JSON.
+    cut = reply('{"listings": [{"title": "SIMULATED Cut Off", "organizer": "SIMULATED', ["https://gallery-one.example/"])
+    cut["choices"][0]["finish_reason"] = "length"
+    assert websearch.build_request({"types": ["residency"], "formats": ["online"], "disciplines": None,
+                                    "based_in": None, "max_budget_usd": None}, TODAY, "m")["max_tokens"] >= 8000
+    for rep, words in [(cut, "cut off before it finished")]:
+        out = parse(rep)
+        assert out["finds"] == [] and words in (out["error"] or ""), out
 
 
 def check_f_listing_check(finds):
@@ -192,12 +201,14 @@ def check_g_script_with_fake_server():
         assert "Kept 5 new find(s)" in text and "Left out 7" in text and "cost $0.0095" in text, text
         [entry] = [json.loads(line) for line in log_file.read_text().splitlines()]
         assert entry["kept"] == 5 and entry["cost_usd"] == 0.0095 and entry["prompt_tokens"] == 5200
+        saved_reply = json.loads((tmp / "last_search_reply.json").read_text())
+        assert saved_reply["choices"][0]["message"]["annotations"], "raw answer not saved"
 
         # A second run finds the same things: all are skipped as already listed, nothing duplicated.
         code, text = run_tool(common, answer="y")
         assert code == 0 and "Kept 0 new find(s)" in text, text
         assert len(json.loads(finds_file.read_text())["finds"]) == 5
-        for blob in (text, finds_file.read_text(), log_file.read_text()):
+        for blob in (text, finds_file.read_text(), log_file.read_text(), (tmp / "last_search_reply.json").read_text()):
             assert DUMMY_KEY not in blob and "sk-or-" not in blob, "the key leaked"
     finally:
         server.shutdown()

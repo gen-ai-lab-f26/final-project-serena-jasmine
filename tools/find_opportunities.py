@@ -48,6 +48,7 @@ from opencall.filters import DISCIPLINES, TYPES, load_listings  # noqa: E402
 
 FINDS_FILE = ROOT / "data" / "ai_finds.json"
 LOG_FILE = ROOT / "logs" / "ai_search_runs.jsonl"
+REPLY_FILE_NAME = "last_search_reply.json"   # the AI's raw answer, saved next to the log (not on GitHub)
 OPENROUTER = "https://openrouter.ai/api/v1"
 DEFAULT_MODEL = "deepseek/deepseek-v4.1-flash"
 SCHEMA_NOTE = (
@@ -95,6 +96,12 @@ def load_finds():
 def save_finds(finds):
     FINDS_FILE.write_text(json.dumps({"schema_notes": SCHEMA_NOTE, "finds": finds}, indent=2,
                                      ensure_ascii=False) + "\n")
+
+
+def save_reply(reply):
+    """Keep the AI's raw answer (never the key) so a failed run can be looked at afterwards."""
+    LOG_FILE.parent.mkdir(exist_ok=True)
+    (LOG_FILE.parent / REPLY_FILE_NAME).write_text(json.dumps(reply, indent=2, ensure_ascii=False) + "\n")
 
 
 def log_run(entry):
@@ -160,6 +167,7 @@ def main(argv=None, ask=input, env=os.environ, home=None):
         print(f"Couldn't get an answer from the AI service ({type(error).__name__}). Nothing was added.")
         return 3
 
+    save_reply(reply)
     finds = load_finds()
     result = websearch.parse_reply(reply, load_listings() + finds, today)
     usage = reply.get("usage") or {}
@@ -186,11 +194,14 @@ def main(argv=None, ask=input, env=os.environ, home=None):
         print(f"The web search returned {len(result['cited'])} page(s).")
     print(f"\nUsage: {usage.get('prompt_tokens', '?')} input + {usage.get('completion_tokens', '?')} output tokens; "
           f"cost {('$%.4f' % cost) if isinstance(cost, (int, float)) else 'not reported'} (model: {reply.get('model', args.model)}).")
+    choices = reply.get("choices") or [{}]
     log_run({"time": datetime.now(timezone.utc).isoformat(timespec="seconds"), "model": reply.get("model", args.model),
+             "finish_reason": choices[0].get("finish_reason") if isinstance(choices[0], dict) else None,
              "search": search, "kept": len(result["finds"]), "dropped": len(result["dropped"]),
              "pages": len(result["cited"]), "error": result["error"],
              "prompt_tokens": usage.get("prompt_tokens"), "completion_tokens": usage.get("completion_tokens"),
              "cost_usd": cost})
+    print(f"The AI's raw answer is saved in {LOG_FILE.parent.name}/{REPLY_FILE_NAME} (not on GitHub).")
     if not result["error"]:
         print("Next: open data/ai_finds.json to look over the finds, then upload it to GitHub so the website shows them.")
     return 0 if not result["error"] else 4
