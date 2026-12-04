@@ -266,6 +266,51 @@ async def check_k_phone_screen(site):
     await site.page.set_viewport_size({"width": 1280, "height": 900})
 
 
+async def check_l_art_and_fonts_load_from_this_site(site):
+    """All 3 artworks and every font load, from the site itself (no outside font or image services)."""
+    p = site.page
+    outside = []
+    listener = lambda r: outside.append(r.url) if not r.url.startswith(site.base) else None  # noqa: E731
+    p.on("request", listener)
+    await site.open()
+    await p.evaluate("document.fonts.ready")
+    p.remove_listener("request", listener)
+    assert not outside, f"requests to outside sites: {outside}"
+    images = await p.evaluate("""[...document.querySelectorAll('.hang img')].map(i =>
+        ({src: i.getAttribute('src'), ok: i.complete && i.naturalWidth > 0, alt: i.alt}))""")
+    assert len(images) == 3, images
+    for image in images:
+        assert image["ok"], f"image didn't load: {image['src']}"
+        assert len(image["alt"]) > 20, f"image needs a description: {image['src']}"
+    fonts = await p.evaluate("""Promise.all(['600 40px "Cormorant Garamond"', 'italic 600 40px "Cormorant Garamond"',
+        '400 16px "Instrument Sans"', '700 16px "Instrument Sans"'].map(async f => (await document.fonts.load(f)).length > 0))""")
+    assert all(fonts), f"fonts not loaded: {fonts}"
+    family = await p.evaluate("getComputedStyle(document.querySelector('h1')).fontFamily")
+    assert "Cormorant Garamond" in family, family
+
+
+async def check_m_about_page_and_credits(site):
+    """The About view opens and closes, shows the real listing count and credits all the art."""
+    p = site.page
+    await site.open()
+    await p.click(".topnav a[data-view=about]")
+    await p.wait_for_selector("#about-view:not([hidden])")
+    assert await p.is_hidden("#find-view")
+    await p.screenshot(path=str(SHOTS / "web-5-about.png"), full_page=True)
+    about = await site.text("#about-view")
+    assert f"({len(load_listings())} right now)" in about, "listing count missing on About page"
+    for must in ("Jasmine Lamba", "Serena Hu", "not affiliated with", "OpenRouter key",
+                 "Bierstadt", "Degas", "Hokusai", "JP1847", "Public domain"):
+        assert must in about, f"About page is missing: {must}"
+    assert "Claude" not in about
+    links = await p.evaluate("[...document.querySelectorAll('#art-credits a')].map(a => a.href)")
+    assert links and all(l.startswith("https://www.metmuseum.org/") for l in links), links
+    await p.click(".topnav a[data-view=find]")
+    await p.wait_for_selector("#find-view:not([hidden])")
+    assert await p.is_hidden("#about-view")
+    assert await p.is_visible("#prefs")
+
+
 async def main():
     web, base = serve_repo()
     ai, ai_url = fake_openrouter.start()
@@ -273,7 +318,8 @@ async def main():
     checks = [check_a_loads, check_b_defaults_match_python, check_c_filled_form_matches_python,
               check_d_answering_no_excludes, check_e_form_errors, check_f_no_match_message,
               check_g_every_card_links_to_its_source, check_h_listing_text_cannot_run_code,
-              check_i_ai_flow_with_fake_server, check_j_ai_errors_are_plain, check_k_phone_screen]
+              check_i_ai_flow_with_fake_server, check_j_ai_errors_are_plain, check_k_phone_screen,
+              check_l_art_and_fonts_load_from_this_site, check_m_about_page_and_credits]
     failures = 0
     async with async_playwright() as pw:
         browser = await pw.chromium.launch(executable_path=CHROME, args=["--no-sandbox"])

@@ -40,7 +40,7 @@ Jasmine's prototype:
 
 - `jasmine_app.py`: Jasmine's Streamlit app (one of two team prototypes being compared).
 - `tests/check_jasmine_app.py`: fills in Jasmine's app form automatically and checks the results match the filters.
-- `docs/app/`: Jasmine's website (`index.html`, `style.css`, `app.js`, `filters.js`). It reads `data/opportunities.json` from the repo on GitHub, so listings stay in one place. `filters.js` is a line-by-line copy of the rules in `opencall/filters.py`, including the prompt-injection check: **if you change a rule, change it in both files** (`tests/check_website.py` fails if they disagree). The optional AI step uses the visitor's own OpenRouter key, kept in their browser tab only.
+- `docs/app/`: Jasmine's website (`index.html`, `style.css`, `app.js`, `filters.js`, `router.js` for the About view). Design: sage gallery wall, Cormorant Garamond headings and Instrument Sans text (self-hosted in `docs/app/fonts/`, SIL Open Font License; never load fonts from outside services), three public-domain works from The Met (Bierstadt, Degas, Hokusai) in `docs/app/art/`, all credited on the About view. It reads `data/opportunities.json` from the repo on GitHub, so listings stay in one place. `filters.js` is a line-by-line copy of the rules in `opencall/filters.py`, including the prompt-injection check: **if you change a rule, change it in both files** (`tests/check_website.py` fails if they disagree). The optional AI step uses the visitor's own OpenRouter key, kept in their browser tab only.
 - `tests/check_website.py`, `tests/check_website_browser.py`, `tests/fake_openrouter.py`: website checks. The AI parts use a local fake server with simulated answers, so they make no real AI calls.
 
 Serena's prototype:

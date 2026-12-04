@@ -7,13 +7,33 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
-  <p class="course">Generative AI in Business Lab · Fall 2026 · <a href="../">About this project</a></p>
-  <h1>OpenCall</h1>
-  <p class="lead">Find real opportunities that fit your work, your eligibility and your budget:
-    exhibitions, residencies, grants, competitions, publications and commissions.
-    Every result links to the original listing. Always check it before applying.</p>
-
+<header class="wall">
+  <div class="wall-inner">
+    <div>
+      <nav class="topnav" aria-label="Pages"><a href="#find" data-view="find">Find opportunities</a><a href="#about" data-view="about">About</a></nav>
+      <p class="course">A student project · NYU Generative AI in Business Lab · Fall 2026 · <a href="../">Project page</a></p>
+      <h1>Open<span>Call</span></h1>
+      <p class="lead">Find real places to show, fund and grow your work: exhibitions, residencies,
+        grants, competitions, publications and commissions that fit your practice, your eligibility
+        and your budget. Every result links to the original listing. Always check it before applying.</p>
+    </div>
+    <div class="hang" role="group" aria-label="Three artworks from The Metropolitan Museum of Art">
+      <figure class="piece p-land">
+        <img src="art/bierstadt.jpg" alt="Albert Bierstadt, The Rocky Mountains, Lander's Peak, 1863: snowy peaks above a lake and waterfall, with an encampment and horses in a green valley." width="1100" height="656">
+      </figure>
+      <figure class="piece p-dancer">
+        <img src="art/degas.jpg" alt="Edgar Degas, The Little Fourteen-Year-Old Dancer: a bronze sculpture of a young dancer in a fabric tutu, standing on a wooden base." width="738" height="984">
+      </figure>
+      <figure class="piece p-wave">
+        <img src="art/hokusai.jpg" alt="Katsushika Hokusai, The Great Wave: a huge blue wave with white foam curling over three boats, with Mount Fuji small in the distance." width="1200" height="807">
+      </figure>
+    </div>
+  </div>
+  <p class="wall-label">On the wall: Albert Bierstadt, <cite>The Rocky Mountains, Lander's Peak</cite> (1863),
+    Edgar Degas, <cite>The Little Fourteen-Year-Old Dancer</cite> (modeled 1881, cast 1922) and Katsushika Hokusai,
+    <cite>The Great Wave</cite> (ca. 1830–32), The Metropolitan Museum of Art, public domain. <a href="#about">Credits</a></p>
+</header>
+<main id="find-view">
   <p id="load-status" class="status">Loading listings…</p>
 
   <details id="ai-panel" class="panel">
@@ -94,7 +114,79 @@
 
   <p id="footer" class="small footer"></p>
 </main>
+<main id="about-view" hidden>
+  <article class="about">
+    <h2>About OpenCall</h2>
+    <p class="about-lead">OpenCall helps emerging visual artists find real opportunities to show, fund and
+      grow their work, and see quickly which ones they can actually apply to.</p>
+
+    <h3>Who made it</h3>
+    <p>OpenCall was built by <strong>Jasmine Lamba</strong> and <strong>Serena Hu</strong> as their final
+      project for NYU's Generative AI in Business Lab (Fall 2026). This page is Jasmine's prototype. It's a
+      student project, not a company, and it doesn't charge anything or sell anything.</p>
+
+    <h3>Where the listings come from</h3>
+    <p>Every listing is a real open call in New York City or online: exhibitions, residencies, grants,
+      competitions and publications for visual artists. A team member opened each listing's source page (the
+      organizer's own page wherever possible) and checked the deadline, fees, eligibility and requirements
+      against it. Anything we couldn't confirm is shown as a note on that listing. The current listings were checked on
+      November 30, 2026. Each result links to the original listing, and we summarise key facts rather than
+      copying the organizer's text.</p>
+    <p>OpenCall is <strong>not affiliated with, endorsed by or paid by</strong> any organization it lists.</p>
+
+    <h3>How matching works</h3>
+    <p>Fixed rules, not AI, decide which listings fit: the deadline, the total cost (application fee plus any
+      cost if you're selected) against your budget, age and location rules, in person or online, the type of
+      opportunity, the media it accepts, and requirements only you can confirm.</p>
+    <p>If something is missing or unclear, the listing goes to <strong>Needs review</strong> with the reason,
+      never to Eligible. Problems we know about on an organizer's page are shown as notes.</p>
+
+    <h3>What the AI does (optional)</h3>
+    <p>If you choose, you can upload up to 3 images of your work and an AI model suggests your media, themes
+      and style. This uses your own OpenRouter key, which stays in your browser tab. You check and correct the suggestion. The AI never decides whether you're eligible, never judges
+      the quality of your work and never predicts whether you'll be accepted.</p>
+
+    <h3>Your privacy</h3>
+    <ul>
+      <li>No account, no sign-up.</li>
+      <li>OpenCall doesn't save anything you type or upload. Your answers stay in this browser tab while it's open.</li>
+      <li>Images are only sent to OpenRouter and the AI model provider if you enter your own key, tick the
+        consent box and press "Describe my work". Your key is never saved.</li>
+    </ul>
+
+    <h3>What it doesn't do</h3>
+    <ul>
+      <li>It never applies, pays or submits anything for you.</li>
+      <li>It only knows the listings shown here (<span id="listing-count">all of them</span> right now), so it's a starting point, not a
+        complete list of opportunities.</li>
+      <li>Organizers can change their calls at any time. Always read the original listing before applying.</li>
+    </ul>
+
+    <h3>Artwork on this page</h3>
+    <ul id="art-credits">
+      <li>Albert Bierstadt (American, Solingen 1830–1902 New York), <cite>The Rocky Mountains, Lander's Peak</cite>, 1863.
+        Oil on canvas. The Metropolitan Museum of Art, Rogers Fund, 1907. Public domain.
+        <a href="https://www.metmuseum.org/art/collection/search/10154" target="_blank" rel="noopener noreferrer">View at The Met ↗</a></li>
+      <li>Edgar Degas (French, Paris 1834–1917 Paris), <cite>The Little Fourteen-Year-Old Dancer</cite>, modeled 1881,
+        cast 1922 by A. A. Hébrard, modern tutu. Partially tinted bronze, cotton tarlatan, silk satin, and wood.
+        The Metropolitan Museum of Art, H. O. Havemeyer Collection, Bequest of Mrs. H. O. Havemeyer, 1929. Public domain.
+        <a href="https://www.metmuseum.org/art/collection/search/196439" target="_blank" rel="noopener noreferrer">View at The Met ↗</a></li>
+      <li>Katsushika Hokusai (Japanese, 1760–1849), <cite>Under the Wave off Kanagawa (Kanagawa oki nami ura)</cite>, also
+        known as <cite>The Great Wave</cite>, from the series <cite>Thirty-six Views of Mount Fuji</cite>, ca. 1830–32.
+        Woodblock print; ink and color on paper. The Metropolitan Museum of Art, H. O. Havemeyer Collection, Bequest of
+        Mrs. H. O. Havemeyer, 1929 (JP1847). Public domain.
+        <a href="https://www.metmuseum.org/art/collection/search/45434" target="_blank" rel="noopener noreferrer">View at The Met ↗</a></li>
+    </ul>
+
+    <p><a class="button-link" href="#find">Find opportunities</a></p>
+  </article>
+</main>
+
+<footer class="site-footer"><p>OpenCall is a student project by Jasmine Lamba and Serena Hu (NYU, Fall 2026).
+  It isn't affiliated with any organization it lists, and it never applies, pays or publishes anything for you.
+  <a href="#about">About OpenCall</a></p></footer>
 <script src="filters.js"></script>
 <script src="app.js"></script>
+<script src="router.js"></script>
 </body>
 </html>
