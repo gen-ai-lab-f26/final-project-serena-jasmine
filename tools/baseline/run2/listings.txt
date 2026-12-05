@@ -1,0 +1,268 @@
+OpenCall listings (49), as of December 5, 2026
+
+#1 Winter 2026/7 Open Call — Field Projects
+  type: exhibition | format: in_person | media accepted: any
+  deadline: 2027-01-10 | application fee: $35 | cost if selected: not stated | award: not stated
+  minimum age: none stated | open to artists based: worldwide
+  requirements the artist must confirm: Emerging or mid-career artist
+
+#2 Women in Art Volume 1: Wild at Heart — The Untitled Space
+  type: exhibition | format: in_person | media accepted: any
+  deadline: 2026-12-21 | application fee: $45 | cost if selected: none | award: not stated
+  minimum age: 18 | open to artists based: worldwide
+  requirements the artist must confirm: Women-identifying artist
+
+#3 Light & Shadow 2027: International Juried Online Exhibition — Curatone.art
+  type: exhibition | format: online | media accepted: any
+  deadline: 2027-01-10 | application fee: free | cost if selected: $25 | award: not stated
+  minimum age: none stated | open to artists based: worldwide
+
+#4 "Winter 5 for $10" Online Art Competition 2026 — Light Space & Time Online Art Gallery
+  type: competition | format: online | media accepted: any
+  deadline: 2026-12-15 | application fee: $10 | cost if selected: not stated | award: not stated
+  minimum age: none stated | open to artists based: worldwide
+
+#5 Artist-in-Residence Program 2027 — KUNSTRAUM
+  type: residency | format: in_person | media accepted: any
+  deadline: 2026-12-31 | application fee: not published | cost if selected: $2,400 | award: not stated
+  minimum age: none stated | open to artists based: worldwide
+
+#6 Triangle 2027-2028 Open Call: The Fourth Wall — Triangle Arts Association
+  type: residency | format: in_person | media accepted: any
+  deadline: 2026-12-15 | application fee: $10 | cost if selected: none | award: $500
+  minimum age: none stated | open to artists based: worldwide
+  requirements the artist must confirm: Emerging or mid-career artist; Available for the 3-day intensive in New York City, May 27–29, 2028; Able to spend at least 15 hours a week working in the studio
+
+#7 Winter 2027 Visual Arts Grant — Café Royal Cultural Foundation
+  type: grant_fellowship | format: any | media accepted: any
+  deadline: 2027-02-01 | application fee: not published | cost if selected: not stated | award: $10,000
+  minimum age: none stated | open to artists based: nyc
+  requirements the artist must confirm: U.S. citizen or resident who has lived in New York City for at least one year
+
+#8 Apricity Magazine Volume 11: Visual Arts — Apricity Magazine (University of Texas at Austin)
+  type: publication | format: online | media accepted: any
+  deadline: 2027-01-04 | application fee: free | cost if selected: not stated | award: none
+  minimum age: none stated | open to artists based: not stated
+
+#9 Sony World Photography Awards 2027: Single Image competition — World Photography Organisation
+  type: competition | format: online | media accepted: photography
+  deadline: 2027-01-05 | application fee: free | cost if selected: none | award: $5,000
+  minimum age: none stated | open to artists based: worldwide
+  requirements the artist must confirm: Images were taken in 2026
+
+#10 Photoville Festival 2027: Call for Exhibition Proposals — Photoville
+  type: exhibition | format: in_person | media accepted: photography
+  deadline: 2026-12-22 | application fee: free | cost if selected: none | award: not stated
+  minimum age: none stated | open to artists based: worldwide
+
+#11 Neoteric Abstract XV — SlowArt Productions / Limner Gallery
+  type: exhibition | format: in_person | media accepted: any
+  deadline: 2027-01-31 | application fee: $35 | cost if selected: not stated | award: not stated
+  minimum age: 18 | open to artists based: worldwide
+
+#12 All Abstraction — Site:Brooklyn Gallery
+  type: exhibition | format: online | media accepted: any
+  deadline: 2027-01-04 | application fee: $26 | cost if selected: none | award: not stated
+  minimum age: 18 | open to artists based: worldwide
+
+#13 Salon Series I — Art Scene West
+  type: exhibition | format: in_person | media accepted: any
+  deadline: 2027-01-03 | application fee: $35 | cost if selected: not stated | award: not stated
+  minimum age: none stated | open to artists based: worldwide
+
+#14 Contradiction — Sebastopol Center for the Arts (SebArts)
+  type: exhibition | format: in_person | media accepted: any
+  deadline: 2027-01-06 | application fee: not published | cost if selected: not stated | award: not stated
+  minimum age: none stated | open to artists based: not stated
+
+#15 The Way of the Mystic — Create! Magazine and Arts League of Philadelphia
+  type: exhibition | format: in_person | media accepted: any
+  deadline: 2027-03-07 | application fee: $35 | cost if selected: none | award: not stated
+  minimum age: 18 | open to artists based: worldwide
+
+#16 LENS 2027 — Perspective Gallery
+  type: exhibition | format: in_person | media accepted: photography
+  deadline: 2027-01-06 | application fee: $40 | cost if selected: not stated | award: $150
+  minimum age: none stated | open to artists based: worldwide
+
+#17 Sharpe-Walentas Studio Program 2027-2028 — Sharpe-Walentas Studio Program (Walentas Family Foundation)
+  type: residency | format: in_person | media accepted: any
+  deadline: 2027-01-14 | application fee: not published | cost if selected: none | award: not stated
+  minimum age: 21 | open to artists based: us | students may not apply
+  requirements the artist must confirm: Professional visual artist living in the US, or a US citizen or permanent resident living abroad; Not in another residency and not keeping a separate studio during the residency
+
+#18 Roman J. Witt Residency 2027-2028 — University of Michigan Stamps School of Art & Design and U-M Museum of Art
+  type: residency | format: in_person | media accepted: any
+  deadline: 2027-01-25 | application fee: $15 | cost if selected: not stated | award: $20,000
+  minimum age: none stated | open to artists based: worldwide
+
+#19 Ucross Fall 2027 Artist Residency — Ucross Foundation
+  type: residency | format: in_person | media accepted: any
+  deadline: 2027-01-15 | application fee: $40 | cost if selected: none | award: $1,500
+  minimum age: none stated | open to artists based: worldwide
+
+#20 Artist Residency Program 2027-2028 — Houston Center for Contemporary Craft
+  type: residency | format: in_person | media accepted: ceramics, textiles, sculpture
+  deadline: 2027-02-01 | application fee: not published | cost if selected: not stated | award: $1,000
+  minimum age: none stated | open to artists based: worldwide
+  requirements the artist must confirm: Can show US work eligibility (green card or visa) and a US tax number if not a US citizen
+
+#21 2027 Anderson Center Residency — Anderson Center for Interdisciplinary Studies
+  type: residency | format: in_person | media accepted: any
+  deadline: 2027-01-12 | application fee: $30 | cost if selected: not stated | award: not stated
+  minimum age: none stated | open to artists based: worldwide
+
+#22 THE BLANC Artist Residency 2027-2028 — THE BLANC
+  type: residency | format: in_person | media accepted: any
+  deadline: 2027-02-15 | application fee: $20 | cost if selected: not stated | award: $500
+  minimum age: 18 | open to artists based: worldwide | students may not apply
+  requirements the artist must confirm: Emerging or mid-career visual artist; Can be in New York City for the whole residency (housing not provided)
+
+#23 MacDowell Fellowship, Fall 2027 / Winter 2028 — MacDowell
+  type: residency | format: in_person | media accepted: any
+  deadline: 2027-02-10 | application fee: $30 | cost if selected: none | award: not stated
+  minimum age: 21 | open to artists based: worldwide | students may not apply
+
+#24 Virginia A. Groot Foundation Grant — Virginia A. Groot Foundation
+  type: grant_fellowship | format: any | media accepted: sculpture, ceramics
+  deadline: 2027-01-09 | application fee: $7 | cost if selected: not stated | award: $20,000
+  minimum age: none stated | open to artists based: not stated
+
+#25 Artists & Mothers Grant 2027 — Artists & Mothers
+  type: grant_fellowship | format: any | media accepted: any
+  deadline: 2027-01-04 | application fee: not published | cost if selected: not stated | award: $25,000
+  minimum age: none stated | open to artists based: nyc | at least 5 years of professional practice
+  requirements the artist must confirm: US citizen or permanent legal resident; Artist who identifies as a mother; Has a child aged three or younger as of December 31, 2027; Has an exhibition history
+
+#26 Bronx Recognizes Its Own (BRIO) 2027 — Bronx Council on the Arts
+  type: grant_fellowship | format: any | media accepted: any
+  deadline: 2027-01-15 | application fee: not published | cost if selected: not stated | award: $10,000
+  minimum age: none stated | open to artists based: nyc
+  requirements the artist must confirm: Lives in the Bronx
+
+#27 A4 Artists Fund — Asian American Arts Alliance (A4)
+  type: grant_fellowship | format: any | media accepted: any
+  deadline: 2027-02-04 | application fee: free | cost if selected: not stated | award: $1,000
+  minimum age: 21 | open to artists based: nyc
+  requirements the artist must confirm: Has lived in the five boroughs for at least one year (proof dated before Feb 4, 2026); Connected to A4's community through identity or artistic practice; Has a Social Security Number or ITIN to receive funds
+
+#28 Folger Institute Artistic Research Fellowship 2027-2028 — Folger Shakespeare Library
+  type: grant_fellowship | format: any | media accepted: any
+  deadline: 2027-01-15 | application fee: not published | cost if selected: not stated | award: $4,000
+  minimum age: none stated | open to artists based: worldwide
+  requirements the artist must confirm: Project needs research on the early modern world (about 1400 to 1800)
+
+#29 Gottlieb Foundation Individual Support Grant 2027 — Adolph & Esther Gottlieb Foundation
+  type: grant_fellowship | format: any | media accepted: painting, sculpture, printmaking
+  deadline: 2027-01-15 | application fee: not published | cost if selected: not stated | award: $25,000
+  minimum age: none stated | open to artists based: worldwide | students may not apply; at least 20 years of professional practice
+  requirements the artist must confirm: At least 20 years in a mature phase of painting, sculpture or printmaking; In current financial need
+
+#30 2027 Visual Artist Showcase — Levitate Foundation
+  type: grant_fellowship | format: any | media accepted: any
+  deadline: 2027-03-01 | application fee: free | cost if selected: not stated | award: $5,000
+  minimum age: none stated | open to artists based: not stated
+  requirements the artist must confirm: Emerging visual artist
+
+#31 Sony World Photography Awards 2027: Series competition — World Photography Organisation
+  type: competition | format: online | media accepted: photography
+  deadline: 2027-01-12 | application fee: free | cost if selected: not stated | award: $25,000
+  minimum age: 18 | open to artists based: worldwide
+
+#32 Spector Craft Prize for Emerging Artists 2026-27 — Spector Family Foundation
+  type: competition | format: any | media accepted: ceramics, textiles, sculpture
+  deadline: 2027-02-15 | application fee: free | cost if selected: not stated | award: $10,000
+  minimum age: 21 | open to artists based: us | at most 7 years of professional practice
+  requirements the artist must confirm: US resident or citizen
+
+#33 Black & White 2027 Art Competition — Fusion Art
+  type: competition | format: online | media accepted: any
+  deadline: 2027-01-01 | application fee: $30 | cost if selected: none | award: not stated
+  minimum age: none stated | open to artists based: worldwide
+
+#34 PhotoSpiva 2027 — Spiva Center for the Arts
+  type: competition | format: in_person | media accepted: photography
+  deadline: 2027-01-04 | application fee: $40 | cost if selected: not stated | award: $100
+  minimum age: none stated | open to artists based: us
+
+#35 27th Florida Outdoor Sculpture Competition — City of Lakeland with the Polk Museum of Art
+  type: competition | format: in_person | media accepted: sculpture
+  deadline: 2027-01-03 | application fee: $25 | cost if selected: not stated | award: $1,700
+  minimum age: none stated | open to artists based: us
+  requirements the artist must confirm: Sculptor working in North America; Can install and remove the work yourself
+
+#36 Arizona Aqueous XLI — Tubac Center of the Arts
+  type: competition | format: in_person | media accepted: painting
+  deadline: 2027-01-04 | application fee: not published | cost if selected: not stated | award: not stated
+  minimum age: none stated | open to artists based: us
+
+#37 The Listening Eye: Call for Submissions — Kent State University Geauga
+  type: publication | format: online | media accepted: photography, drawing, digital
+  deadline: 2027-01-15 | application fee: free | cost if selected: not stated | award: not stated
+  minimum age: none stated | open to artists based: not stated
+
+#38 New American Paintings: NOVA — New American Paintings
+  type: publication | format: online | media accepted: painting
+  deadline: 2027-01-31 | application fee: $30 | cost if selected: none | award: not stated
+  minimum age: none stated | open to artists based: us
+
+#39 New American Paintings: South Competition — New American Paintings
+  type: publication | format: online | media accepted: painting
+  deadline: 2026-12-31 | application fee: $50 | cost if selected: none | award: not stated
+  minimum age: none stated | open to artists based: us
+  requirements the artist must confirm: Lives in the South region (AL, AR, DC, FL, GA, KY, LA, MD, MS, NC, SC, TN, VA, WV)
+
+#40 Create! Magazine Women’s Issue 2027 (Print Issue #62) — Create! Magazine
+  type: publication | format: online | media accepted: any
+  deadline: 2027-02-07 | application fee: $35 | cost if selected: none | award: not stated
+  minimum age: none stated | open to artists based: worldwide
+  requirements the artist must confirm: Woman-identifying or non-binary artist
+
+#41 FEMSPEC: Call for Cover Art — FEMSPEC
+  type: publication | format: online | media accepted: any
+  deadline: 2026-12-31 | application fee: not published | cost if selected: not stated | award: not stated
+  minimum age: none stated | open to artists based: not stated
+
+#42 Burningword Literary Journal: April 2027 Issue — Burningword Literary Journal
+  type: publication | format: online | media accepted: photography, digital
+  deadline: 2027-03-10 | application fee: not published | cost if selected: not stated | award: not stated
+  minimum age: none stated | open to artists based: not stated
+
+#43 West Hollywood Aquatic and Recreation Center, Level 5 Public Art RFQ — City of West Hollywood
+  type: commission | format: in_person | media accepted: any
+  deadline: 2027-01-13 | application fee: not published | cost if selected: not stated | award: $72,000
+  minimum age: none stated | open to artists based: us
+  requirements the artist must confirm: Arts professional based in the United States
+
+#44 Public Art Commission: 220 Blackfriars Road — Southwark Charities
+  type: commission | format: in_person | media accepted: any
+  deadline: 2027-01-04 | application fee: not published | cost if selected: not stated | award: not stated
+  minimum age: none stated | open to artists based: worldwide
+  requirements the artist must confirm: Comfortable with the organizer's preference for UK-based artists
+
+#45 City of Newport South Beach Pathway Sculptures — Oregon Coast Council for the Arts
+  type: commission | format: in_person | media accepted: sculpture
+  deadline: 2027-01-01 | application fee: $25 | cost if selected: not stated | award: $8,000
+  minimum age: 18 | open to artists based: worldwide
+  requirements the artist must confirm: Experienced public-art sculptor or team
+
+#46 City of Newport South Beach HWY 101 Gateway Sculptures — Oregon Coast Council for the Arts
+  type: commission | format: in_person | media accepted: sculpture
+  deadline: 2027-01-01 | application fee: $25 | cost if selected: not stated | award: $80,000
+  minimum age: 18 | open to artists based: worldwide
+  requirements the artist must confirm: Experience with large-scale public art
+
+#47 Kelley Building Sculpture, Oklahoma Capitol Complex — Oklahoma Arts Council, Art in Public Places
+  type: commission | format: in_person | media accepted: sculpture
+  deadline: 2027-01-30 | application fee: not published | cost if selected: not stated | award: $325,000
+  minimum age: none stated | open to artists based: not stated
+
+#48 I-35 and NE 50th St Underpass Mural — Oklahoma Arts Council, Art in Public Places
+  type: commission | format: in_person | media accepted: painting
+  deadline: 2027-01-10 | application fee: not published | cost if selected: not stated | award: $100,000
+  minimum age: none stated | open to artists based: not stated
+
+#49 GLEAM: Art in a New Light 2027 — Olbrich Botanical Gardens
+  type: commission | format: in_person | media accepted: installation
+  deadline: 2027-01-06 | application fee: not published | cost if selected: not stated | award: not stated
+  minimum age: none stated | open to artists based: not stated
