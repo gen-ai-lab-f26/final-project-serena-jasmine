@@ -19,6 +19,7 @@
       <ul>
         {% if errors.age %}<li><a href="#age">Age: {{ errors.age }}</a></li>{% endif %}
         {% if errors.max_budget_usd %}<li><a href="#max_budget_usd">Budget: {{ errors.max_budget_usd }}</a></li>{% endif %}
+        {% if errors.years_practicing %}<li><a href="#years_practicing">Years of practice: {{ errors.years_practicing }}</a></li>{% endif %}
       </ul>
     </div>
     {% endif %}
@@ -62,7 +63,7 @@
     </fieldset>
 
     <fieldset class="form-section">
-      {{ legend(4, 'Budget and age') }}
+      {{ legend(4, 'Budget, age and experience') }}
       <div class="fields">
         <div class="field">
           <label class="field-label" for="max_budget_usd">The most you'd spend in total</label>
@@ -81,6 +82,22 @@
                  value="{{ request.form.age if errors else (p.get('age') if p.get('age') is not none else '') }}"
                  aria-describedby="age-hint{% if errors.age %} age-error{% endif %}" {% if errors.age %}aria-invalid="true"{% endif %}>
           {% if errors.age %}<p class="error" id="age-error">{{ errors.age }}</p>{% endif %}
+        </div>
+        <fieldset class="ask">
+          {% set st = p.get('student') %}
+          <legend>Are you a student?<span class="asked-by">Enrolled in a degree or study program now. Some calls don't accept students.</span></legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="student" value="yes" {% if st == true %}checked{% endif %}><span>Yes</span></label>
+            <label class="choice"><input type="radio" name="student" value="no" {% if st == false %}checked{% endif %}><span>No</span></label>
+            <label class="choice"><input type="radio" name="student" value="unsure" {% if st is none %}checked{% endif %}><span>Prefer not to say</span></label>
+          </div>
+        </fieldset>
+        <div class="field">
+          <label class="field-label" for="years_practicing">How many years have you had a professional art practice?</label>
+          <input id="years_practicing" name="years_practicing" inputmode="numeric" autocomplete="off" style="max-width:120px"
+                 value="{{ request.form.years_practicing if errors else (p.get('years_practicing') if p.get('years_practicing') is not none else '') }}"
+                 {% if errors.years_practicing %}aria-describedby="years-error"{% endif %} {% if errors.years_practicing %}aria-invalid="true"{% endif %}>
+          {% if errors.years_practicing %}<p class="error" id="years-error">{{ errors.years_practicing }}</p>{% endif %}
         </div>
       </div>
     </fieldset>

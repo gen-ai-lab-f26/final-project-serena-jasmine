@@ -22,6 +22,26 @@
     </div>
   </header>
 
+  {% if picks %}
+  <section class="picks" aria-labelledby="picks-title">
+    <h2 id="picks-title">Start with these {{ number_word(picks['items']|length) }}</h2>
+    <p class="fine">{% if picks.ai %}Ordered by the artistic-fit explanation below, from calls that {{ 'pass every rule' if picks.kind == 'eligible' else 'need one check first' }}.{% else %}Chosen from calls that {{ 'pass every rule' if picks.kind == 'eligible' else "aren't ruled out but need a check first" }}, by facts in each listing: free to apply, pays an award, asks for your media, deadline coming up.{% endif %} A starting point, not a prediction of being selected.</p>
+    <ol class="pick-list">
+      {% for pick in picks['items'] %}{% set l = pick.item.listing %}
+      <li class="pick">
+        <span class="pick-n" aria-hidden="true">{{ loop.index }}</span>
+        <div>
+          <h3><a href="{{ url_for('opportunity', listing_id=l.id) }}">{{ l.title }}</a></h3>
+          <p class="tile-org">{{ l.organizer }} · {{ TYPE_LABELS[l.type] }}</p>
+          {% if pick.fit_summary %}<p class="why"><b>Why it may fit</b>{{ pick.fit_summary }}</p>{% endif %}
+          <ul class="pick-reasons">{% for reason in pick.reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endif %}
+
   <section id="fit" class="fit-panel{% if fit and fit.result %} is-on{% endif %}" aria-labelledby="fit-title">
     <h2 id="fit-title">Artistic fit</h2>
     {% if fit and fit.result %}

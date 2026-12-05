@@ -17,9 +17,10 @@ Every listing ends up in one of three groups:
   needs_review  no rule is known to fail, but something is missing,
                 ambiguous or not yet confirmed
   excluded      at least one confirmed rule fails (type or media the artist
-                didn't choose, past deadline, over budget, too young, wrong
-                location, wrong format, or the artist said no to a
-                requirement)
+                didn't choose, past deadline, over budget, too young, a
+                student where students can't apply, too few or too many
+                years of practice, wrong location, wrong format, or the
+                artist said no to a requirement)
 """
 
 import json
@@ -111,6 +112,13 @@ def validate_listing(listing):
         problems.append("source_notes must be a list")
     if not isinstance(listing["human_verified"], bool):
         problems.append("human_verified must be true or false")
+    # Optional fields (added Dec 5, 2026): missing or null means no such rule.
+    if listing.get("students_allowed") not in (None, True, False):
+        problems.append("students_allowed must be true, false or null")
+    for field in ("min_years_practice", "max_years_practice"):
+        value = listing.get(field)
+        if value is not None and (not isinstance(value, int) or isinstance(value, bool) or value < 0):
+            problems.append(f"{field} must be a whole number or null")
     return problems
 
 
@@ -154,6 +162,9 @@ def check_listing(listing, artist, today):
       based_in        'nyc', 'us', 'international', or None if not given
       max_budget_usd  most the artist will spend in total (application fee
                       plus any cost if selected), or None for no limit
+      student         True/False: currently enrolled in a degree or study
+                      program, or None if not given
+      years_practicing  int years of art practice, or None if not given
       confirmed       dict: requirement text -> True/False
     today is a datetime.date (passed in so tests can fix the date).
     """
@@ -214,6 +225,31 @@ def check_listing(listing, artist, today):
             review.append(f"Requires age {min_age}+, and the artist's age was not given.")
         elif age < min_age:
             excluded.append(f"Requires age {min_age}+.")
+
+    # Students (added Dec 5, 2026, with years of practice below)
+    if listing.get("students_allowed") is False:
+        student = artist.get("student")
+        if student is None:
+            review.append("Not open to students, and whether the artist is a student was not given.")
+        elif student:
+            excluded.append("Not open to students.")
+
+    # Years of art practice
+    years = artist.get("years_practicing")
+    min_years = listing.get("min_years_practice")
+    max_years = listing.get("max_years_practice")
+    if min_years is not None:
+        if years is None:
+            review.append(f"Requires at least {min_years} years of art practice, "
+                          "and the artist's years of practice were not given.")
+        elif years < min_years:
+            excluded.append(f"Requires at least {min_years} years of art practice.")
+    if max_years is not None:
+        if years is None:
+            review.append(f"Open only to artists with {max_years} or fewer years of practice, "
+                          "and the artist's years of practice were not given.")
+        elif years > max_years:
+            excluded.append(f"Open only to artists with {max_years} or fewer years of practice.")
 
     # Where the artist is based
     open_to = listing["open_to"]
@@ -305,6 +341,8 @@ if __name__ == "__main__":
         "age": 20,
         "based_in": "nyc",
         "max_budget_usd": 40,
+        "student": True,
+        "years_practicing": 3,
         "confirmed": {"Emerging or mid-career artist": True},
     }
     results = filter_listings(load_listings(), example_artist, date.today())

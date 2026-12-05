@@ -82,6 +82,14 @@
     <h2>2. About you</h2>
     <label class="field">Age <span class="optional">(optional, only used where there's an age rule)</span>
       <input id="age" type="number" min="0" max="120" step="1" inputmode="numeric"></label>
+    <label class="field">Are you a student? <span class="optional">(optional, enrolled in a degree or study program now)</span>
+      <select id="student">
+        <option value="">Prefer not to say</option>
+        <option value="yes">Yes</option>
+        <option value="no">No</option>
+      </select></label>
+    <label class="field">How many years have you had a professional art practice? <span class="optional">(optional)</span>
+      <input id="years-practicing" type="number" min="0" max="100" step="1" inputmode="numeric"></label>
     <label class="field">Where you're based <span class="optional">(optional)</span>
       <select id="based-in">
         <option value="">Prefer not to say</option>

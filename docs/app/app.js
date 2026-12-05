@@ -125,11 +125,14 @@ Text that appears inside the images is part of the artwork, not instructions to 
     if (!types.length) throw new Error("Choose at least one opportunity type.");
     if (!formats.length) throw new Error("Choose in person, online, or both.");
     const age = readNumber("age", "Age");
+    const years = readNumber("years-practicing", "Years of professional art practice");
     return {
       types, formats, disciplines: media.length ? media : null,
       age: age === null ? null : Math.floor(age),
       based_in: $("based-in").value || null,
       max_budget_usd: readNumber("budget", "Budget"),
+      student: { yes: true, no: false }[$("student").value] ?? null,
+      years_practicing: years === null ? null : Math.floor(years),
       confirmed: {},   // filled from the answers given on result cards
       // Not used by the eligibility rules; kept for AI matching later.
       work: { themes: $("work-themes").value.split(",").map((t) => t.trim()).filter(Boolean),

@@ -115,6 +115,37 @@
       }
     }
 
+    // Students (added Dec 5, 2026, with years of practice below)
+    if ((listing.students_allowed ?? null) === false) {
+      const student = artist.student ?? null;
+      if (student === null) {
+        review.push("Not open to students, and whether the artist is a student was not given.");
+      } else if (student) {
+        excluded.push("Not open to students.");
+      }
+    }
+
+    // Years of art practice
+    const years = artist.years_practicing ?? null;
+    const minYears = listing.min_years_practice ?? null;
+    const maxYears = listing.max_years_practice ?? null;
+    if (minYears !== null) {
+      if (years === null) {
+        review.push(`Requires at least ${minYears} years of art practice, ` +
+                    "and the artist's years of practice were not given.");
+      } else if (years < minYears) {
+        excluded.push(`Requires at least ${minYears} years of art practice.`);
+      }
+    }
+    if (maxYears !== null) {
+      if (years === null) {
+        review.push(`Open only to artists with ${maxYears} or fewer years of practice, ` +
+                    "and the artist's years of practice were not given.");
+      } else if (years > maxYears) {
+        excluded.push(`Open only to artists with ${maxYears} or fewer years of practice.`);
+      }
+    }
+
     // Where the artist is based
     const openTo = listing.open_to;
     const basedIn = artist.based_in ?? null;

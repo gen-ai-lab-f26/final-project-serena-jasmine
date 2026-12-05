@@ -13,7 +13,10 @@
     "requirements_to_confirm": "Eligibility rules only the artist can confirm (for example an identity or career stage), worded as on the source. The artist must confirm each one.",
     "review_flags": "Something on the source that still needs a person to check. Any flag sends the listing to human review.",
     "source_notes": "Known problems or inconsistencies on the source that a team member has already reviewed. They are shown to the artist as notes but do not block the listing.",
-    "human_verified": "true only after a team member has opened source_url and checked every field against it."
+    "human_verified": "true only after a team member has opened source_url and checked every field against it.",
+    "students_allowed": "Optional. false = the source says students (anyone enrolled in a degree or study program) may not apply. Missing or null = the source sets no student rule.",
+    "min_years_practice": "Optional. Fewest years of art practice the source requires. Missing or null = no such rule.",
+    "max_years_practice": "Optional. Most years of art practice the source allows (for emerging-artist prizes). Missing or null = no such rule."
   },
   "listings": [
     {
@@ -135,7 +138,7 @@
       "application_fee_usd": null,
       "cost_if_selected_usd": 2400,
       "award_usd": null,
-      "fee_notes": "Residency fee $800 per month in 2027 for a three-month residency ($2,400 total). The source does not state an application fee. No housing is included; residents arrange their own living and visas.",
+      "fee_notes": "Residency fee $800 per month in 2027 for a three-month residency ($2,400 total). The source does not state an application fee. No housing is included; residents arrange their own living and visas. Application fee not published (checked Dec 5, 2026).",
       "min_age": null,
       "open_to": "worldwide",
       "requirements_to_confirm": [],
@@ -193,7 +196,7 @@
       "application_fee_usd": null,
       "cost_if_selected_usd": null,
       "award_usd": 10000,
-      "fee_notes": "Grants of up to $10,000 for exhibition or project costs (materials, framing, studio costs, assistants, installation, exhibition space rental, shipping). The grant cannot pay the artist. The source does not state an application fee.",
+      "fee_notes": "Grants of up to $10,000 for exhibition or project costs (materials, framing, studio costs, assistants, installation, exhibition space rental, shipping). The grant cannot pay the artist. The source does not state an application fee. Application fee not published (checked Dec 5, 2026).",
       "min_age": null,
       "open_to": "nyc",
       "requirements_to_confirm": [
@@ -354,10 +357,10 @@
       "disciplines": null,
       "location": "803 W Harbor Drive, Suite E1-E, Seaport Village, San Diego, CA",
       "deadline": "2027-01-03",
-      "application_fee_usd": null,
+      "application_fee_usd": 35,
       "cost_if_selected_usd": null,
       "award_usd": null,
-      "fee_notes": "",
+      "fee_notes": "$35 entry fee, from the Artwork Archive listing for this call (Art Scene West's other calls also charge $35).",
       "min_age": null,
       "open_to": "worldwide",
       "requirements_to_confirm": [],
@@ -366,7 +369,7 @@
       "details_text": "Group show Jan 28 to Mar 28, 2027, in the gallery.",
       "review_flags": [],
       "source_notes": [
-        "The organizer's page does not state the entry fee, age rule, awards or costs if selected. Artwork Archive lists a $35 fee and an 18+ age rule; confirm with the gallery."
+        "The organizer's page does not state the entry fee, age rule, awards or costs if selected. The $35 fee comes from Artwork Archive, which also lists an 18+ age rule; confirm with the gallery."
       ],
       "source_url": "https://www.artscenewest.com/submissions",
       "verified_on": "2026-12-05",
@@ -384,7 +387,7 @@
       "application_fee_usd": null,
       "cost_if_selected_usd": null,
       "award_usd": null,
-      "fee_notes": "",
+      "fee_notes": "Not published on the SebArts page (checked Dec 5, 2026). Artwork Archive lists $35, not yet confirmed.",
       "min_age": null,
       "open_to": "not_stated",
       "requirements_to_confirm": [],
@@ -463,12 +466,12 @@
       "application_fee_usd": null,
       "cost_if_selected_usd": 0,
       "award_usd": null,
-      "fee_notes": "",
+      "fee_notes": "Not published on the source (checked Dec 5, 2026).",
       "min_age": 21,
       "open_to": "us",
       "requirements_to_confirm": [
         "Professional visual artist living in the US, or a US citizen or permanent resident living abroad",
-        "Not enrolled in a degree program, not in another residency and not keeping a separate studio during the residency"
+        "Not in another residency and not keeping a separate studio during the residency"
       ],
       "accepted_media_text": "",
       "application_requirements_text": "Application on Slideroom (opens Dec 15, 2026).",
@@ -479,7 +482,8 @@
       ],
       "source_url": "https://thestudioprogram.com/apply",
       "verified_on": "2026-12-05",
-      "human_verified": true
+      "human_verified": true,
+      "students_allowed": false
     },
     {
       "id": "roman-witt-residency-2027-28",
@@ -549,7 +553,7 @@
       "application_fee_usd": null,
       "cost_if_selected_usd": null,
       "award_usd": 1000,
-      "fee_notes": "The page does not mention an application fee.",
+      "fee_notes": "Not published on the page (checked Dec 5, 2026); last cycle's application was free.",
       "min_age": null,
       "open_to": "worldwide",
       "requirements_to_confirm": [
@@ -610,7 +614,6 @@
       "open_to": "worldwide",
       "requirements_to_confirm": [
         "Emerging or mid-career visual artist",
-        "Not currently enrolled in a program of study",
         "Can be in New York City for the whole residency (housing not provided)"
       ],
       "accepted_media_text": "",
@@ -622,7 +625,8 @@
       ],
       "source_url": "https://www.theblanc.art/artist-residency",
       "verified_on": "2026-12-05",
-      "human_verified": true
+      "human_verified": true,
+      "students_allowed": false
     },
     {
       "id": "macdowell-fall-2027-winter-2028",
@@ -633,11 +637,11 @@
       "disciplines": null,
       "location": "Peterborough, NH",
       "deadline": "2027-02-10",
-      "application_fee_usd": null,
+      "application_fee_usd": 30,
       "cost_if_selected_usd": 0,
       "award_usd": null,
-      "fee_notes": "",
-      "min_age": null,
+      "fee_notes": "$30 non-refundable processing fee, per the Alliance of Artist Communities directory listing for MacDowell. No residency fees.",
+      "min_age": 21,
       "open_to": "worldwide",
       "requirements_to_confirm": [],
       "accepted_media_text": "",
@@ -645,11 +649,13 @@
       "details_text": "Residencies Sep 1, 2027 to Feb 29, 2028. No residency fees; need-based stipends and travel grants available. Disciplines include visual arts, film/video and interdisciplinary arts.",
       "review_flags": [],
       "source_notes": [
-        "The page does not mention an application fee (past cycles charged $30)."
+        "MacDowell's own page does not state the fee; the $30 comes from the Alliance of Artist Communities directory.",
+        "Per the Alliance of Artist Communities listing, applicants must be 21+ and not enrolled in a degree program (doctoral candidates who have finished coursework may apply)."
       ],
       "source_url": "https://www.macdowell.org/apply/apply-for-fellowship",
       "verified_on": "2026-12-05",
-      "human_verified": true
+      "human_verified": true,
+      "students_allowed": false
     },
     {
       "id": "groot-foundation-grant-2027",
@@ -694,14 +700,14 @@
       "application_fee_usd": null,
       "cost_if_selected_usd": null,
       "award_usd": 25000,
-      "fee_notes": "",
+      "fee_notes": "Not published on the source (checked Dec 5, 2026).",
       "min_age": null,
       "open_to": "nyc",
       "requirements_to_confirm": [
         "US citizen or permanent legal resident",
         "Artist who identifies as a mother",
         "Has a child aged three or younger as of December 31, 2027",
-        "At least five years of professional practice and an exhibition history"
+        "Has an exhibition history"
       ],
       "accepted_media_text": "Contemporary art, for example painting, sculpture, installation, new media, performance or socially engaged work.",
       "application_requirements_text": "Application through SlideRoom.",
@@ -712,7 +718,8 @@
       ],
       "source_url": "https://www.artistsandmothers.org/grant",
       "verified_on": "2026-12-05",
-      "human_verified": true
+      "human_verified": true,
+      "min_years_practice": 5
     },
     {
       "id": "bronx-council-brio-2027",
@@ -726,7 +733,7 @@
       "application_fee_usd": null,
       "cost_if_selected_usd": null,
       "award_usd": 10000,
-      "fee_notes": "",
+      "fee_notes": "Not published on the page (checked Dec 5, 2026); may be in the guidelines PDF.",
       "min_age": null,
       "open_to": "nyc",
       "requirements_to_confirm": [
@@ -784,7 +791,7 @@
       "application_fee_usd": null,
       "cost_if_selected_usd": null,
       "award_usd": 4000,
-      "fee_notes": "",
+      "fee_notes": "Not published on the source (checked Dec 5, 2026).",
       "min_age": null,
       "open_to": "worldwide",
       "requirements_to_confirm": [
@@ -817,13 +824,12 @@
       "application_fee_usd": null,
       "cost_if_selected_usd": null,
       "award_usd": 25000,
-      "fee_notes": "",
+      "fee_notes": "Not published in the grant directories used (checked Dec 5, 2026).",
       "min_age": null,
       "open_to": "worldwide",
       "requirements_to_confirm": [
         "At least 20 years in a mature phase of painting, sculpture or printmaking",
-        "In current financial need",
-        "Not a student"
+        "In current financial need"
       ],
       "accepted_media_text": "",
       "application_requirements_text": "",
@@ -834,7 +840,9 @@
       ],
       "source_url": "https://www2.fundsforngos.org/individuals/gottlieb-foundation-individual-support-grant-program/",
       "verified_on": "2026-12-05",
-      "human_verified": true
+      "human_verified": true,
+      "students_allowed": false,
+      "min_years_practice": 20
     },
     {
       "id": "levitate-visual-artist-showcase-2027",
@@ -906,26 +914,24 @@
       ],
       "location": "Any (US)",
       "deadline": "2027-02-15",
-      "application_fee_usd": null,
+      "application_fee_usd": 0,
       "cost_if_selected_usd": null,
       "award_usd": 10000,
-      "fee_notes": "",
+      "fee_notes": "Free: the prize FAQ says the application has no fee.",
       "min_age": 21,
       "open_to": "us",
       "requirements_to_confirm": [
-        "US resident or citizen",
-        "Within the first seven years of a professional craft practice"
+        "US resident or citizen"
       ],
       "accepted_media_text": "Craft: ceramics, glass, wood, textiles, metal, paper arts, basketry and more, made in the last three years.",
       "application_requirements_text": "",
       "details_text": "Up to five artists receive $10,000 each plus a place at the Spector Craft Summit with travel covered. Final-year undergraduates and graduate students may apply.",
       "review_flags": [],
-      "source_notes": [
-        "The rules do not mention an entry fee."
-      ],
+      "source_notes": [],
       "source_url": "https://pub-270b3167890f4f1e8971396e5507f07a.r2.dev/documents/SpectorCraftPrize2627RulesofEntry.pdf",
       "verified_on": "2026-12-05",
-      "human_verified": true
+      "human_verified": true,
+      "max_years_practice": 7
     },
     {
       "id": "fusion-art-black-white-2027",
@@ -1025,7 +1031,7 @@
       "application_fee_usd": null,
       "cost_if_selected_usd": null,
       "award_usd": null,
-      "fee_notes": "",
+      "fee_notes": "Not published for this year (checked Dec 5, 2026); last year's entry fee was $35.",
       "min_age": null,
       "open_to": "us",
       "requirements_to_confirm": [],
@@ -1054,10 +1060,10 @@
       ],
       "location": "Online submission (print journal)",
       "deadline": "2027-01-15",
-      "application_fee_usd": null,
+      "application_fee_usd": 0,
       "cost_if_selected_usd": null,
       "award_usd": null,
-      "fee_notes": "",
+      "fee_notes": "Free: the Submittable form shows no fee or payment step.",
       "min_age": null,
       "open_to": "not_stated",
       "requirements_to_confirm": [],
@@ -1065,9 +1071,7 @@
       "application_requirements_text": "Submittable, with a 35 to 40 word bio.",
       "details_text": "New and established artists. Cover contest entries should relate to the journal's title.",
       "review_flags": [],
-      "source_notes": [
-        "The page does not mention a fee or payment."
-      ],
+      "source_notes": [],
       "source_url": "https://www.kent.edu/listeningeye/submissions",
       "verified_on": "2026-12-05",
       "human_verified": true
@@ -1171,7 +1175,7 @@
       "application_fee_usd": null,
       "cost_if_selected_usd": null,
       "award_usd": null,
-      "fee_notes": "",
+      "fee_notes": "Not published on the source (checked Dec 5, 2026).",
       "min_age": null,
       "open_to": "not_stated",
       "requirements_to_confirm": [],
@@ -1202,7 +1206,7 @@
       "application_fee_usd": null,
       "cost_if_selected_usd": null,
       "award_usd": null,
-      "fee_notes": "",
+      "fee_notes": "The journal says it charges a modest reading fee but gives no amount (checked Dec 5, 2026).",
       "min_age": null,
       "open_to": "not_stated",
       "requirements_to_confirm": [],
@@ -1229,7 +1233,7 @@
       "application_fee_usd": null,
       "cost_if_selected_usd": null,
       "award_usd": 72000,
-      "fee_notes": "",
+      "fee_notes": "Not published on the source (checked Dec 5, 2026).",
       "min_age": null,
       "open_to": "us",
       "requirements_to_confirm": [
@@ -1258,7 +1262,7 @@
       "application_fee_usd": null,
       "cost_if_selected_usd": null,
       "award_usd": null,
-      "fee_notes": "Budget is about GBP 200,000 to 300,000 for all costs.",
+      "fee_notes": "Budget is about GBP 200,000 to 300,000 for all costs. Application fee not published (checked Dec 5, 2026).",
       "min_age": null,
       "open_to": "worldwide",
       "requirements_to_confirm": [
@@ -1352,7 +1356,7 @@
       "application_fee_usd": null,
       "cost_if_selected_usd": null,
       "award_usd": 325000,
-      "fee_notes": "",
+      "fee_notes": "Not published on the page; the RFQ PDF could not be read (checked Dec 5, 2026).",
       "min_age": null,
       "open_to": "not_stated",
       "requirements_to_confirm": [],
@@ -1382,7 +1386,7 @@
       "application_fee_usd": null,
       "cost_if_selected_usd": null,
       "award_usd": 100000,
-      "fee_notes": "",
+      "fee_notes": "Not published on the page; the RFQ PDF could not be read (checked Dec 5, 2026).",
       "min_age": null,
       "open_to": "not_stated",
       "requirements_to_confirm": [],
@@ -1412,7 +1416,7 @@
       "application_fee_usd": null,
       "cost_if_selected_usd": null,
       "award_usd": null,
-      "fee_notes": "",
+      "fee_notes": "Not published on the page; it should be in the RFP guidelines PDF (checked Dec 5, 2026).",
       "min_age": null,
       "open_to": "not_stated",
       "requirements_to_confirm": [],

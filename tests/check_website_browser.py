@@ -67,11 +67,16 @@ ALL_DEFAULTS = {"types": None, "disciplines": None, "formats": ["in_person", "on
                 "based_in": None, "max_budget_usd": None, "confirmed": {}}
 
 
+NO_FINDS = "/tests/fixtures/_no_ai_finds_on_purpose.json"  # does not exist
+
+
 class Site:
     def __init__(self, page, base, ai_url):
         self.page, self.base, self.ai_url = page, base, ai_url
 
-    async def open(self, data="/data/opportunities.json", finds="/data/ai_finds.json", presenter=False):
+    # Rule checks open the page without AI finds (a missing file means none), so the
+    # groups can be compared with the Python rules; checks m and n load finds on purpose.
+    async def open(self, data="/data/opportunities.json", finds=NO_FINDS, presenter=False):
         await self.page.goto(f"{self.base}/docs/app/?data={data}&finds={finds}&today={TODAY}&ai_base={self.ai_url}"
                              + ("&presenter=1" if presenter else ""))
         await self.page.wait_for_selector("#find:not([disabled])", timeout=15000)
@@ -92,7 +97,7 @@ class Site:
 
 async def check_a_loads(site):
     await site.open()
-    assert "10 verified listings" in await site.text("#footer")
+    assert f"{len(load_listings())} verified listings" in await site.text("#footer")
     assert await site.page.is_hidden("#results")
 
 
@@ -158,9 +163,11 @@ async def check_f_no_match_message(site):
     for t in await site.page.query_selector_all('input[name="type"]'):
         if await t.get_attribute("value") != "commission":
             await t.uncheck()
+    await site.page.uncheck('input[name="format"][value="in_person"]')  # every commission is in person
     await site.submit()
     groups = await site.groups()
-    assert groups["eligible"] == [] and groups["needs_review"] == [] and len(groups["excluded"]) == 10
+    assert groups["eligible"] == [] and groups["needs_review"] == []
+    assert len(groups["excluded"]) == len(load_listings())
     assert "No opportunities" in await site.text("#no-match")
 
 
@@ -297,7 +304,7 @@ async def check_l_art_and_fonts_load_from_this_site(site):
 async def check_m_about_page_and_credits(site):
     """The About view opens and closes, shows the real listing count and credits all the art."""
     p = site.page
-    await site.open()
+    await site.open(finds="/data/ai_finds.json")
     await p.click(".topnav a[data-view=about]")
     await p.wait_for_selector("#about-view:not([hidden])")
     assert await p.is_hidden("#find-view")
@@ -325,7 +332,7 @@ async def check_n_ai_finds_shown_tagged_never_eligible(site):
     await site.submit()
     before = await site.groups()
     await site.open(finds="/tests/fixtures/ai_finds_simulated.json")
-    assert "10 verified listings and 6 found by AI (not verified)" in await site.text("#footer")
+    assert f"{len(load_listings())} verified listings and 6 found by AI (not verified)" in await site.text("#footer")
     assert await p.locator("input[type=password]:visible").count() == 0, "a key box is visible"
     await site.submit()
     after = await site.groups()

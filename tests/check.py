@@ -94,6 +94,32 @@ def check_2_eligibility():
     assert [r["id"] for r in result["excluded"]] == ["too-young"]
 
 
+def check_2b_students_and_years_of_practice():
+    # Added Dec 5, 2026 (Jasmine). A known conflict excludes; a missing answer asks to check.
+    no_students = make_listing(students_allowed=False)
+    assert status(no_students, make_artist(student=True)) == "excluded"
+    assert status(no_students, make_artist(student=False)) == "eligible"
+    assert status(no_students, make_artist()) == "needs_review"          # not answered
+    assert status(make_listing(students_allowed=True), make_artist(student=True)) == "eligible"
+    assert status(make_listing(), make_artist(student=True)) == "eligible"  # no rule on the listing
+    veterans = make_listing(min_years_practice=20)
+    assert status(veterans, make_artist(years_practicing=3)) == "excluded"
+    assert status(veterans, make_artist(years_practicing=20)) == "eligible"
+    assert status(veterans, make_artist()) == "needs_review"
+    emerging = make_listing(max_years_practice=7)
+    assert status(emerging, make_artist(years_practicing=8)) == "excluded"
+    assert status(emerging, make_artist(years_practicing=7)) == "eligible"
+    assert status(emerging, make_artist()) == "needs_review"
+    # Bad values are caught when the data is loaded.
+    assert validate_listing(make_listing(students_allowed="no"))
+    assert validate_listing(make_listing(min_years_practice=-1))
+    assert not validate_listing(make_listing(students_allowed=None, max_years_practice=7))
+    # On the real data: a student is excluded from THE BLANC instead of asked to check.
+    blanc = next(l for l in load_listings() if l["id"] == "the-blanc-residency-2027-28")
+    result = check_listing(blanc, make_artist(student=True), TODAY)
+    assert "Not open to students." in result["excluded_because"], result
+
+
 def check_3_deadline():
     assert status(make_listing(deadline="2026-11-29")) == "excluded"
     assert status(make_listing(deadline="2026-11-30")) == "eligible"  # open through today
@@ -233,6 +259,7 @@ def check_8_source_accuracy_data_rules():
 CHECKS = [
     check_0_baseline_listing_is_eligible,
     check_2_eligibility,
+    check_2b_students_and_years_of_practice,
     check_3_deadline,
     check_4_budget,
     check_4b_type_media_and_format,

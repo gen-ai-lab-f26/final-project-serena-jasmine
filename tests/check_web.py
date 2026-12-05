@@ -369,6 +369,66 @@ def check_w14_repeated_wrong_passwords_are_paused():
         web._auth_failures.clear()
 
 
+def check_w15_student_and_years_questions():
+    # Added Dec 5, 2026 (Jasmine): known answers exclude, blank answers ask to check.
+    try:
+        use_listings([synthetic(id="no-students", students_allowed=False),
+                      synthetic(id="twenty-years", min_years_practice=20),
+                      synthetic(id="emerging", max_years_practice=7),
+                      synthetic(id="open")])
+        c = client()
+        submit(c)  # both questions left blank
+        page = html(c.get("/results"))
+        assert ids_in(page, "review-title") == {"no-students", "twenty-years", "emerging"}
+        assert "whether the artist is a student was not given" in page
+        submit(c, student="yes", years_practicing="10")
+        page = html(c.get("/results"))
+        assert ids_in(page, "excluded-title") == {"no-students", "twenty-years", "emerging"}
+        assert "Not open to students." in page and "Requires at least 20 years" in page
+        assert "<dt>Student:</dt><dd>Yes</dd>" in page and "<dt>Years of practice:</dt><dd>10</dd>" in page
+        submit(c, student="no", years_practicing="5")
+        assert ids_in(html(c.get("/results")), "eligible-title") == {"no-students", "emerging", "open"}
+        # The form remembers the answers and rejects nonsense.
+        form = html(c.get("/discover"))
+        assert 'name="student" value="no" checked' in form and 'value="5"' in form
+        r = submit(client(), years_practicing="lots")
+        assert r.status_code == 400 and "Years of practice:" in html(r)
+    finally:
+        use_listings(REAL)
+
+
+def check_w16_top_picks_use_only_allowed_calls_and_true_reasons():
+    try:
+        use_listings([synthetic(id="free-award", application_fee_usd=0, award_usd=5000),
+                      synthetic(id="plain", deadline="2026-12-02"),
+                      synthetic(id="media", disciplines=["painting"]),
+                      synthetic(id="cheap", application_fee_usd=10),
+                      synthetic(id="too-pricey", application_fee_usd=0, award_usd=90000, cost_if_selected_usd=900)])
+        c = client()
+        submit(c, max_budget_usd="40", disciplines="painting")
+        page = html(c.get("/results"))
+        picks = ids_in(page, "picks-title")
+        order = re.findall(r'/opportunity/([\w-]+)',
+                           re.search(r'aria-labelledby="picks-title".*?</section>', page, re.S).group(0))
+        assert len(picks) == 3 and "too-pricey" not in picks  # never an excluded call
+        assert order[0] == "free-award", order
+        assert "Free to apply" in page and "Pays $5,000 if selected" in page
+        assert "Asks for your media: painting" in page
+        assert "not a prediction of being selected" in page
+        # With nothing fully eligible, picks come from "Check first" and say what to check.
+        use_listings([synthetic(id="unsure", application_fee_usd=None)])
+        submit(c)
+        page = html(c.get("/results"))
+        assert ids_in(page, "picks-title") == {"unsure"}
+        assert "First check: Application fee not published" in page
+        # Nothing allowed at all: no picks section.
+        use_listings([synthetic(id="gone", deadline="2026-11-01")])
+        submit(c)
+        assert 'id="picks-title"' not in html(c.get("/results"))
+    finally:
+        use_listings(REAL)
+
+
 CHECKS = [
     check_w1_every_page_loads,
     check_w2_fabricated_listing_ids_are_rejected,
@@ -384,6 +444,8 @@ CHECKS = [
     check_w12_beta_password_gate,
     check_w13_security_headers_forms_and_errors,
     check_w14_repeated_wrong_passwords_are_paused,
+    check_w15_student_and_years_questions,
+    check_w16_top_picks_use_only_allowed_calls_and_true_reasons,
 ]
 
 if __name__ == "__main__":
