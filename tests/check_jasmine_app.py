@@ -104,7 +104,11 @@ def check_e_no_types_or_formats_shows_error():
 
 def check_f_no_match_message():
     app = start()
-    app.multiselect[0].set_value(["commission"])  # no commissions in the dataset yet
+    # Every commission in the dataset is in person, so commissions taken part in
+    # online only match nothing.
+    assert all(l["format"] == "in_person" for l in load_listings() if l["type"] == "commission")
+    app.multiselect[0].set_value(["commission"])
+    app.checkbox[0].uncheck()  # in person off, online stays on
     submit(app)
     # Nothing eligible or in review; every listing is excluded with its reason shown.
     assert tab_counts(app) == [0, 0, len(load_listings())]

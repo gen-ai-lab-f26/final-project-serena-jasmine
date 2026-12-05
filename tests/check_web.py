@@ -71,8 +71,17 @@ def check_w1_every_page_loads():
         assert c.get(path).status_code == 200, path
     for listing in REAL:
         assert c.get(f"/opportunity/{listing['id']}").status_code == 200, listing["id"]
-    # No commission listings exist yet: the page says so instead of looking broken.
-    assert "No commission listings yet" in html(c.get("/browse?type=commission"))
+    # Commission listings now exist in the real data, so the commission page lists them.
+    commission_page = html(c.get("/browse?type=commission"))
+    assert "No commission listings yet" not in commission_page
+    assert all(l["title"].split(":")[0].split(",")[0] in commission_page
+               for l in REAL if l["type"] == "commission")
+    # A type with no listings says so instead of looking broken.
+    try:
+        use_listings([l for l in REAL if l["type"] != "commission"])
+        assert "No commission listings yet" in html(c.get("/browse?type=commission"))
+    finally:
+        use_listings(REAL)
 
 
 def check_w2_fabricated_listing_ids_are_rejected():
@@ -147,14 +156,21 @@ def check_w6_unknown_costs_and_eligibility_shown_honestly():
 
 
 def check_w7_no_match_is_honest():
-    c = client()
-    submit(c, types=["commission"])  # the real data has no commissions yet
-    page = html(c.get("/results"))
-    assert "Nothing fits these preferences yet" in page
-    assert "No opportunities in the current dataset fit" in page
-    # Nothing is offered as a fit; the real listings appear only under "Not a fit right now".
-    assert ids_in(page, "eligible-title") == set() and ids_in(page, "review-title") == set()
-    assert ids_in(page, "excluded-title") == set(REAL_BY_ID)
+    # The real data now has commissions, so this check uses the real listings
+    # without them: asking only for commissions must then match nothing.
+    no_commissions = [l for l in REAL if l["type"] != "commission"]
+    try:
+        use_listings(no_commissions)
+        c = client()
+        submit(c, types=["commission"])
+        page = html(c.get("/results"))
+        assert "Nothing fits these preferences yet" in page
+        assert "No opportunities in the current dataset fit" in page
+        # Nothing is offered as a fit; the listings appear only under "Not a fit right now".
+        assert ids_in(page, "eligible-title") == set() and ids_in(page, "review-title") == set()
+        assert ids_in(page, "excluded-title") == {l["id"] for l in no_commissions}
+    finally:
+        use_listings(REAL)
 
 
 def check_w8_listing_text_is_shown_as_text_not_code():
