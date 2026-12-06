@@ -47,7 +47,8 @@ def ids_in(page, section_id):
 def use_listings(listings):
     web.LISTINGS = listings
     web.BY_ID = {l["id"]: l for l in listings}
-    web.REQUIREMENTS = sorted({r for l in listings for r in l["requirements_to_confirm"]})
+    web.REQUIREMENTS = sorted({r for l in listings for r in l["requirements_to_confirm"]
+                               + (l.get("requirements_if_not_citizen_or_pr") or [])})
 
 
 def synthetic(**changes):
@@ -448,29 +449,31 @@ def check_w17_questions_on_results_only_for_calls_in_play_and_asked_once():
         c = client()
         form = html(c.get("/discover"))
         assert "req_" not in form and "Only you can say" not in form  # no longer on the form
+        assert "Are you a US citizen or resident?" in form             # asked once, on the form
         submit(c, based_in="nyc", disciplines="painting")
         page = html(c.get("/results"))
         q = re.search(r'id="questions".*?</section>', page, re.S).group(0)
-        assert "Three quick questions" in page, q
+        assert "Two quick questions" in page, q
         assert q.count("Has an exhibition history") == 1           # asked once for two calls
         assert "SYNTHETIC Other Org, SYNTHETIC organizer" in q  # ...and says who asks
-        assert "Where are you in your career?" in q and "Are you a US citizen or resident?" in q
+        assert "Where are you in your career?" in q and "US citizen" not in q
         assert "South region" not in q          # ruled out: NYC artist
         assert "Images were taken" not in q     # ruled out: photography only
         assert "south" in ids_in(page, "excluded-title")
         assert "Not open to artists based in New York City." in page
         # One answer counts for every call that asks it.
-        c.post("/results/answers", data={"career_stage": "established", "us_status": "us_resident",
-                                         "req_0": "yes"})
+        c.post("/results/answers", data={"career_stage": "established", "req_0": "yes"})
+        submit(c, based_in="nyc", disciplines="painting", us_status="us_resident")
         page = html(c.get("/results"))
         assert {"emerging-a", "emerging-b", "citizens"} <= ids_in(page, "excluded-title")
         assert "Open only to emerging or mid-career artists." in page
         assert "Open only to US citizens and permanent residents." in page
-        assert "Your answers (3)" in page  # all answered: folded away, still changeable
+        assert "Your answers (2)" in page  # all answered: folded away, still changeable
+        assert "<dt>US status:</dt><dd>Living in the US on a visa or other status</dd>" in page
         # Answers survive changing the preferences form.
-        submit(c, based_in="nyc", disciplines="painting", max_budget_usd="100")
+        submit(c, based_in="nyc", disciplines="painting", max_budget_usd="100", us_status="us_resident")
         page = html(c.get("/results"))
-        assert "Your answers (3)" in page and 'value="established" checked' in page
+        assert "Your answers (2)" in page and 'value="established" checked' in page
         c.post("/results/answers", data={"career_stage": "mid_career"})
         page = html(c.get("/results"))
         assert "emerging-a" in ids_in(page, "eligible-title") and "emerging-b" in ids_in(page, "excluded-title")
@@ -478,6 +481,35 @@ def check_w17_questions_on_results_only_for_calls_in_play_and_asked_once():
         detail = html(c.get("/opportunity/citizens"))
         assert "US status" in detail and "US citizens and green card holders" in detail
         assert "Emerging or mid-career" in html(c.get("/opportunity/emerging-a"))
+    finally:
+        use_listings(REAL)
+
+
+def check_w18_gender_once_and_tax_id_only_for_non_citizens():
+    # Added Dec 6, 2026 (Jasmine): two women-only wordings became one gender
+    # question; the US tax ID question is asked only of non-citizens.
+    try:
+        use_listings([
+            synthetic(id="women", genders=["woman"]),
+            synthetic(id="women-nb", genders=["woman", "non_binary"], organizer="SYNTHETIC Mag"),
+            synthetic(id="tax-id", requirements_if_not_citizen_or_pr=["SYNTHETIC has a US tax ID"]),
+        ])
+        c = client()
+        submit(c)
+        q = re.search(r'id="questions".*?</section>', html(c.get("/results")), re.S).group(0)
+        assert q.count("How do you identify?") == 1 and "SYNTHETIC Mag, SYNTHETIC organizer" in q
+        assert "SYNTHETIC has a US tax ID" in q            # US status not given: asked
+        c.post("/results/answers", data={"gender": "non_binary"})
+        page = html(c.get("/results"))
+        assert ids_in(page, "excluded-title") == {"women"} and "women-nb" in ids_in(page, "eligible-title")
+        assert "Open only to women-identifying artists." in page
+        submit(c, us_status="citizen")
+        page = html(c.get("/results"))
+        assert "SYNTHETIC has a US tax ID" not in page.split('id="questions"')[1].split("</section>")[0]
+        assert "tax-id" in ids_in(page, "eligible-title")  # citizens already have one
+        detail = html(c.get("/opportunity/tax-id"))
+        assert "only if you aren't a US citizen or green card holder" in detail
+        assert "Women-identifying artists" in html(c.get("/opportunity/women"))
     finally:
         use_listings(REAL)
 
@@ -500,6 +532,7 @@ CHECKS = [
     check_w15_student_and_years_questions,
     check_w16_top_picks_use_only_allowed_calls_and_true_reasons,
     check_w17_questions_on_results_only_for_calls_in_play_and_asked_once,
+    check_w18_gender_once_and_tax_id_only_for_non_citizens,
 ]
 
 if __name__ == "__main__":

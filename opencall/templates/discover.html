@@ -53,6 +53,15 @@
           </select>
         </div>
         <div class="field">
+          <label class="field-label" for="us_status">Are you a US citizen or resident?</label>
+          <select id="us_status" name="us_status">
+            <option value="">Prefer not to say</option>
+            {% for code, label in us_status_labels.items() %}
+              <option value="{{ code }}" {% if p.get('us_status') == code %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
           <span class="field-label" id="formats-label">Ways to take part</span>
           <div class="toggles" role="group" aria-labelledby="formats-label">
             {{ toggle('formats', 'in_person', 'In person', on('formats', 'in_person')) }}

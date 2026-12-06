@@ -144,10 +144,25 @@ def check_2c_career_stage_us_status_and_nyc_exclusion():
     assert validate_listing(make_listing(career_stages=["junior"]))
     assert validate_listing(make_listing(us_status=[]))
     assert validate_listing(make_listing(excludes_nyc="yes"))
+    pros = make_listing(professionals_only=True)
+    assert status(pros, make_artist(student=False)) == "eligible"
+    assert status(pros, make_artist(student=True)) == "needs_review"      # a check, not a question
+    assert status(pros, make_artist()) == "needs_review"
+    assert validate_listing(make_listing(professionals_only="yes"))
+    women = make_listing(genders=["woman", "non_binary"])
+    assert status(women, make_artist(gender="non_binary")) == "eligible"
+    assert status(women, make_artist(gender="man")) == "excluded"
+    assert status(women, make_artist()) == "needs_review"
+    tax = make_listing(requirements_if_not_citizen_or_pr=["SYNTHETIC US tax ID"])
+    assert status(tax, make_artist(us_status="citizen")) == "eligible"      # not asked of citizens
+    assert status(tax, make_artist(us_status="us_resident")) == "needs_review"
+    assert status(tax, make_artist(us_status="none", confirmed={"SYNTHETIC US tax ID": False})) == "excluded"
+    assert validate_listing(make_listing(genders=["other"]))
+    assert validate_listing(make_listing(requirements_if_not_citizen_or_pr="SSN"))
     # On the real data: no listing still asks citizenship or career stage in its own words.
     texts = {r for l in load_listings() for r in l["requirements_to_confirm"]}
     assert not {t for t in texts if "citizen or" in t.lower() or "or citizen" in t.lower()
-                or "emerging" in t.lower()}, texts
+                or "emerging" in t.lower() or "identif" in t.lower() and "mother" not in t.lower()}, texts
 
 
 def check_3_deadline():

@@ -50,12 +50,12 @@
           </div>
         </fieldset>
         {% endif %}
-        {% if q.us %}
+        {% if q.gender %}
         <fieldset class="ask">
-          <legend>Are you a US citizen or resident?<span class="asked-by">Asked by {{ q.us|join(', ') }}</span></legend>
-          <div class="choices choices-wrap">
-            {% for code, label in US_STATUS_LABELS.items() %}<label class="choice"><input type="radio" name="us_status" value="{{ code }}" {% if q.us_status == code %}checked{% endif %}><span>{{ label }}</span></label>{% endfor %}
-            <label class="choice"><input type="radio" name="us_status" value="unsure" {% if q.us_status is none %}checked{% endif %}><span>Prefer not to say</span></label>
+          <legend>How do you identify?<span class="asked-by">Asked by {{ q.gender|join(', ') }}</span></legend>
+          <div class="choices">
+            {% for code, label in GENDER_LABELS.items() %}<label class="choice"><input type="radio" name="gender" value="{{ code }}" {% if q.gender_answer == code %}checked{% endif %}><span>{{ label }}</span></label>{% endfor %}
+            <label class="choice"><input type="radio" name="gender" value="unsure" {% if q.gender_answer is none %}checked{% endif %}><span>Prefer not to say</span></label>
           </div>
         </fieldset>
         {% endif %}

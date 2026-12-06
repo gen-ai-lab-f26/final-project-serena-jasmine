@@ -134,11 +134,11 @@ async def check_d_answering_no_excludes(site):
     await site.open()
     await site.submit()
     await site.page.click('.tabs button[data-group="needs_review"]')
-    await site.page.locator('.question[data-requirement="Women-identifying artist"] button[data-answer="no"]').click()
+    await site.page.locator('.question[data-requirement="Artist who identifies as a mother"] button[data-answer="no"]').click()
     assert "Excluded" in await site.text("#answer-status")
     await site.page.click('.tabs button[data-group="excluded"]')
-    assert "Requirement not met: Women-identifying artist" in await site.text("#cards")
-    await site.page.locator('.answered[data-requirement="Women-identifying artist"] .link-button').click()
+    assert "Requirement not met: Artist who identifies as a mother" in await site.text("#cards")
+    await site.page.locator('.answered[data-requirement="Artist who identifies as a mother"] .link-button').click()
     assert await site.groups() == python_groups(ALL_DEFAULTS)              # Change undoes the answer
 
 

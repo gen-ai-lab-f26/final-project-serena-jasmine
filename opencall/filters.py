@@ -44,6 +44,18 @@ US_STATUSES = ["citizen", "permanent_resident", "us_resident"]
 US_STATUS_WORDS = {"citizen": "US citizens", "permanent_resident": "permanent residents",
                    "us_resident": "other US residents"}
 ARTIST_US_STATUSES = US_STATUSES + ["none"]
+GENDERS = ["woman", "non_binary", "man"]
+GENDER_WORDS = {"woman": "women-identifying", "non_binary": "non-binary", "man": "men-identifying"}
+CITIZEN_OR_GREEN_CARD = ("citizen", "permanent_resident")
+
+
+def requirements_for(listing, artist):
+    """The requirements the artist must confirm. Some apply only to artists who
+    aren't US citizens or green card holders (a US tax ID, US work papers)."""
+    reqs = list(listing["requirements_to_confirm"])
+    if artist.get("us_status") not in CITIZEN_OR_GREEN_CARD:
+        reqs += listing.get("requirements_if_not_citizen_or_pr") or []
+    return reqs
 
 
 def join_words(words, last):
@@ -134,9 +146,15 @@ def validate_listing(listing):
         value = listing.get(field)
         if value is not None and (not isinstance(value, int) or isinstance(value, bool) or value < 0):
             problems.append(f"{field} must be a whole number or null")
+    if listing.get("professionals_only") not in (None, True, False):
+        problems.append("professionals_only must be true, false or null")
     if listing.get("excludes_nyc") not in (None, True, False):
         problems.append("excludes_nyc must be true, false or null")
-    for field, allowed in (("career_stages", CAREER_STAGES), ("us_status", US_STATUSES)):
+    extra = listing.get("requirements_if_not_citizen_or_pr")
+    if extra is not None and (not isinstance(extra, list)
+                              or not all(isinstance(r, str) and r.strip() for r in extra)):
+        problems.append("requirements_if_not_citizen_or_pr must be null or a list of text")
+    for field, allowed in (("career_stages", CAREER_STAGES), ("us_status", US_STATUSES), ("genders", GENDERS)):
         value = listing.get(field)
         if value is not None and (not isinstance(value, list) or not value
                                   or any(v not in allowed for v in value)
@@ -191,6 +209,7 @@ def check_listing(listing, artist, today):
       career_stage    "emerging", "mid_career" or "established", or None
       us_status       "citizen", "permanent_resident", "us_resident" (living in
                       the US with another status) or "none", or None
+      gender          "woman", "non_binary" or "man", or None (prefer not to say)
       confirmed       dict: requirement text -> True/False
     today is a datetime.date (passed in so tests can fix the date).
     """
@@ -260,6 +279,15 @@ def check_listing(listing, artist, today):
         elif student:
             excluded.append("Not open to students.")
 
+    # Calls for professional artists that don't rule students out (added Dec 6, 2026):
+    # a student isn't excluded, but is asked to check first.
+    if listing.get("professionals_only"):
+        student = artist.get("student")
+        if student is None:
+            review.append("Asks for professional artists, and whether the artist is a student was not given.")
+        elif student:
+            review.append("Asks for professional artists; check whether a student can apply.")
+
     # Years of art practice
     years = artist.get("years_practicing")
     min_years = listing.get("min_years_practice")
@@ -297,6 +325,16 @@ def check_listing(listing, artist, today):
         elif status not in statuses:
             excluded.append(f"Open only to {text}.")
 
+    # Gender identity (added Dec 6, 2026)
+    genders = listing.get("genders")
+    if genders is not None:
+        text = join_words([GENDER_WORDS[g] for g in GENDERS if g in genders], "or")
+        gender = artist.get("gender")
+        if gender is None:
+            review.append(f"Open only to {text} artists, and the artist's gender identity was not given.")
+        elif gender not in genders:
+            excluded.append(f"Open only to {text} artists.")
+
     # Where the artist is based
     open_to = listing["open_to"]
     based_in = artist.get("based_in")
@@ -313,7 +351,7 @@ def check_listing(listing, artist, today):
 
     # Requirements only the artist can confirm
     confirmed = artist.get("confirmed", {})
-    for requirement in listing["requirements_to_confirm"]:
+    for requirement in requirements_for(listing, artist):
         answer = confirmed.get(requirement)
         if answer is False:
             excluded.append(f"Requirement not met: {requirement}.")

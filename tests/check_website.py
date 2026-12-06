@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from opencall.filters import (CAREER_STAGES, DISCIPLINES, TEXT_FIELDS, TYPES, US_STATUSES,  # noqa: E402
+from opencall.filters import (CAREER_STAGES, DISCIPLINES, GENDERS, TEXT_FIELDS, TYPES, US_STATUSES,  # noqa: E402
                               ai_instruction_text,
                               filter_listings, load_listings)
 
@@ -53,6 +53,8 @@ def synthetic_variants(listings, rng):
         {"us_status": ["citizen", "permanent_resident"]},
         {"us_status": ["citizen", "permanent_resident", "us_resident"]},
         {"excludes_nyc": True}, {"excludes_nyc": True, "open_to": "us"},
+        {"genders": ["woman"]}, {"genders": ["woman", "non_binary"]}, {"professionals_only": True},
+        {"requirements_if_not_citizen_or_pr": ["SYNTHETIC needs a US tax ID"]},
     ]
     for i, change in enumerate(changes * 2):
         listing = copy.deepcopy(rng.choice(listings))
@@ -75,6 +77,7 @@ def random_artist(rng, requirements):
         "years_practicing": rng.choice([None, 0, 3, 5, 7, 8, 20, 25]),
         "career_stage": rng.choice([None, "emerging", "mid_career", "established"]),
         "us_status": rng.choice([None, "citizen", "permanent_resident", "us_resident", "none"]),
+        "gender": rng.choice([None, "woman", "non_binary", "man"]),
         "confirmed": {r: rng.choice([True, False]) for r in requirements if rng.random() < 0.5},
     }
 
@@ -92,7 +95,8 @@ def check_rules_match():
     rng = random.Random(20261201)
     real = load_listings()
     listings = real + synthetic_variants(real, rng)
-    requirements = sorted({r for l in listings for r in l["requirements_to_confirm"]})
+    requirements = sorted({r for l in listings for r in l["requirements_to_confirm"]
+                           + (l.get("requirements_if_not_citizen_or_pr") or [])})
     artists = [random_artist(rng, requirements) for _ in range(600)]
     python, node = run_both(listings, artists)
     statuses = set()
@@ -142,11 +146,11 @@ def check_injection_rule_matches():
 
 def check_lists_match():
     out = subprocess.run(["node", "-e", "const f=require(process.argv[1]);"
-                          "console.log(JSON.stringify([f.TYPES,f.DISCIPLINES,f.CAREER_STAGES,f.US_STATUSES]))",
+                          "console.log(JSON.stringify([f.TYPES,f.DISCIPLINES,f.CAREER_STAGES,f.US_STATUSES,f.GENDERS]))",
                           str(ROOT / "docs" / "app" / "filters.js")],
                          capture_output=True, text=True, check=True).stdout
-    types, disciplines, stages, statuses = json.loads(out)
-    assert stages == CAREER_STAGES and statuses == US_STATUSES, (stages, statuses)
+    types, disciplines, stages, statuses, genders = json.loads(out)
+    assert stages == CAREER_STAGES and statuses == US_STATUSES and genders == GENDERS, (stages, statuses, genders)
     assert set(types) == TYPES and len(types) == len(TYPES), types
     assert disciplines == sorted(DISCIPLINES), disciplines
 

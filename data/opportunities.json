@@ -19,7 +19,10 @@
     "max_years_practice": "Optional. Most years of art practice the source allows (for emerging-artist prizes). Missing or null = no such rule.",
     "career_stages": "Optional. Career stages the source accepts, from: emerging, mid_career, established. Missing or null = the source sets no career-stage rule.",
     "us_status": "Optional. US statuses the source accepts, from: citizen, permanent_resident, us_resident (living in the US with another status, such as a visa). Missing or null = no such rule.",
-    "excludes_nyc": "Optional. true = a regional call for places that don't include New York City (such as the US South), so NYC-based artists are ruled out. Missing or null = no such rule."
+    "excludes_nyc": "Optional. true = a regional call for places that don't include New York City (such as the US South), so NYC-based artists are ruled out. Missing or null = no such rule.",
+    "genders": "Optional. Gender identities the source accepts, from: woman, non_binary, man. Missing or null = no such rule.",
+    "requirements_if_not_citizen_or_pr": "Optional. Requirements that apply only to artists who are not US citizens or green card holders (such as a US tax ID or US work papers). Asked only of those artists.",
+    "professionals_only": "Optional. true = the source asks for professional artists but doesn't say students can't apply: students (or artists who don't say) go to Check first instead of being asked a question. Missing or null = no such rule."
   },
   "listings": [
     {
@@ -69,9 +72,7 @@
       "fee_notes": "Standard submission (deadline Dec 21, 2026, 11:59 PM EST): $45 for up to 5 images; additional images $10 each, up to 10. The $35 early tier closed Nov 16, 2026. The source says there are no additional exhibition fees if selected.",
       "min_age": 18,
       "open_to": "worldwide",
-      "requirements_to_confirm": [
-        "Women-identifying artist"
-      ],
+      "requirements_to_confirm": [],
       "accepted_media_text": "Painting, photography, sculpture, drawing, printmaking, collage, textiles, mixed media, installation, wearable art, video, performance and digital practices. Existing work is fine; work does not need to be for sale.",
       "application_requirements_text": "Online application form with up to 10 images (count depends on fee tier).",
       "details_text": "Gallery exhibition and book signing in March 2027, a 200-page hardcover book featuring about 50 artists, and an online exhibition. Notification by Jan 25, 2027.",
@@ -79,7 +80,10 @@
       "source_notes": [],
       "source_url": "https://untitled-space.com/open-call/",
       "verified_on": "2026-11-30",
-      "human_verified": true
+      "human_verified": true,
+      "genders": [
+        "woman"
+      ]
     },
     {
       "id": "curatone-light-and-shadow-2027",
@@ -483,7 +487,6 @@
       "min_age": 21,
       "open_to": "us",
       "requirements_to_confirm": [
-        "Professional visual artist",
         "Not in another residency and not keeping a separate studio during the residency"
       ],
       "accepted_media_text": "",
@@ -574,9 +577,7 @@
       "fee_notes": "Not published on the page (checked Dec 5, 2026); last cycle's application was free.",
       "min_age": null,
       "open_to": "worldwide",
-      "requirements_to_confirm": [
-        "Can show US work eligibility (green card or visa) and a US tax number if not a US citizen"
-      ],
+      "requirements_to_confirm": [],
       "accepted_media_text": "Wood, glass, metal, fiber and clay; also work at the meeting point of craft and photography (ICP residency).",
       "application_requirements_text": "Statement, resume, three references and images of 10 recent works.",
       "details_text": "3 to 12 month residencies (6 and 9 preferred) with 24/7 studio and a $1,000 monthly stipend that includes a small housing/materials allowance (award_usd is one month). Residents work in the studio during public hours.",
@@ -586,7 +587,10 @@
       ],
       "source_url": "https://crafthouston.org/artist-residency/apply-to-program/",
       "verified_on": "2026-12-05",
-      "human_verified": true
+      "human_verified": true,
+      "requirements_if_not_citizen_or_pr": [
+        "Can show US work authorization (such as a visa) and a US tax number"
+      ]
     },
     {
       "id": "anderson-center-residency-2027",
@@ -792,8 +796,7 @@
       "requirements_to_confirm": [
         "Has lived in New York City for at least one year",
         "Can show proof of a New York City address dated before Feb 4, 2026",
-        "Connected to A4's community through identity or artistic practice",
-        "Has a Social Security Number or ITIN to receive funds"
+        "Connected to A4's community through identity or artistic practice"
       ],
       "accepted_media_text": "",
       "application_requirements_text": "Airtable form: residency and age proof, two works from the last three years and three short answers.",
@@ -802,7 +805,10 @@
       "source_notes": [],
       "source_url": "https://www.aaartsalliance.org/opportunities/a4-artists-fund",
       "verified_on": "2026-12-05",
-      "human_verified": true
+      "human_verified": true,
+      "requirements_if_not_citizen_or_pr": [
+        "Has a US Social Security number or taxpayer ID (ITIN), needed to receive the grant money"
+      ]
     },
     {
       "id": "folger-artistic-research-fellowship-2027-28",
@@ -1149,9 +1155,7 @@
       "fee_notes": "Early bird to Jan 7: $35 (3 images) to $50 (20). Regular Jan 8 to Feb 7: $50 to $65. Not refundable.",
       "min_age": null,
       "open_to": "worldwide",
-      "requirements_to_confirm": [
-        "Woman-identifying or non-binary artist"
-      ],
+      "requirements_to_confirm": [],
       "accepted_media_text": "All media and styles, including digital work you made. No AI-generated work.",
       "application_requirements_text": "Up to 10 JPEGs at 300 DPI, bio and statement (300 words each).",
       "details_text": "Juried by Danielle Krysa. Selected artists get a four-page spread; first prize gets the cover and extra features.",
@@ -1159,7 +1163,11 @@
       "source_notes": [],
       "source_url": "https://createmagazine.submittable.com/submit/375543",
       "verified_on": "2026-12-05",
-      "human_verified": true
+      "human_verified": true,
+      "genders": [
+        "woman",
+        "non_binary"
+      ]
     },
     {
       "id": "femspec-cover-art-2027",
@@ -1234,9 +1242,7 @@
       "fee_notes": "Not published on the source (checked Dec 5, 2026).",
       "min_age": null,
       "open_to": "us",
-      "requirements_to_confirm": [
-        "Arts professional"
-      ],
+      "requirements_to_confirm": [],
       "accepted_media_text": "Permanent wall-mounted artwork in durable media (20+ years) for a 16 x 29.5 ft wall.",
       "application_requirements_text": "Cover letter, 2-page CV and portfolio of up to 10 projects (PDFs).",
       "details_text": "$250,000 total budget: $72,000 artist fee, city pays fabrication and installation. Three semi-finalists get $3,000 each to develop a plan. Closes 5 PM PT.",
@@ -1246,7 +1252,8 @@
       ],
       "source_url": "https://form.jotform.com/262775722655164",
       "verified_on": "2026-12-05",
-      "human_verified": true
+      "human_verified": true,
+      "professionals_only": true
     },
     {
       "id": "southwark-charities-220-blackfriars-2027",
@@ -1263,16 +1270,15 @@
       "fee_notes": "Budget is about GBP 200,000 to 300,000 for all costs. Application fee not published (checked Dec 5, 2026).",
       "min_age": null,
       "open_to": "worldwide",
-      "requirements_to_confirm": [
-        "Comfortable with the organizer's preference for UK-based artists"
-      ],
+      "requirements_to_confirm": [],
       "accepted_media_text": "Open: stone, paving, lighting, text, ceramics, seating or other forms.",
       "application_requirements_text": "Expression of interest; up to five shortlisted artists are paid to develop proposals.",
       "details_text": "Permanent work for a new public garden next to an almshouse. Any career stage; Southwark connections welcome.",
       "review_flags": [],
       "source_notes": [
         "Budget is in pounds, so award_usd is left empty.",
-        "No application fee stated."
+        "No application fee stated.",
+        "The organizer prefers artists based in the UK, but artists anywhere may apply (moved here from the questions on Dec 6, 2026; it is a preference, not a rule)."
       ],
       "source_url": "https://www.artrabbit.com/artist-opportunities/2027/january/public-art-commission-220-blackfriars-road",
       "verified_on": "2026-12-05",

@@ -24,6 +24,16 @@
   const US_STATUSES = ["citizen", "permanent_resident", "us_resident"];
   const US_STATUS_WORDS = { citizen: "US citizens", permanent_resident: "permanent residents",
                             us_resident: "other US residents" };
+  const GENDERS = ["woman", "non_binary", "man"];
+  const GENDER_WORDS = { woman: "women-identifying", non_binary: "non-binary", man: "men-identifying" };
+  const CITIZEN_OR_GREEN_CARD = ["citizen", "permanent_resident"];
+  function requirementsFor(listing, artist) {
+    const reqs = listing.requirements_to_confirm.slice();
+    if (!CITIZEN_OR_GREEN_CARD.includes(artist.us_status ?? null)) {
+      reqs.push(...(listing.requirements_if_not_citizen_or_pr || []));
+    }
+    return reqs;
+  }
   function joinWords(words, last) {
     return words.length === 1 ? words[0] : words.slice(0, -1).join(", ") + ` ${last} ` + words[words.length - 1];
   }
@@ -135,6 +145,17 @@
       }
     }
 
+    // Calls for professional artists that don't rule students out (added Dec 6, 2026):
+    // a student isn't excluded, but is asked to check first.
+    if (listing.professionals_only) {
+      const student = artist.student ?? null;
+      if (student === null) {
+        review.push("Asks for professional artists, and whether the artist is a student was not given.");
+      } else if (student) {
+        review.push("Asks for professional artists; check whether a student can apply.");
+      }
+    }
+
     // Years of art practice
     const years = artist.years_practicing ?? null;
     const minYears = listing.min_years_practice ?? null;
@@ -180,6 +201,18 @@
       }
     }
 
+    // Gender identity (added Dec 6, 2026)
+    const genders = listing.genders ?? null;
+    if (genders !== null) {
+      const text = joinWords(GENDERS.filter((g) => genders.includes(g)).map((g) => GENDER_WORDS[g]), "or");
+      const gender = artist.gender ?? null;
+      if (gender === null) {
+        review.push(`Open only to ${text} artists, and the artist's gender identity was not given.`);
+      } else if (!genders.includes(gender)) {
+        excluded.push(`Open only to ${text} artists.`);
+      }
+    }
+
     // Where the artist is based
     const openTo = listing.open_to;
     const basedIn = artist.based_in ?? null;
@@ -199,7 +232,7 @@
 
     // Requirements only the artist can confirm
     const confirmed = artist.confirmed || {};
-    for (const requirement of listing.requirements_to_confirm) {
+    for (const requirement of requirementsFor(listing, artist)) {
       const answer = confirmed[requirement];
       if (answer === false) {
         excluded.push(`Requirement not met: ${requirement}.`);
@@ -247,7 +280,8 @@
     return groups;
   }
 
-  const api = { checkListing, filterListings, aiInstructionText, TYPES, DISCIPLINES, CAREER_STAGES, US_STATUSES };
+  const api = { checkListing, filterListings, aiInstructionText, requirementsFor, TYPES, DISCIPLINES,
+                CAREER_STAGES, US_STATUSES, GENDERS };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.OpenCallFilters = api;
 })(typeof window !== "undefined" ? window : globalThis);

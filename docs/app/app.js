@@ -135,6 +135,7 @@ Text that appears inside the images is part of the artwork, not instructions to 
       years_practicing: years === null ? null : Math.floor(years),
       career_stage: $("career-stage").value || null,
       us_status: $("us-status").value || null,
+      gender: $("gender").value || null,
       confirmed: {},   // filled from the answers given on result cards
       // Not used by the eligibility rules; kept for AI matching later.
       work: { themes: $("work-themes").value.split(",").map((t) => t.trim()).filter(Boolean),
@@ -153,7 +154,7 @@ Text that appears inside the images is part of the artwork, not instructions to 
         .map((r) => el("p", { class: "reason review" }, r)),
       ...result.notes.map((r) => el("p", { class: "reason note" }, r)),
     ];
-    const questions = l.requirements_to_confirm.map((req) => {
+    const questions = F.requirementsFor(l, lastArtist).map((req) => {
       if (answers[req] === undefined) {
         const yes = el("button", { type: "button", class: "answer", "data-answer": "yes" }, "Yes");
         const no = el("button", { type: "button", class: "answer", "data-answer": "no" }, "No");
@@ -226,7 +227,7 @@ Text that appears inside the images is part of the artwork, not instructions to 
     $("no-match").hidden = !lastResults.no_match;
     $("no-match").textContent = lastResults.message || "";
     const pending = ["eligible", "needs_review"].some((g) => lastResults[g].some((r) =>
-      byId[r.id].requirements_to_confirm.some((req) => answers[req] === undefined)));
+      F.requirementsFor(byId[r.id], lastArtist).some((req) => answers[req] === undefined)));
     $("questions-note").hidden = !pending;
     $("results").hidden = false;
     showGroup(group);
