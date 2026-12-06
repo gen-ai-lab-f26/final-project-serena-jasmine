@@ -16,7 +16,10 @@
     "human_verified": "true only after a team member has opened source_url and checked every field against it.",
     "students_allowed": "Optional. false = the source says students (anyone enrolled in a degree or study program) may not apply. Missing or null = the source sets no student rule.",
     "min_years_practice": "Optional. Fewest years of art practice the source requires. Missing or null = no such rule.",
-    "max_years_practice": "Optional. Most years of art practice the source allows (for emerging-artist prizes). Missing or null = no such rule."
+    "max_years_practice": "Optional. Most years of art practice the source allows (for emerging-artist prizes). Missing or null = no such rule.",
+    "career_stages": "Optional. Career stages the source accepts, from: emerging, mid_career, established. Missing or null = the source sets no career-stage rule.",
+    "us_status": "Optional. US statuses the source accepts, from: citizen, permanent_resident, us_resident (living in the US with another status, such as a visa). Missing or null = no such rule.",
+    "excludes_nyc": "Optional. true = a regional call for places that don't include New York City (such as the US South), so NYC-based artists are ruled out. Missing or null = no such rule."
   },
   "listings": [
     {
@@ -34,9 +37,7 @@
       "fee_notes": "Submission fee $35, via Submittable.",
       "min_age": null,
       "open_to": "worldwide",
-      "requirements_to_confirm": [
-        "Emerging or mid-career artist"
-      ],
+      "requirements_to_confirm": [],
       "accepted_media_text": "All media welcome; up to 5 works. New media, film or video artists may need to supply their own equipment.",
       "application_requirements_text": "Artist statement, CV and up to 5 images through Submittable. Work must be ready to hang; works on paper and photographs must be framed. Artists outside NYC pay their own shipping.",
       "details_text": "Group Open Call Exhibition plus an online exhibition in Chelsea. Notification by Jan 17, 2027; artwork due by Jan 28, 2027; closes Mar 6, 2027. Artists receive 50% of sales.",
@@ -47,7 +48,11 @@
       ],
       "source_url": "http://www.fieldprojectsgallery.com/open-call",
       "verified_on": "2026-11-30",
-      "human_verified": true
+      "human_verified": true,
+      "career_stages": [
+        "emerging",
+        "mid_career"
+      ]
     },
     {
       "id": "untitled-space-women-in-art-vol1",
@@ -169,7 +174,6 @@
       "min_age": null,
       "open_to": "worldwide",
       "requirements_to_confirm": [
-        "Emerging or mid-career artist",
         "Available for the 3-day intensive in New York City, May 27–29, 2028",
         "Able to spend at least 15 hours a week working in the studio"
       ],
@@ -182,7 +186,11 @@
       ],
       "source_url": "https://artistcommunities.org/node/5393",
       "verified_on": "2026-11-30",
-      "human_verified": true
+      "human_verified": true,
+      "career_stages": [
+        "emerging",
+        "mid_career"
+      ]
     },
     {
       "id": "cafe-royal-visual-arts-grant-winter-2027",
@@ -200,7 +208,7 @@
       "min_age": null,
       "open_to": "nyc",
       "requirements_to_confirm": [
-        "U.S. citizen or resident who has lived in New York City for at least one year"
+        "Has lived in New York City for at least one year"
       ],
       "accepted_media_text": "All genres of visual arts, including paintings, drawings, sculptures and photographs.",
       "application_requirements_text": "Up to five links to work samples, a project description, an artistic biography, a budget of no more than $10,000, and a gallery letter of intent if available.",
@@ -211,7 +219,12 @@
       ],
       "source_url": "https://caferoyalculturalfoundation.org/visual-page",
       "verified_on": "2026-11-30",
-      "human_verified": true
+      "human_verified": true,
+      "us_status": [
+        "citizen",
+        "permanent_resident",
+        "us_resident"
+      ]
     },
     {
       "id": "apricity-magazine-volume-11",
@@ -470,7 +483,7 @@
       "min_age": 21,
       "open_to": "us",
       "requirements_to_confirm": [
-        "Professional visual artist living in the US, or a US citizen or permanent resident living abroad",
+        "Professional visual artist",
         "Not in another residency and not keeping a separate studio during the residency"
       ],
       "accepted_media_text": "",
@@ -483,7 +496,12 @@
       "source_url": "https://thestudioprogram.com/apply",
       "verified_on": "2026-12-05",
       "human_verified": true,
-      "students_allowed": false
+      "students_allowed": false,
+      "us_status": [
+        "citizen",
+        "permanent_resident",
+        "us_resident"
+      ]
     },
     {
       "id": "roman-witt-residency-2027-28",
@@ -613,7 +631,6 @@
       "min_age": 18,
       "open_to": "worldwide",
       "requirements_to_confirm": [
-        "Emerging or mid-career visual artist",
         "Can be in New York City for the whole residency (housing not provided)"
       ],
       "accepted_media_text": "",
@@ -626,7 +643,11 @@
       "source_url": "https://www.theblanc.art/artist-residency",
       "verified_on": "2026-12-05",
       "human_verified": true,
-      "students_allowed": false
+      "students_allowed": false,
+      "career_stages": [
+        "emerging",
+        "mid_career"
+      ]
     },
     {
       "id": "macdowell-fall-2027-winter-2028",
@@ -704,7 +725,6 @@
       "min_age": null,
       "open_to": "nyc",
       "requirements_to_confirm": [
-        "US citizen or permanent legal resident",
         "Artist who identifies as a mother",
         "Has a child aged three or younger as of December 31, 2027",
         "Has an exhibition history"
@@ -719,7 +739,11 @@
       "source_url": "https://www.artistsandmothers.org/grant",
       "verified_on": "2026-12-05",
       "human_verified": true,
-      "min_years_practice": 5
+      "min_years_practice": 5,
+      "us_status": [
+        "citizen",
+        "permanent_resident"
+      ]
     },
     {
       "id": "bronx-council-brio-2027",
@@ -766,7 +790,8 @@
       "min_age": 21,
       "open_to": "nyc",
       "requirements_to_confirm": [
-        "Has lived in the five boroughs for at least one year (proof dated before Feb 4, 2026)",
+        "Has lived in New York City for at least one year",
+        "Can show proof of a New York City address dated before Feb 4, 2026",
         "Connected to A4's community through identity or artistic practice",
         "Has a Social Security Number or ITIN to receive funds"
       ],
@@ -859,9 +884,7 @@
       "fee_notes": "No fee mentioned.",
       "min_age": null,
       "open_to": "not_stated",
-      "requirements_to_confirm": [
-        "Emerging visual artist"
-      ],
+      "requirements_to_confirm": [],
       "accepted_media_text": "",
       "application_requirements_text": "Form with media, a statement on what creating means to you, portfolio links and uploads. Others may nominate an artist.",
       "details_text": "Up to 10 grants of $5,000 for education, a residency or retreat, or a self-directed project. Winners are shown at the Levitate Music Festival 2027. Notification by Apr 1.",
@@ -872,7 +895,10 @@
       ],
       "source_url": "https://form.jotform.com/261586859102161",
       "verified_on": "2026-12-05",
-      "human_verified": true
+      "human_verified": true,
+      "career_stages": [
+        "emerging"
+      ]
     },
     {
       "id": "sony-world-photography-awards-2027-series",
@@ -920,9 +946,7 @@
       "fee_notes": "Free: the prize FAQ says the application has no fee.",
       "min_age": 21,
       "open_to": "us",
-      "requirements_to_confirm": [
-        "US resident or citizen"
-      ],
+      "requirements_to_confirm": [],
       "accepted_media_text": "Craft: ceramics, glass, wood, textiles, metal, paper arts, basketry and more, made in the last three years.",
       "application_requirements_text": "",
       "details_text": "Up to five artists receive $10,000 each plus a place at the Spector Craft Summit with travel covered. Final-year undergraduates and graduate students may apply.",
@@ -931,7 +955,12 @@
       "source_url": "https://pub-270b3167890f4f1e8971396e5507f07a.r2.dev/documents/SpectorCraftPrize2627RulesofEntry.pdf",
       "verified_on": "2026-12-05",
       "human_verified": true,
-      "max_years_practice": 7
+      "max_years_practice": 7,
+      "us_status": [
+        "citizen",
+        "permanent_resident",
+        "us_resident"
+      ]
     },
     {
       "id": "fusion-art-black-white-2027",
@@ -1106,37 +1135,6 @@
       "human_verified": true
     },
     {
-      "id": "new-american-paintings-south-2026",
-      "title": "New American Paintings: South Competition",
-      "organizer": "New American Paintings",
-      "type": "publication",
-      "format": "online",
-      "disciplines": [
-        "painting"
-      ],
-      "location": "Print journal",
-      "deadline": "2026-12-31",
-      "application_fee_usd": 50,
-      "cost_if_selected_usd": 0,
-      "award_usd": null,
-      "fee_notes": "$50, not refundable.",
-      "min_age": null,
-      "open_to": "us",
-      "requirements_to_confirm": [
-        "Lives in the South region (AL, AR, DC, FL, GA, KY, LA, MD, MS, NC, SC, TN, VA, WV)"
-      ],
-      "accepted_media_text": "Painting, broadly defined: any style, subject or medium.",
-      "application_requirements_text": "",
-      "details_text": "Blind-juried; 40 winners get a multipage color spread in the print journal at no cost.",
-      "review_flags": [],
-      "source_notes": [
-        "The state list comes from New American Paintings' site but is not printed on the call page itself."
-      ],
-      "source_url": "https://newamericanpaintings.com/call-for-artists/south",
-      "verified_on": "2026-12-05",
-      "human_verified": true
-    },
-    {
       "id": "create-magazine-womens-issue-62",
       "title": "Create! Magazine Women’s Issue 2027 (Print Issue #62)",
       "organizer": "Create! Magazine",
@@ -1237,7 +1235,7 @@
       "min_age": null,
       "open_to": "us",
       "requirements_to_confirm": [
-        "Arts professional based in the United States"
+        "Arts professional"
       ],
       "accepted_media_text": "Permanent wall-mounted artwork in durable media (20+ years) for a 16 x 29.5 ft wall.",
       "application_requirements_text": "Cover letter, 2-page CV and portfolio of up to 10 projects (PDFs).",

@@ -20,7 +20,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from opencall.filters import (DISCIPLINES, TEXT_FIELDS, TYPES, ai_instruction_text,  # noqa: E402
+from opencall.filters import (CAREER_STAGES, DISCIPLINES, TEXT_FIELDS, TYPES, US_STATUSES,  # noqa: E402
+                              ai_instruction_text,
                               filter_listings, load_listings)
 
 TODAY = "2026-11-30"
@@ -47,6 +48,11 @@ def synthetic_variants(listings, rng):
         {"title": "SYNTHETIC Open Call for AI artists"},
         {"students_allowed": False}, {"students_allowed": True}, {"min_years_practice": 5},
         {"max_years_practice": 7}, {"students_allowed": False, "min_years_practice": 20},
+        {"career_stages": ["emerging"]}, {"career_stages": ["emerging", "mid_career"]},
+        {"career_stages": ["mid_career", "established"]}, {"us_status": ["citizen"]},
+        {"us_status": ["citizen", "permanent_resident"]},
+        {"us_status": ["citizen", "permanent_resident", "us_resident"]},
+        {"excludes_nyc": True}, {"excludes_nyc": True, "open_to": "us"},
     ]
     for i, change in enumerate(changes * 2):
         listing = copy.deepcopy(rng.choice(listings))
@@ -67,6 +73,8 @@ def random_artist(rng, requirements):
         "max_budget_usd": rng.choice([None, 0, 10, 35, 40, 45, 100, 3000]),
         "student": rng.choice([None, True, False]),
         "years_practicing": rng.choice([None, 0, 3, 5, 7, 8, 20, 25]),
+        "career_stage": rng.choice([None, "emerging", "mid_career", "established"]),
+        "us_status": rng.choice([None, "citizen", "permanent_resident", "us_resident", "none"]),
         "confirmed": {r: rng.choice([True, False]) for r in requirements if rng.random() < 0.5},
     }
 
@@ -134,10 +142,11 @@ def check_injection_rule_matches():
 
 def check_lists_match():
     out = subprocess.run(["node", "-e", "const f=require(process.argv[1]);"
-                          "console.log(JSON.stringify([f.TYPES,f.DISCIPLINES]))",
+                          "console.log(JSON.stringify([f.TYPES,f.DISCIPLINES,f.CAREER_STAGES,f.US_STATUSES]))",
                           str(ROOT / "docs" / "app" / "filters.js")],
                          capture_output=True, text=True, check=True).stdout
-    types, disciplines = json.loads(out)
+    types, disciplines, stages, statuses = json.loads(out)
+    assert stages == CAREER_STAGES and statuses == US_STATUSES, (stages, statuses)
     assert set(types) == TYPES and len(types) == len(TYPES), types
     assert disciplines == sorted(DISCIPLINES), disciplines
 

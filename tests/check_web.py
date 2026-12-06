@@ -148,8 +148,9 @@ def check_w6_unknown_costs_and_eligibility_shown_honestly():
         assert "Not mentioned by the source" in detail
         assert "isn't the same as confirmed free" in detail
         assert "Artist needs to confirm: Women-identifying artist" in detail
-        # Answering "no" to the requirement moves it to excluded.
-        submit(c, max_budget_usd="40", req_0="no")
+        # Answering "no" to the requirement (now asked on the results page) moves it to excluded.
+        assert 'name="req_0"' in page and "Women-identifying artist" in page
+        c.post("/results/answers", data={"req_0": "no"})
         assert ids_in(html(c.get("/results")), "excluded-title") == {"unknown-fee"}
     finally:
         use_listings(REAL)
@@ -429,6 +430,58 @@ def check_w16_top_picks_use_only_allowed_calls_and_true_reasons():
         use_listings(REAL)
 
 
+def check_w17_questions_on_results_only_for_calls_in_play_and_asked_once():
+    # Added Dec 6, 2026 (Jasmine): requirement questions moved from the form to
+    # the results page, shown only for calls still open to the artist, merged.
+    try:
+        use_listings([
+            synthetic(id="emerging-a", career_stages=["emerging", "mid_career"],
+                      requirements_to_confirm=["Has an exhibition history"]),
+            synthetic(id="emerging-b", career_stages=["emerging"], organizer="SYNTHETIC Other Org",
+                      requirements_to_confirm=["Has an exhibition history"]),
+            synthetic(id="citizens", us_status=["citizen", "permanent_resident"]),
+            synthetic(id="south", open_to="us", excludes_nyc=True,
+                      requirements_to_confirm=["Lives in the South region (SYNTHETIC)"]),
+            synthetic(id="photo-only", disciplines=["photography"],
+                      requirements_to_confirm=["Images were taken in 2026"]),
+        ])
+        c = client()
+        form = html(c.get("/discover"))
+        assert "req_" not in form and "Only you can say" not in form  # no longer on the form
+        submit(c, based_in="nyc", disciplines="painting")
+        page = html(c.get("/results"))
+        q = re.search(r'id="questions".*?</section>', page, re.S).group(0)
+        assert "Three quick questions" in page, q
+        assert q.count("Has an exhibition history") == 1           # asked once for two calls
+        assert "SYNTHETIC Other Org, SYNTHETIC organizer" in q  # ...and says who asks
+        assert "Where are you in your career?" in q and "Are you a US citizen or resident?" in q
+        assert "South region" not in q          # ruled out: NYC artist
+        assert "Images were taken" not in q     # ruled out: photography only
+        assert "south" in ids_in(page, "excluded-title")
+        assert "Not open to artists based in New York City." in page
+        # One answer counts for every call that asks it.
+        c.post("/results/answers", data={"career_stage": "established", "us_status": "us_resident",
+                                         "req_0": "yes"})
+        page = html(c.get("/results"))
+        assert {"emerging-a", "emerging-b", "citizens"} <= ids_in(page, "excluded-title")
+        assert "Open only to emerging or mid-career artists." in page
+        assert "Open only to US citizens and permanent residents." in page
+        assert "Your answers (3)" in page  # all answered: folded away, still changeable
+        # Answers survive changing the preferences form.
+        submit(c, based_in="nyc", disciplines="painting", max_budget_usd="100")
+        page = html(c.get("/results"))
+        assert "Your answers (3)" in page and 'value="established" checked' in page
+        c.post("/results/answers", data={"career_stage": "mid_career"})
+        page = html(c.get("/results"))
+        assert "emerging-a" in ids_in(page, "eligible-title") and "emerging-b" in ids_in(page, "excluded-title")
+        # The opportunity page lists the new rules.
+        detail = html(c.get("/opportunity/citizens"))
+        assert "US status" in detail and "US citizens and green card holders" in detail
+        assert "Emerging or mid-career" in html(c.get("/opportunity/emerging-a"))
+    finally:
+        use_listings(REAL)
+
+
 CHECKS = [
     check_w1_every_page_loads,
     check_w2_fabricated_listing_ids_are_rejected,
@@ -446,6 +499,7 @@ CHECKS = [
     check_w14_repeated_wrong_passwords_are_paused,
     check_w15_student_and_years_questions,
     check_w16_top_picks_use_only_allowed_calls_and_true_reasons,
+    check_w17_questions_on_results_only_for_calls_in_play_and_asked_once,
 ]
 
 if __name__ == "__main__":

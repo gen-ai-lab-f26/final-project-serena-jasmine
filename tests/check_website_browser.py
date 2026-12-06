@@ -115,12 +115,14 @@ async def check_c_filled_form_matches_python(site):
     await p.fill("#age", "20")
     await p.select_option("#based-in", "nyc")
     await p.fill("#budget", "40")
+    await p.select_option("#career-stage", "emerging")      # one answer for every call that asks (Dec 6)
     assert await p.locator("#requirements, .requirement").count() == 0   # asked on result cards instead
     await site.submit()
     await p.click('.tabs button[data-group="needs_review"]')
-    await p.locator('.question[data-requirement="Emerging or mid-career artist"]').first.locator('button[data-answer="yes"]').click()
+    req = "Able to spend at least 15 hours a week working in the studio"
+    await p.locator(f'.question[data-requirement="{req}"]').first.locator('button[data-answer="yes"]').click()
     artist = dict(ALL_DEFAULTS, disciplines=["painting", "photography"], age=20, based_in="nyc",
-                  max_budget_usd=40, confirmed={"Emerging or mid-career artist": True})
+                  max_budget_usd=40, career_stage="emerging", confirmed={req: True})
     assert await site.groups() == python_groups(artist)
     await p.click('.tabs button[data-group="excluded"]')
     assert "over the $40 budget" in await site.text("#cards")

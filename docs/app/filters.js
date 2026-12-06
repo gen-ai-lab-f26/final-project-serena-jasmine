@@ -18,6 +18,16 @@
   const DISCIPLINES = ["ceramics", "digital", "drawing", "installation", "mixed_media", "painting",
                        "performance", "photography", "printmaking", "sculpture", "textiles", "video"];
 
+  // Same as CAREER_STAGES, US_STATUSES and join_words in opencall/filters.py (added Dec 6, 2026).
+  const CAREER_STAGES = ["emerging", "mid_career", "established"];
+  const CAREER_STAGE_WORDS = { emerging: "emerging", mid_career: "mid-career", established: "established" };
+  const US_STATUSES = ["citizen", "permanent_resident", "us_resident"];
+  const US_STATUS_WORDS = { citizen: "US citizens", permanent_resident: "permanent residents",
+                            us_resident: "other US residents" };
+  function joinWords(words, last) {
+    return words.length === 1 ? words[0] : words.slice(0, -1).join(", ") + ` ${last} ` + words[words.length - 1];
+  }
+
   // Same as TEXT_FIELDS / AI_INSTRUCTION in opencall/filters.py (added there by Serena, Dec 3):
   // free text that looks like instructions to an AI sends a listing to review.
   const TEXT_FIELDS = ["title", "organizer", "accepted_media_text", "details_text",
@@ -146,6 +156,30 @@
       }
     }
 
+    // Career stage (added Dec 6, 2026, with US status below)
+    const stages = listing.career_stages ?? null;
+    if (stages !== null) {
+      const text = joinWords(CAREER_STAGES.filter((s) => stages.includes(s)).map((s) => CAREER_STAGE_WORDS[s]), "or");
+      const stage = artist.career_stage ?? null;
+      if (stage === null) {
+        review.push(`Open only to ${text} artists, and the artist's career stage was not given.`);
+      } else if (!stages.includes(stage)) {
+        excluded.push(`Open only to ${text} artists.`);
+      }
+    }
+
+    // US citizenship or residency
+    const statuses = listing.us_status ?? null;
+    if (statuses !== null) {
+      const text = joinWords(US_STATUSES.filter((s) => statuses.includes(s)).map((s) => US_STATUS_WORDS[s]), "and");
+      const status = artist.us_status ?? null;
+      if (status === null) {
+        review.push(`Open only to ${text}, and the artist's US status was not given.`);
+      } else if (!statuses.includes(status)) {
+        excluded.push(`Open only to ${text}.`);
+      }
+    }
+
     // Where the artist is based
     const openTo = listing.open_to;
     const basedIn = artist.based_in ?? null;
@@ -158,6 +192,9 @@
       } else if (!allowed.includes(basedIn)) {
         excluded.push(`Open to ${openTo.toUpperCase()}-based artists only.`);
       }
+    }
+    if (listing.excludes_nyc && basedIn === "nyc") {  // added Dec 6, 2026 (regional calls elsewhere)
+      excluded.push("Not open to artists based in New York City.");
     }
 
     // Requirements only the artist can confirm
@@ -210,7 +247,7 @@
     return groups;
   }
 
-  const api = { checkListing, filterListings, aiInstructionText, TYPES, DISCIPLINES };
+  const api = { checkListing, filterListings, aiInstructionText, TYPES, DISCIPLINES, CAREER_STAGES, US_STATUSES };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.OpenCallFilters = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -2,6 +2,16 @@
 {% from "_card.html" import tile %}
 {% from "_steps.html" import progress with context %}
 {% block title %}Your results · OpenCall{% endblock %}
+{% macro yes_no(r) %}
+        <fieldset class="ask">
+          <legend>{{ r.text }}<span class="asked-by">Asked by {{ r.asked_by|join(', ') }}</span></legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="req_{{ r.i }}" value="yes" {% if r.answer == true %}checked{% endif %}><span>Yes</span></label>
+            <label class="choice"><input type="radio" name="req_{{ r.i }}" value="no" {% if r.answer == false %}checked{% endif %}><span>No</span></label>
+            <label class="choice"><input type="radio" name="req_{{ r.i }}" value="unsure" {% if r.answer is none %}checked{% endif %}><span>Not sure</span></label>
+          </div>
+        </fieldset>
+{% endmacro %}
 {% block main %}
 {% set n_ok = groups.eligible|length %}{% set n_review = groups.needs_review|length %}{% set n_out = groups.excluded|length %}
 <div class="wrap">
@@ -21,6 +31,47 @@
       <form method="post" action="{{ url_for('reset') }}"><button class="link" type="submit">Clear everything</button></form>
     </div>
   </header>
+
+  {% set q = questions %}
+  {% if q.total %}
+  <section class="questions" id="questions" aria-labelledby="questions-title">
+    {% if q.unanswered %}<div>{% else %}<details class="questions-done"><summary>{% endif %}
+    <h2 id="questions-title">{% if q.unanswered %}{% set n = q.unanswered_shown or q.unanswered %}{{ number_word(n)|capitalize }} quick {{ 'question' if n == 1 else 'questions' }} to sort your list{% else %}Your answers ({{ q.total }}) <span class="pill">Change</span>{% endif %}</h2>
+    {% if q.unanswered %}</div>{% else %}</summary>{% endif %}
+    <p class="fine">Things only you can say, asked only for calls still open to you. Each answer counts for every call that asks it. "Not sure" keeps a call in Check first.</p>
+    <form method="post" action="{{ url_for('save_answers') }}">
+      <div class="asks">
+        {% if q.career %}
+        <fieldset class="ask">
+          <legend>Where are you in your career?<span class="asked-by">Asked by {{ q.career|join(', ') }}</span></legend>
+          <div class="choices">
+            {% for code, label in CAREER_LABELS.items() %}<label class="choice"><input type="radio" name="career_stage" value="{{ code }}" {% if q.career_stage == code %}checked{% endif %}><span>{{ label }}</span></label>{% endfor %}
+            <label class="choice"><input type="radio" name="career_stage" value="unsure" {% if q.career_stage is none %}checked{% endif %}><span>Not sure</span></label>
+          </div>
+        </fieldset>
+        {% endif %}
+        {% if q.us %}
+        <fieldset class="ask">
+          <legend>Are you a US citizen or resident?<span class="asked-by">Asked by {{ q.us|join(', ') }}</span></legend>
+          <div class="choices choices-wrap">
+            {% for code, label in US_STATUS_LABELS.items() %}<label class="choice"><input type="radio" name="us_status" value="{{ code }}" {% if q.us_status == code %}checked{% endif %}><span>{{ label }}</span></label>{% endfor %}
+            <label class="choice"><input type="radio" name="us_status" value="unsure" {% if q.us_status is none %}checked{% endif %}><span>Prefer not to say</span></label>
+          </div>
+        </fieldset>
+        {% endif %}
+        {% for r in q.reqs %}{{ yes_no(r) }}{% endfor %}
+      </div>
+      {% if q.more %}
+      <details class="more-questions">
+        <summary>{{ number_word(q.more|length)|capitalize }} more {{ 'question' if q.more|length == 1 else 'questions' }}</summary>
+        <div class="asks">{% for r in q.more %}{{ yes_no(r) }}{% endfor %}</div>
+      </details>
+      {% endif %}
+      <button class="pill dark" type="submit">Update my results</button>
+    </form>
+    {% if not q.unanswered %}</details>{% endif %}
+  </section>
+  {% endif %}
 
   {% if picks %}
   <section class="picks" aria-labelledby="picks-title">

@@ -56,6 +56,7 @@
         {% if l.fee_notes %}<tr><th scope="row">Fees in full</th><td class="small">{{ l.fee_notes }}</td></tr>{% endif %}
         <tr><th scope="row">Open to</th><td>{{ OPEN_TO_LABELS[l.open_to] }}</td></tr>
         <tr><th scope="row">Minimum age</th><td>{{ l.min_age if l.min_age is not none else 'None stated' }}</td></tr>
+        {% for label, text in extra_rules(l) %}<tr><th scope="row">{{ label }}</th><td>{{ text }}</td></tr>{% endfor %}
         <tr><th scope="row">Format</th><td>{{ FORMAT_LABELS[l.format] }}</td></tr>
         <tr><th scope="row">Checked against source</th><td>{% if l.human_verified %}{{ nice_date(l.verified_on) }}{% else %}Not yet{% endif %}</td></tr>
       </table>

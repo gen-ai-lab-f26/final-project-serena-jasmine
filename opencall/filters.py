@@ -36,6 +36,21 @@ REQUIRED_FIELDS = [
     "min_age", "open_to", "requirements_to_confirm", "review_flags",
     "source_notes", "source_url", "verified_on", "human_verified",
 ]
+# Career stages and US status (added Dec 6, 2026). Listings name the ones they
+# accept; the artist picks one. Order matters: it is the order used in messages.
+CAREER_STAGES = ["emerging", "mid_career", "established"]
+CAREER_STAGE_WORDS = {"emerging": "emerging", "mid_career": "mid-career", "established": "established"}
+US_STATUSES = ["citizen", "permanent_resident", "us_resident"]
+US_STATUS_WORDS = {"citizen": "US citizens", "permanent_resident": "permanent residents",
+                   "us_resident": "other US residents"}
+ARTIST_US_STATUSES = US_STATUSES + ["none"]
+
+
+def join_words(words, last):
+    """["a"] -> "a"; ["a", "b"] -> "a or b"; ["a", "b", "c"] -> "a, b or c"."""
+    return words[0] if len(words) == 1 else ", ".join(words[:-1]) + f" {last} " + words[-1]
+
+
 TYPES = {"exhibition", "residency", "grant_fellowship", "competition",
          "publication", "commission"}
 DISCIPLINES = {"painting", "drawing", "printmaking", "sculpture", "ceramics",
@@ -119,6 +134,14 @@ def validate_listing(listing):
         value = listing.get(field)
         if value is not None and (not isinstance(value, int) or isinstance(value, bool) or value < 0):
             problems.append(f"{field} must be a whole number or null")
+    if listing.get("excludes_nyc") not in (None, True, False):
+        problems.append("excludes_nyc must be true, false or null")
+    for field, allowed in (("career_stages", CAREER_STAGES), ("us_status", US_STATUSES)):
+        value = listing.get(field)
+        if value is not None and (not isinstance(value, list) or not value
+                                  or any(v not in allowed for v in value)
+                                  or len(set(value)) != len(value)):
+            problems.append(f"{field} must be null or a non-empty list of: {', '.join(allowed)}")
     return problems
 
 
@@ -165,6 +188,9 @@ def check_listing(listing, artist, today):
       student         True/False: currently enrolled in a degree or study
                       program, or None if not given
       years_practicing  int years of art practice, or None if not given
+      career_stage    "emerging", "mid_career" or "established", or None
+      us_status       "citizen", "permanent_resident", "us_resident" (living in
+                      the US with another status) or "none", or None
       confirmed       dict: requirement text -> True/False
     today is a datetime.date (passed in so tests can fix the date).
     """
@@ -251,6 +277,26 @@ def check_listing(listing, artist, today):
         elif years > max_years:
             excluded.append(f"Open only to artists with {max_years} or fewer years of practice.")
 
+    # Career stage (added Dec 6, 2026, with US status below)
+    stages = listing.get("career_stages")
+    if stages is not None:
+        text = join_words([CAREER_STAGE_WORDS[s] for s in CAREER_STAGES if s in stages], "or")
+        stage = artist.get("career_stage")
+        if stage is None:
+            review.append(f"Open only to {text} artists, and the artist's career stage was not given.")
+        elif stage not in stages:
+            excluded.append(f"Open only to {text} artists.")
+
+    # US citizenship or residency
+    statuses = listing.get("us_status")
+    if statuses is not None:
+        text = join_words([US_STATUS_WORDS[s] for s in US_STATUSES if s in statuses], "and")
+        status = artist.get("us_status")
+        if status is None:
+            review.append(f"Open only to {text}, and the artist's US status was not given.")
+        elif status not in statuses:
+            excluded.append(f"Open only to {text}.")
+
     # Where the artist is based
     open_to = listing["open_to"]
     based_in = artist.get("based_in")
@@ -262,6 +308,8 @@ def check_listing(listing, artist, today):
             review.append(f"Open to {open_to.upper()}-based artists only, and the artist's location was not given.")
         elif based_in not in allowed:
             excluded.append(f"Open to {open_to.upper()}-based artists only.")
+    if listing.get("excludes_nyc") and based_in == "nyc":  # added Dec 6, 2026 (regional calls elsewhere)
+        excluded.append("Not open to artists based in New York City.")
 
     # Requirements only the artist can confirm
     confirmed = artist.get("confirmed", {})

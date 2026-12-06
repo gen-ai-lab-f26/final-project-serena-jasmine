@@ -120,6 +120,36 @@ def check_2b_students_and_years_of_practice():
     assert "Not open to students." in result["excluded_because"], result
 
 
+def check_2c_career_stage_us_status_and_nyc_exclusion():
+    # Added Dec 6, 2026 (Jasmine): one career question and one US-status question
+    # replace several differently worded requirements.
+    emerging_mid = make_listing(career_stages=["emerging", "mid_career"])
+    assert status(emerging_mid, make_artist(career_stage="emerging")) == "eligible"
+    assert status(emerging_mid, make_artist(career_stage="established")) == "excluded"
+    assert status(emerging_mid, make_artist()) == "needs_review"
+    result = check_listing(emerging_mid, make_artist(career_stage="established"), TODAY)
+    assert result["excluded_because"] == ["Open only to emerging or mid-career artists."], result
+    citizens = make_listing(us_status=["citizen", "permanent_resident"])
+    assert status(citizens, make_artist(us_status="permanent_resident")) == "eligible"
+    assert status(citizens, make_artist(us_status="us_resident")) == "excluded"
+    assert status(citizens, make_artist(us_status="none")) == "excluded"
+    assert status(citizens, make_artist()) == "needs_review"
+    residents = make_listing(us_status=["citizen", "permanent_resident", "us_resident"])
+    assert status(residents, make_artist(us_status="us_resident")) == "eligible"
+    result = check_listing(residents, make_artist(us_status="none"), TODAY)
+    assert result["excluded_because"] == ["Open only to US citizens, permanent residents and other US residents."]
+    south = make_listing(open_to="us", excludes_nyc=True)
+    assert status(south, make_artist(based_in="nyc")) == "excluded"
+    assert status(south, make_artist(based_in="us")) == "eligible"
+    assert validate_listing(make_listing(career_stages=["junior"]))
+    assert validate_listing(make_listing(us_status=[]))
+    assert validate_listing(make_listing(excludes_nyc="yes"))
+    # On the real data: no listing still asks citizenship or career stage in its own words.
+    texts = {r for l in load_listings() for r in l["requirements_to_confirm"]}
+    assert not {t for t in texts if "citizen or" in t.lower() or "or citizen" in t.lower()
+                or "emerging" in t.lower()}, texts
+
+
 def check_3_deadline():
     assert status(make_listing(deadline="2026-11-29")) == "excluded"
     assert status(make_listing(deadline="2026-11-30")) == "eligible"  # open through today
@@ -260,6 +290,7 @@ CHECKS = [
     check_0_baseline_listing_is_eligible,
     check_2_eligibility,
     check_2b_students_and_years_of_practice,
+    check_2c_career_stage_us_status_and_nyc_exclusion,
     check_3_deadline,
     check_4_budget,
     check_4b_type_media_and_format,

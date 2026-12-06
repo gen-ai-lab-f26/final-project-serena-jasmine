@@ -102,30 +102,8 @@
       </div>
     </fieldset>
 
-    {% if requirements %}
     <fieldset class="form-section">
-      {{ legend(5, 'Only you can say') }}
-      <div class="fields">
-        <p class="hint">Some organizers set conditions we can't check for you; these are worded as in the original calls. "Not sure" keeps those calls in view, marked for you to check. Your answers stay in this browser session.</p>
-        <div class="asks">
-          {% for i, req in requirements %}
-            {% set answer = p.get('confirmed', {}).get(i|string) %}
-            <fieldset class="ask">
-              <legend>{{ req }}<span class="asked-by">Asked by {{ asked_by[req]|join(', ') }}</span></legend>
-              <div class="choices">
-                <label class="choice"><input type="radio" name="req_{{ i }}" value="yes" {% if answer == true %}checked{% endif %}><span>Yes</span></label>
-                <label class="choice"><input type="radio" name="req_{{ i }}" value="no" {% if answer == false %}checked{% endif %}><span>No</span></label>
-                <label class="choice"><input type="radio" name="req_{{ i }}" value="unsure" {% if answer is none %}checked{% endif %}><span>Not sure</span></label>
-              </div>
-            </fieldset>
-          {% endfor %}
-        </div>
-      </div>
-    </fieldset>
-    {% endif %}
-
-    <fieldset class="form-section">
-      {{ legend(6, 'What matters to you', optional=true) }}
+      {{ legend(5, 'What matters to you', optional=true) }}
       <div class="fields">
         <p class="hint">Used only when you ask for fit explanations, to weigh what matters to you. They never change which calls you can apply to.</p>
         <div class="toggles">{% for code, label in goals.items() %}{{ toggle('goals', code, label, on('goals', code)) }}{% endfor %}</div>
