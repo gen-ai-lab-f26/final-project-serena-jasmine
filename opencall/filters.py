@@ -49,13 +49,14 @@ GENDER_WORDS = {"woman": "women-identifying", "non_binary": "non-binary", "man":
 CITIZEN_OR_GREEN_CARD = ("citizen", "permanent_resident")
 
 
-def requirements_for(listing, artist):
-    """The requirements the artist must confirm. Some apply only to artists who
-    aren't US citizens or green card holders (a US tax ID, US work papers)."""
-    reqs = list(listing["requirements_to_confirm"])
+def checks_for(listing, artist):
+    """Conditions shown as "Check before applying", never asked (Dec 6, 2026).
+    Some apply only to artists who aren't US citizens or green card holders
+    (a US tax ID, US work papers)."""
+    items = list(listing.get("check_without_asking") or [])
     if artist.get("us_status") not in CITIZEN_OR_GREEN_CARD:
-        reqs += listing.get("requirements_if_not_citizen_or_pr") or []
-    return reqs
+        items += listing.get("requirements_if_not_citizen_or_pr") or []
+    return items
 
 
 def join_words(words, last):
@@ -355,7 +356,7 @@ def check_listing(listing, artist, today):
 
     # Requirements only the artist can confirm
     confirmed = artist.get("confirmed", {})
-    for requirement in requirements_for(listing, artist):
+    for requirement in listing["requirements_to_confirm"]:
         answer = confirmed.get(requirement)
         if answer is False:
             excluded.append(f"Requirement not met: {requirement}.")
@@ -364,7 +365,7 @@ def check_listing(listing, artist, today):
 
     # Rules shown as a check, never asked (added Dec 6, 2026): narrow conditions
     # that most artists can rule out by reading them.
-    for item in listing.get("check_without_asking") or []:
+    for item in checks_for(listing, artist):
         review.append(f"Check before applying: {item}.")
 
     # Problems with the source itself

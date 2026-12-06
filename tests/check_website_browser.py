@@ -119,7 +119,7 @@ async def check_c_filled_form_matches_python(site):
     assert await p.locator("#requirements, .requirement").count() == 0   # asked on result cards instead
     await site.submit()
     await p.click('.tabs button[data-group="needs_review"]')
-    req = "Able to spend at least 15 hours a week working in the studio"
+    req = "Has lived in New York City for at least one year"
     await p.locator(f'.question[data-requirement="{req}"]').first.locator('button[data-answer="yes"]').click()
     artist = dict(ALL_DEFAULTS, disciplines=["painting", "photography"], age=20, based_in="nyc",
                   max_budget_usd=40, career_stage="emerging", confirmed={req: True})
@@ -134,11 +134,11 @@ async def check_d_answering_no_excludes(site):
     await site.open()
     await site.submit()
     await site.page.click('.tabs button[data-group="needs_review"]')
-    await site.page.locator('.question[data-requirement="Artist who identifies as a mother"] button[data-answer="no"]').click()
+    await site.page.locator('.question[data-requirement="Has lived in New York City for at least one year"]').first.locator('button[data-answer="no"]').click()  # one answer, both calls
     assert "Excluded" in await site.text("#answer-status")
     await site.page.click('.tabs button[data-group="excluded"]')
-    assert "Requirement not met: Artist who identifies as a mother" in await site.text("#cards")
-    await site.page.locator('.answered[data-requirement="Artist who identifies as a mother"] .link-button').click()
+    assert "Requirement not met: Has lived in New York City for at least one year" in await site.text("#cards")
+    await site.page.locator('.answered[data-requirement="Has lived in New York City for at least one year"] .link-button').first.click()
     assert await site.groups() == python_groups(ALL_DEFAULTS)              # Change undoes the answer
 
 

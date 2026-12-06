@@ -159,11 +159,16 @@ def check_2c_career_stage_us_status_and_nyc_exclusion():
     assert status(women, make_artist(gender="man")) == "excluded"
     assert status(women, make_artist()) == "needs_review"
     tax = make_listing(requirements_if_not_citizen_or_pr=["SYNTHETIC US tax ID"])
-    assert status(tax, make_artist(us_status="citizen")) == "eligible"      # not asked of citizens
-    assert status(tax, make_artist(us_status="us_resident")) == "needs_review"
-    assert status(tax, make_artist(us_status="none", confirmed={"SYNTHETIC US tax ID": False})) == "excluded"
+    assert status(tax, make_artist(us_status="citizen")) == "eligible"      # not shown to citizens
+    result = check_listing(tax, make_artist(us_status="us_resident"), TODAY)
+    assert result["review_because"] == ["Check before applying: SYNTHETIC US tax ID."], result  # a check, not a question
     assert validate_listing(make_listing(genders=["other"]))
     assert validate_listing(make_listing(requirements_if_not_citizen_or_pr="SSN"))
+    # On the real data: only general questions are asked, so every requirement
+    # question is shared by at least two listings (Jasmine, Dec 6, 2026).
+    from collections import Counter
+    shared = Counter(r for l in load_listings() for r in l["requirements_to_confirm"])
+    assert all(n >= 2 for n in shared.values()), shared
     # On the real data: no listing still asks citizenship or career stage in its own words.
     texts = {r for l in load_listings() for r in l["requirements_to_confirm"]}
     assert not {t for t in texts if "citizen or" in t.lower() or "or citizen" in t.lower()

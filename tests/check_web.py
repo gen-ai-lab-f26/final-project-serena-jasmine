@@ -487,7 +487,7 @@ def check_w17_questions_on_results_only_for_calls_in_play_and_asked_once():
 
 def check_w18_gender_once_and_tax_id_only_for_non_citizens():
     # Added Dec 6, 2026 (Jasmine): two women-only wordings became one gender
-    # question; the US tax ID question is asked only of non-citizens.
+    # question; the US tax ID check is shown only to non-citizens.
     try:
         use_listings([
             synthetic(id="women", genders=["woman"]),
@@ -498,14 +498,15 @@ def check_w18_gender_once_and_tax_id_only_for_non_citizens():
         submit(c)
         q = re.search(r'id="questions".*?</section>', html(c.get("/results")), re.S).group(0)
         assert q.count("How do you identify?") == 1 and "SYNTHETIC Mag, SYNTHETIC organizer" in q
-        assert "SYNTHETIC has a US tax ID" in q            # US status not given: asked
+        assert "SYNTHETIC has a US tax ID" not in q        # a check, never a question
+        assert "Check before applying: SYNTHETIC has a US tax ID." in html(c.get("/results"))  # US status not given
         c.post("/results/answers", data={"gender": "non_binary"})
         page = html(c.get("/results"))
         assert ids_in(page, "excluded-title") == {"women"} and "women-nb" in ids_in(page, "eligible-title")
         assert "Open only to women-identifying artists." in page
         submit(c, us_status="citizen")
         page = html(c.get("/results"))
-        assert "SYNTHETIC has a US tax ID" not in page.split('id="questions"')[1].split("</section>")[0]
+        assert "SYNTHETIC has a US tax ID" not in page
         assert "tax-id" in ids_in(page, "eligible-title")  # citizens already have one
         detail = html(c.get("/opportunity/tax-id"))
         assert "only if you aren't a US citizen or green card holder" in detail

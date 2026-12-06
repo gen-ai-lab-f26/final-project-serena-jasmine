@@ -28,7 +28,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 from opencall import ai, matching
 from opencall.filters import (
     ARTIST_LOCATIONS, ARTIST_US_STATUSES, CAREER_STAGES, DISCIPLINES, GENDERS, TYPES, check_listing,
-    filter_listings, load_listings, requirements_for,
+    filter_listings, load_listings,
 )
 from opencall.portfolio import MAX_BYTES, MAX_FILES, ImageProblem, prepare_images
 from opencall.profile import (
@@ -87,8 +87,7 @@ assert set(LOCATION_LABELS) == ARTIST_LOCATIONS
 LISTINGS = load_listings()
 BY_ID = {listing["id"]: listing for listing in LISTINGS}
 # Every requirement an artist may need to confirm, in a stable order.
-REQUIREMENTS = sorted({r for l in LISTINGS
-                       for r in l["requirements_to_confirm"] + (l.get("requirements_if_not_citizen_or_pr") or [])})
+REQUIREMENTS = sorted({r for l in LISTINGS for r in l["requirements_to_confirm"]})
 
 
 ART_DIR = Path(__file__).resolve().parent / "static" / "art"
@@ -685,9 +684,9 @@ def questions_for(prefs, today):
     confirmed = prefs.get("confirmed") or {}
     reqs = []
     for i, r in enumerate(REQUIREMENTS):
-        orgs = asked_by(lambda l, r=r: r in requirements_for(l, artist))
+        orgs = asked_by(lambda l, r=r: r in l["requirements_to_confirm"])
         if orgs:
-            calls = sum(r in requirements_for(l, artist) for l in in_play)
+            calls = sum(r in l["requirements_to_confirm"] for l in in_play)
             reqs.append({"i": i, "text": r, "asked_by": orgs, "answer": confirmed.get(str(i)), "calls": calls})
     reqs.sort(key=lambda q: -q["calls"])  # questions that settle the most calls first (stable: A-Z after)
     choice_open = ((bool(career) and prefs.get("career_stage") is None)

@@ -27,12 +27,12 @@
   const GENDERS = ["woman", "non_binary", "man"];
   const GENDER_WORDS = { woman: "women-identifying", non_binary: "non-binary", man: "men-identifying" };
   const CITIZEN_OR_GREEN_CARD = ["citizen", "permanent_resident"];
-  function requirementsFor(listing, artist) {
-    const reqs = listing.requirements_to_confirm.slice();
+  function checksFor(listing, artist) {
+    const items = (listing.check_without_asking || []).slice();
     if (!CITIZEN_OR_GREEN_CARD.includes(artist.us_status ?? null)) {
-      reqs.push(...(listing.requirements_if_not_citizen_or_pr || []));
+      items.push(...(listing.requirements_if_not_citizen_or_pr || []));
     }
-    return reqs;
+    return items;
   }
   function joinWords(words, last) {
     return words.length === 1 ? words[0] : words.slice(0, -1).join(", ") + ` ${last} ` + words[words.length - 1];
@@ -232,7 +232,7 @@
 
     // Requirements only the artist can confirm
     const confirmed = artist.confirmed || {};
-    for (const requirement of requirementsFor(listing, artist)) {
+    for (const requirement of listing.requirements_to_confirm) {
       const answer = confirmed[requirement];
       if (answer === false) {
         excluded.push(`Requirement not met: ${requirement}.`);
@@ -243,7 +243,7 @@
 
     // Rules shown as a check, never asked (added Dec 6, 2026): narrow conditions
     // that most artists can rule out by reading them.
-    for (const item of listing.check_without_asking || []) {
+    for (const item of checksFor(listing, artist)) {
       review.push(`Check before applying: ${item}.`);
     }
 
@@ -286,7 +286,7 @@
     return groups;
   }
 
-  const api = { checkListing, filterListings, aiInstructionText, requirementsFor, TYPES, DISCIPLINES,
+  const api = { checkListing, filterListings, aiInstructionText, TYPES, DISCIPLINES,
                 CAREER_STAGES, US_STATUSES, GENDERS };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.OpenCallFilters = api;

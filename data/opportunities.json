@@ -10,7 +10,7 @@
     "award_usd": "Money the artist receives if selected (grant, stipend or prize). 0 = the source says there is none. null = the source does not mention one or gives no amount.",
     "min_age": "Minimum age stated on the source. null = the source states no age requirement.",
     "open_to": "Where applicants may be based: 'worldwide', 'us' or 'nyc'. 'not_stated' = the source does not say (flagged for review).",
-    "requirements_to_confirm": "Eligibility rules only the artist can confirm (for example an identity or career stage), worded as on the source. The artist must confirm each one.",
+    "requirements_to_confirm": "Eligibility rules only the artist can confirm, asked on the results page. Since Dec 6, 2026 only questions shared by several listings are asked; conditions specific to one call go in check_without_asking.",
     "review_flags": "Something on the source that still needs a person to check. Any flag sends the listing to human review.",
     "source_notes": "Known problems or inconsistencies on the source that a team member has already reviewed. They are shown to the artist as notes but do not block the listing.",
     "human_verified": "true only after a team member has opened source_url and checked every field against it.",
@@ -21,7 +21,7 @@
     "us_status": "Optional. US statuses the source accepts, from: citizen, permanent_resident, us_resident (living in the US with another status, such as a visa). Missing or null = no such rule.",
     "excludes_nyc": "Optional. true = a regional call for places that don't include New York City (such as the US South), so NYC-based artists are ruled out. Missing or null = no such rule.",
     "genders": "Optional. Gender identities the source accepts, from: woman, non_binary, man. Missing or null = no such rule.",
-    "requirements_if_not_citizen_or_pr": "Optional. Requirements that apply only to artists who are not US citizens or green card holders (such as a US tax ID or US work papers). Asked only of those artists.",
+    "requirements_if_not_citizen_or_pr": "Optional. Conditions that apply only to artists who are not US citizens or green card holders (such as a US tax ID or US work papers): shown to those artists as \"Check before applying\", never asked.",
     "professionals_only": "Optional. true = the source asks for professional artists but doesn't say students can't apply: students (or artists who don't say) go to Check first instead of being asked a question. Missing or null = no such rule.",
     "check_without_asking": "Optional. Narrow conditions shown to the artist as \"Check before applying\" instead of asked as questions; the listing stays in Check first. Missing or null = none."
   },
@@ -178,10 +178,7 @@
       "fee_notes": "Application fee $10. Residency fee $0. $500 artist stipend. No housing during the 3-month residency; travel and lodging for the May 2028 intensive covered case by case.",
       "min_age": null,
       "open_to": "worldwide",
-      "requirements_to_confirm": [
-        "Available for the 3-day intensive in New York City, May 27–29, 2028",
-        "Able to spend at least 15 hours a week working in the studio"
-      ],
+      "requirements_to_confirm": [],
       "accepted_media_text": "Any medium or discipline; individuals and collectives may apply.",
       "application_requirements_text": "See Triangle's application guidelines.",
       "details_text": "Three-month studio residencies: Jun–Aug 2027, Sep–Nov 2027, Dec 2027–Feb 2028 or Mar–May 2028, plus the May 2028 intensive and an open studio in the final month.",
@@ -195,6 +192,10 @@
       "career_stages": [
         "emerging",
         "mid_career"
+      ],
+      "check_without_asking": [
+        "Available for the 3-day intensive in New York City, May 27–29, 2028",
+        "Able to spend at least 15 hours a week working in the studio"
       ]
     },
     {
@@ -488,9 +489,7 @@
       "fee_notes": "Not published on the source (checked Dec 5, 2026).",
       "min_age": 21,
       "open_to": "us",
-      "requirements_to_confirm": [
-        "Not in another residency and not keeping a separate studio during the residency"
-      ],
+      "requirements_to_confirm": [],
       "accepted_media_text": "",
       "application_requirements_text": "Application on Slideroom (opens Dec 15, 2026).",
       "details_text": "Rent-free, non-living studio for one year (Sep 2027 to Aug 2028) for 17 artists, 24/7 access. No stipend, materials or housing. Awardees told in June 2027.",
@@ -506,6 +505,9 @@
         "citizen",
         "permanent_resident",
         "us_resident"
+      ],
+      "check_without_asking": [
+        "Not in another residency and not keeping a separate studio during the residency"
       ]
     },
     {
@@ -636,9 +638,7 @@
       "fee_notes": "Paid through SlideRoom; not refundable.",
       "min_age": 18,
       "open_to": "worldwide",
-      "requirements_to_confirm": [
-        "Can be in New York City for the whole residency (housing not provided)"
-      ],
+      "requirements_to_confirm": [],
       "accepted_media_text": "",
       "application_requirements_text": "Statements, project proposal, CV, up to 10 images and two references through SlideRoom.",
       "details_text": "2 to 3 month non-live-in studio residencies between May 2027 and April 2028, with a $500 materials stipend. International artists arrange their own visa.",
@@ -653,6 +653,9 @@
       "career_stages": [
         "emerging",
         "mid_career"
+      ],
+      "check_without_asking": [
+        "Can be in New York City for the whole residency (housing not provided)"
       ]
     },
     {
@@ -730,11 +733,7 @@
       "fee_notes": "Not published on the source (checked Dec 5, 2026).",
       "min_age": null,
       "open_to": "nyc",
-      "requirements_to_confirm": [
-        "Artist who identifies as a mother",
-        "Has a child aged three or younger as of December 31, 2027",
-        "Has an exhibition history"
-      ],
+      "requirements_to_confirm": [],
       "accepted_media_text": "Contemporary art, for example painting, sculpture, installation, new media, performance or socially engaged work.",
       "application_requirements_text": "Application through SlideRoom.",
       "details_text": "$25,000 for childcare with a provider of the artist's choice. Applicants must live in one of the five boroughs.",
@@ -749,6 +748,11 @@
       "us_status": [
         "citizen",
         "permanent_resident"
+      ],
+      "check_without_asking": [
+        "Artist who identifies as a mother",
+        "Has a child aged three or younger as of December 31, 2027",
+        "Has an exhibition history"
       ]
     },
     {
@@ -797,8 +801,7 @@
       "min_age": 21,
       "open_to": "nyc",
       "requirements_to_confirm": [
-        "Has lived in New York City for at least one year",
-        "Can show proof of a New York City address dated before Feb 4, 2026"
+        "Has lived in New York City for at least one year"
       ],
       "accepted_media_text": "",
       "application_requirements_text": "Airtable form: residency and age proof, two works from the last three years and three short answers.",
@@ -812,7 +815,8 @@
         "Has a US Social Security number or taxpayer ID (ITIN), needed to receive the grant money"
       ],
       "check_without_asking": [
-        "Connected to A4's community through identity or artistic practice"
+        "Connected to A4's community through identity or artistic practice",
+        "Can show proof of a New York City address dated before Feb 4, 2026"
       ]
     },
     {
@@ -864,10 +868,7 @@
       "fee_notes": "Not published in the grant directories used (checked Dec 5, 2026).",
       "min_age": null,
       "open_to": "worldwide",
-      "requirements_to_confirm": [
-        "At least 20 years in a mature phase of painting, sculpture or printmaking",
-        "In current financial need"
-      ],
+      "requirements_to_confirm": [],
       "accepted_media_text": "",
       "application_requirements_text": "",
       "details_text": "$25,000 grants (about 20 a year) for long-committed painters, sculptors and printmakers. Not for crafts, graphic art or specific projects.",
@@ -879,7 +880,11 @@
       "verified_on": "2026-12-05",
       "human_verified": true,
       "students_allowed": false,
-      "min_years_practice": 20
+      "min_years_practice": 20,
+      "check_without_asking": [
+        "At least 20 years in a mature phase of painting, sculpture or printmaking",
+        "In current financial need"
+      ]
     },
     {
       "id": "levitate-visual-artist-showcase-2027",
@@ -1045,10 +1050,7 @@
       "fee_notes": "$25 per artist, not refundable.",
       "min_age": null,
       "open_to": "us",
-      "requirements_to_confirm": [
-        "Sculptor working in North America",
-        "Can install and remove the work yourself"
-      ],
+      "requirements_to_confirm": [],
       "accepted_media_text": "Finished outdoor sculpture, anchored to a concrete pad and maintenance-free.",
       "application_requirements_text": "",
       "details_text": "Selected works are on loan Feb 2027 to Jan 2028. Each artist gets a $1,700 honorarium for transport and installation; a $1,700 People's Choice award is voted by the public. Artists pay any costs beyond the honorarium.",
@@ -1056,7 +1058,11 @@
       "source_notes": [],
       "source_url": "https://opportunities.wearecreativewest.org/opportunity/18418/CAFE",
       "verified_on": "2026-12-05",
-      "human_verified": true
+      "human_verified": true,
+      "check_without_asking": [
+        "Sculptor working in North America",
+        "Can install and remove the work yourself"
+      ]
     },
     {
       "id": "tubac-arizona-aqueous-xli-2027",
@@ -1307,9 +1313,7 @@
       "fee_notes": "",
       "min_age": 18,
       "open_to": "worldwide",
-      "requirements_to_confirm": [
-        "Experienced public-art sculptor or team"
-      ],
+      "requirements_to_confirm": [],
       "accepted_media_text": "Permanent outdoor sculpture suited to salt air.",
       "application_requirements_text": "",
       "details_text": "Eight permanent sculptures responding to marine science, the coast, local industry and history; $8,000 to $10,000 budget each. Pacific Northwest artists preferred.",
@@ -1319,7 +1323,10 @@
       ],
       "source_url": "https://www.artworkarchive.com/call-for-entry/city-of-newport-south-beach-pathway-sculptures-2027",
       "verified_on": "2026-12-05",
-      "human_verified": true
+      "human_verified": true,
+      "check_without_asking": [
+        "Experienced public-art sculptor or team"
+      ]
     },
     {
       "id": "newport-hwy-101-gateway-sculptures-2027",
@@ -1338,9 +1345,7 @@
       "fee_notes": "",
       "min_age": 18,
       "open_to": "worldwide",
-      "requirements_to_confirm": [
-        "Experience with large-scale public art"
-      ],
+      "requirements_to_confirm": [],
       "accepted_media_text": "Large permanent outdoor gateway sculpture.",
       "application_requirements_text": "",
       "details_text": "$80,000 to $100,000 per sculpture; four finalists get $1,000 proposal stipends. Pacific Northwest artists preferred.",
@@ -1350,7 +1355,10 @@
       ],
       "source_url": "https://www.artworkarchive.com/call-for-entry/city-of-newport-south-beach-hwy-101-gateway-sculptures-2027",
       "verified_on": "2026-12-05",
-      "human_verified": true
+      "human_verified": true,
+      "check_without_asking": [
+        "Experience with large-scale public art"
+      ]
     },
     {
       "id": "oklahoma-aipp-kelley-building-2027",

@@ -82,10 +82,10 @@ def check_c_filled_in_answers_match_filters():
 def check_d_answering_no_excludes():
     app = start()
     for radio in app.radio:
-        if radio.label == "Artist who identifies as a mother":
+        if radio.label == "Has lived in New York City for at least one year":
             radio.set_value("No")
     submit(app)
-    assert any("Requirement not met: Artist who identifies as a mother" in e.value for e in app.error)
+    assert any("Requirement not met: Has lived in New York City for at least one year" in e.value for e in app.error)
 
 
 def check_e_no_types_or_formats_shows_error():
