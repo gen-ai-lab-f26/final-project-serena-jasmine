@@ -149,6 +149,11 @@ def check_2c_career_stage_us_status_and_nyc_exclusion():
     assert status(pros, make_artist(student=True)) == "needs_review"      # a check, not a question
     assert status(pros, make_artist()) == "needs_review"
     assert validate_listing(make_listing(professionals_only="yes"))
+    narrow = make_listing(check_without_asking=["Lives in SYNTHETIC borough"])
+    result = check_listing(narrow, make_artist(), TODAY)
+    assert result["status"] == "needs_review"
+    assert result["review_because"] == ["Check before applying: Lives in SYNTHETIC borough."], result
+    assert validate_listing(make_listing(check_without_asking="Bronx"))
     women = make_listing(genders=["woman", "non_binary"])
     assert status(women, make_artist(gender="non_binary")) == "eligible"
     assert status(women, make_artist(gender="man")) == "excluded"

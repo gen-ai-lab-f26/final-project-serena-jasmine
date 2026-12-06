@@ -54,6 +54,7 @@ def synthetic_variants(listings, rng):
         {"us_status": ["citizen", "permanent_resident", "us_resident"]},
         {"excludes_nyc": True}, {"excludes_nyc": True, "open_to": "us"},
         {"genders": ["woman"]}, {"genders": ["woman", "non_binary"]}, {"professionals_only": True},
+        {"check_without_asking": ["SYNTHETIC lives in one borough"]},
         {"requirements_if_not_citizen_or_pr": ["SYNTHETIC needs a US tax ID"]},
     ]
     for i, change in enumerate(changes * 2):

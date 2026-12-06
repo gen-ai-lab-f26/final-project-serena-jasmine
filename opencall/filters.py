@@ -146,6 +146,10 @@ def validate_listing(listing):
         value = listing.get(field)
         if value is not None and (not isinstance(value, int) or isinstance(value, bool) or value < 0):
             problems.append(f"{field} must be a whole number or null")
+    check = listing.get("check_without_asking")
+    if check is not None and (not isinstance(check, list)
+                              or not all(isinstance(r, str) and r.strip() for r in check)):
+        problems.append("check_without_asking must be null or a list of text")
     if listing.get("professionals_only") not in (None, True, False):
         problems.append("professionals_only must be true, false or null")
     if listing.get("excludes_nyc") not in (None, True, False):
@@ -357,6 +361,11 @@ def check_listing(listing, artist, today):
             excluded.append(f"Requirement not met: {requirement}.")
         elif answer is not True:
             review.append(f"Artist needs to confirm: {requirement}.")
+
+    # Rules shown as a check, never asked (added Dec 6, 2026): narrow conditions
+    # that most artists can rule out by reading them.
+    for item in listing.get("check_without_asking") or []:
+        review.append(f"Check before applying: {item}.")
 
     # Problems with the source itself
     for flag in listing["review_flags"]:

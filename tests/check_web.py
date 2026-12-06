@@ -510,6 +510,13 @@ def check_w18_gender_once_and_tax_id_only_for_non_citizens():
         detail = html(c.get("/opportunity/tax-id"))
         assert "only if you aren't a US citizen or green card holder" in detail
         assert "Women-identifying artists" in html(c.get("/opportunity/women"))
+        # Narrow conditions are shown as a check, never asked (Dec 6, 2026).
+        use_listings([synthetic(id="narrow", check_without_asking=["Lives in SYNTHETIC borough"])])
+        submit(c)
+        page = html(c.get("/results"))
+        assert 'id="questions"' not in page and "narrow" in ids_in(page, "review-title")
+        assert "Check before applying: Lives in SYNTHETIC borough." in page
+        assert "Lives in SYNTHETIC borough" in html(c.get("/opportunity/narrow"))
     finally:
         use_listings(REAL)
 

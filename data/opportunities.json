@@ -22,7 +22,8 @@
     "excludes_nyc": "Optional. true = a regional call for places that don't include New York City (such as the US South), so NYC-based artists are ruled out. Missing or null = no such rule.",
     "genders": "Optional. Gender identities the source accepts, from: woman, non_binary, man. Missing or null = no such rule.",
     "requirements_if_not_citizen_or_pr": "Optional. Requirements that apply only to artists who are not US citizens or green card holders (such as a US tax ID or US work papers). Asked only of those artists.",
-    "professionals_only": "Optional. true = the source asks for professional artists but doesn't say students can't apply: students (or artists who don't say) go to Check first instead of being asked a question. Missing or null = no such rule."
+    "professionals_only": "Optional. true = the source asks for professional artists but doesn't say students can't apply: students (or artists who don't say) go to Check first instead of being asked a question. Missing or null = no such rule.",
+    "check_without_asking": "Optional. Narrow conditions shown to the artist as \"Check before applying\" instead of asked as questions; the listing stays in Check first. Missing or null = none."
   },
   "listings": [
     {
@@ -272,9 +273,7 @@
       "fee_notes": "Up to three images free; image bundles can be bought for more. The organizer's blog (worldphoto.org, Jul 27, 2026) says there are no entry fees or hidden costs. The overall winner receives $5,000; category winners receive Sony equipment.",
       "min_age": null,
       "open_to": "worldwide",
-      "requirements_to_confirm": [
-        "Images were taken in 2026"
-      ],
+      "requirements_to_confirm": [],
       "accepted_media_text": "Standalone photographs on any device, across 10 categories.",
       "application_requirements_text": "Enter online at worldphoto.org.",
       "details_text": "Winners receive international media exposure.",
@@ -284,7 +283,10 @@
       ],
       "source_url": "https://www.worldphoto.org/sony-world-photography-awards",
       "verified_on": "2026-11-30",
-      "human_verified": true
+      "human_verified": true,
+      "check_without_asking": [
+        "Images were taken in 2026"
+      ]
     },
     {
       "id": "photoville-festival-2027",
@@ -764,9 +766,7 @@
       "fee_notes": "Not published on the page (checked Dec 5, 2026); may be in the guidelines PDF.",
       "min_age": null,
       "open_to": "nyc",
-      "requirements_to_confirm": [
-        "Lives in the Bronx"
-      ],
+      "requirements_to_confirm": [],
       "accepted_media_text": "Literary, media, visual and performing arts.",
       "application_requirements_text": "",
       "details_text": "$10,000 to individual Bronx artists. Winners complete a one-time public service activity within a year. Full guidelines are in the linked PDFs.",
@@ -776,7 +776,10 @@
       ],
       "source_url": "https://bronxcouncilonthearts.submittable.com/",
       "verified_on": "2026-12-05",
-      "human_verified": true
+      "human_verified": true,
+      "check_without_asking": [
+        "Lives in the Bronx"
+      ]
     },
     {
       "id": "a4-artists-fund-2027",
@@ -795,8 +798,7 @@
       "open_to": "nyc",
       "requirements_to_confirm": [
         "Has lived in New York City for at least one year",
-        "Can show proof of a New York City address dated before Feb 4, 2026",
-        "Connected to A4's community through identity or artistic practice"
+        "Can show proof of a New York City address dated before Feb 4, 2026"
       ],
       "accepted_media_text": "",
       "application_requirements_text": "Airtable form: residency and age proof, two works from the last three years and three short answers.",
@@ -808,6 +810,9 @@
       "human_verified": true,
       "requirements_if_not_citizen_or_pr": [
         "Has a US Social Security number or taxpayer ID (ITIN), needed to receive the grant money"
+      ],
+      "check_without_asking": [
+        "Connected to A4's community through identity or artistic practice"
       ]
     },
     {
@@ -825,9 +830,7 @@
       "fee_notes": "Not published on the source (checked Dec 5, 2026).",
       "min_age": null,
       "open_to": "worldwide",
-      "requirements_to_confirm": [
-        "Project needs research on the early modern world (about 1400 to 1800)"
-      ],
+      "requirements_to_confirm": [],
       "accepted_media_text": "",
       "application_requirements_text": "250-word abstract and 1,500-word project description, among other materials.",
       "details_text": "One to three months of research support between Jul 1, 2027 and Jun 30, 2028: $4,000 per virtual month or $5,000 per onsite month (award_usd shows one virtual month). No degree required.",
@@ -837,7 +840,10 @@
       ],
       "source_url": "https://www.folger.edu/institute/artist-research-fellowship",
       "verified_on": "2026-12-05",
-      "human_verified": true
+      "human_verified": true,
+      "check_without_asking": [
+        "Project needs research on the early modern world (about 1400 to 1800)"
+      ]
     },
     {
       "id": "gottlieb-individual-support-grant-2027",
@@ -1278,7 +1284,7 @@
       "source_notes": [
         "Budget is in pounds, so award_usd is left empty.",
         "No application fee stated.",
-        "The organizer prefers artists based in the UK, but artists anywhere may apply (moved here from the questions on Dec 6, 2026; it is a preference, not a rule)."
+        "The organizer prefers artists based in the UK, but artists anywhere may apply."
       ],
       "source_url": "https://www.artrabbit.com/artist-opportunities/2027/january/public-art-commission-220-blackfriars-road",
       "verified_on": "2026-12-05",

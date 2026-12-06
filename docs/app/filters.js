@@ -241,6 +241,12 @@
       }
     }
 
+    // Rules shown as a check, never asked (added Dec 6, 2026): narrow conditions
+    // that most artists can rule out by reading them.
+    for (const item of listing.check_without_asking || []) {
+      review.push(`Check before applying: ${item}.`);
+    }
+
     // Problems with the source itself
     for (const flag of listing.review_flags) review.push(`Source issue: ${flag}`);
     if (!listing.human_verified) {
