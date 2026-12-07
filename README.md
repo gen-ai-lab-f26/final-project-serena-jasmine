@@ -1,10 +1,10 @@
-# [Product name]
+# OpenCall
 
-> **One line:** [Who is it for, and what job does it do for them?]
+> **One line:** OpenCall shows emerging NYU artists which real art opportunities they can actually apply to, and why.
 
-- **Team:** [Names]
-- **Product Page:** `https://gen-ai-lab-f26.github.io/[your-repo]/`
-- **Live app or demo:** [Link, if you have one]
+- **Team:** Serena Hu, Jasmine Lamba
+- **Product Page:** https://gen-ai-lab-f26.github.io/final-project-serena-jasmine/
+- **Live app or demo:** https://opencall-beta.onrender.com (password-protected beta; the password is shared privately with testers) · Jasmine's GitHub Pages prototype: https://gen-ai-lab-f26.github.io/final-project-serena-jasmine/app/
 
 ## Start here
 
@@ -127,7 +127,7 @@ Results are recorded in [`TEST_LOG.md`](./TEST_LOG.md). Both apps run on your ow
 
 ### Deploying the beta (Serena's prototype, Render free plan)
 
-Not deployed yet: this needs the team's approval first. `render.yaml` describes the service; `requirements-render.txt` lists what it installs (no Streamlit); `.python-version` pins Python 3.14.
+Deployed at https://opencall-beta.onrender.com (checked live Dec 5–6, 2026). `render.yaml` describes the service; `requirements-render.txt` lists what it installs (no Streamlit); `.python-version` pins Python 3.14.
 
 - **Server:** gunicorn with **one** process and 4 threads. Keep one process: profiles and AI limits live in that process's memory.
 - **Secrets go only in Render's dashboard,** never in files or chats: `GEMINI_API_KEY` (free-tier key, project without billing) and `BETA_PASSWORD` (12+ characters, shared privately with testers). Render generates `SECRET_KEY`. With `OPENCALL_ENV=production` the app refuses to start if `SECRET_KEY` or `BETA_PASSWORD` is missing or too short.
