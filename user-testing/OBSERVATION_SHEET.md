@@ -14,8 +14,8 @@ One copy per tester; see `PROTOCOL.md`. Completed sheets stay in `tester-data/` 
 | Optional consents: quotes / screen recording | ___ / ___ |
 | Artwork input | images (number ___) / written description only |
 | Prior relationship to the team | |
-| **Deployed commit** (Render dashboard, Events) | ________ (any commit; website code must be unchanged since `623003f`) |
-| **Website code unchanged?** (`git diff --stat 623003f <deployed commit> -- opencall data render.yaml requirements-render.txt .python-version` prints nothing) | yes / no |
+| **Deployed commit** (Render dashboard, Events) | ________ (any commit; website code must be unchanged since `e9343fa`) |
+| **Website code unchanged?** (`git diff --stat e9343fa <deployed commit> -- opencall data render.yaml requirements-render.txt .python-version` prints nothing) | yes / no |
 | **Dataset fingerprint**: packet / answer key | ________ / ________ (baseline `9d9ac455f1ba`) |
 | Chat tool / plan / model shown | |
 | Fresh chat conversation confirmed (memory off where possible) | yes / no |
