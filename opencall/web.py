@@ -515,7 +515,7 @@ def inject_session_state():
 
 @app.route("/portfolio", methods=["GET", "POST"])
 def portfolio():
-    form_values = {"statement": "", "disciplines": [], "mode": "ai" if ai.is_configured() else "manual"}
+    form_values = {"statement": "", "disciplines": [], "mode": "manual"}  # describing it yourself is the default (tester 2, Dec 7)
     if request.method == "GET":
         profile = current_profile()
         if profile:
@@ -600,7 +600,7 @@ def profile_page():
 
 @app.errorhandler(413)
 def too_large(_error):
-    return render_portfolio({"statement": "", "disciplines": [], "mode": "ai"},
+    return render_portfolio({"statement": "", "disciplines": [], "mode": "manual"},
                             [f"That upload was too large. Use up to {MAX_FILES} images of "
                              f"{MAX_BYTES // (1024 * 1024)} MB or less each."]), 413
 

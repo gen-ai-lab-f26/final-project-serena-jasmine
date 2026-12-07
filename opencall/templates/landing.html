@@ -18,7 +18,7 @@
       <div class="mosaic">
         {% if hero_art|length > 0 %}{{ artwork_figure(hero_art[0]) }}{% endif %}
         {% for item in closing[:2] %}
-          <a href="{{ url_for('opportunity', listing_id=item.listing.id) }}" aria-label="{{ item.listing.title }}, {{ TYPE_LABELS[item.listing.type] }}, deadline {{ item.deadline }}">{{ poster(item) }}</a>
+          <a href="{{ url_for('opportunity', listing_id=item.listing.id) }}" aria-label="{{ item.listing.title }}, {{ TYPE_LABELS[item.listing.type] }}, deadline {{ item.deadline }}">{{ poster(item, titled=true) }}</a>
         {% endfor %}
         {% if hero_art|length > 1 %}{{ artwork_figure(hero_art[1]) }}{% endif %}
       </div>

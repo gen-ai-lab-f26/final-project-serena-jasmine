@@ -92,6 +92,8 @@ ul, ol { margin: 0; padding: 0; }
 .poster.big .p-mon { font-size: clamp(40px, 4.6vw, 80px); }
 .poster.big { padding: 20px; }
 .poster.big .p-top, .poster.big .p-bottom { font-size: 15px; }
+.poster .p-title { font-size: clamp(15px, 1.3vw, 19px); font-weight: 650; letter-spacing: -.02em; line-height: 1.2; margin-top: auto; padding-top: 10px; }
+.poster .p-title + .p-bottom { margin-top: 8px; }
 .p-badge { background: var(--ink); color: var(--bg); border-radius: 999px; padding: 2px 9px; font-size: 12px; }
 .type-exhibition { background: var(--exhibition); }
 .type-residency { background: var(--residency); }
@@ -106,8 +108,8 @@ ul, ol { margin: 0; padding: 0; }
 /* ------------------------------------------------------------------- tiles */
 .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px 14px; list-style: none; }
 .tile { position: relative; }
-.tile-cap { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding-top: 10px; }
-.tile-title { font-size: 15px; font-weight: 500; letter-spacing: -.01em; line-height: 1.3; }
+.tile-cap { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding-top: 12px; }
+.tile-title { font-size: 19px; font-weight: 650; letter-spacing: -.02em; line-height: 1.25; }  /* names easier to scan (tester 2, Dec 7) */
 .tile-title a { text-decoration: none; }
 .tile-title a::after { content: ""; position: absolute; inset: 0; }
 .tile:hover .tile-title a { text-decoration: underline; }
@@ -282,6 +284,7 @@ input[aria-invalid="true"] { border: 2px solid var(--no); }
 .mode-body { display: grid; gap: 3px; font-size: 14px; color: var(--ink-2); }
 .mode-body strong { font-size: 16px; color: var(--ink); }
 .mode-note { color: var(--no); }
+.mode-tag { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--exhibition); color: var(--ink); font-size: 12px; font-weight: 500; vertical-align: 1px; }
 .drop { position: relative; display: grid; place-items: center; gap: 2px; min-height: 140px; padding: 20px; border: 1.5px dashed #A8A295; border-radius: 14px; background: #fff; text-align: center; cursor: pointer; }
 .drop:hover, .drop:focus-within { border-color: var(--ink); }
 .drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }

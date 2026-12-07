@@ -53,7 +53,9 @@ What the baseline showed: hand plain ChatGPT our checked list and it sorts it ab
 
 **Tester 1, an NYU art student (mixed-media painter):** with no coaching, she chose to write her profile herself, described her own work, and reached her results list without getting stuck. Her verdict: "fast and easy and simple to follow." It took her about 5 minutes to find a call she'd apply to, one of OpenCall's top 3 picks for her.
 
-[Testers 2 and 3: what they did, how long it took, and where they got stuck.]
+**Tester 2, a recent University of Michigan graduate in UX design who moved to NYC:** with no coaching, she reached her results and found a call she'd apply to in about 5–10 minutes. "I could definitely see myself using something like this especially to quickly figure out what im eligible for." She said she might hesitate to upload her work after reading that Google may use it, and that names were hard to scan next to the big dates. We fixed both the same day: describing your work yourself is now the default, labeled "No images uploaded", and names are larger on every card.
+
+[Tester 3, if there is one.]
 
 ### What broke, and what we changed
 
