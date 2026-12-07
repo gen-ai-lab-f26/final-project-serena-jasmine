@@ -6,50 +6,38 @@ Your agent reads this file first. Keep it short and current.
 
 - **What this builds:** OpenCall is an AI-powered discovery platform that helps emerging visual artists working in physical art and media find relevant, eligible, and affordable opportunities (exhibitions, residencies, grants/fellowships, competitions/prizes, publications and commissions) based on their artwork, preferences and budget.
 - **Who it's for:** see `INTENT.md`
-- **Stack:** Two prototypes are being compared before the team picks the final product. Both use Python, the structured JSON opportunity dataset and the same rule-based filters (`opencall/filters.py`).
-  - **Jasmine's prototype:** Streamlit (`jasmine_app.py`). Preferences form and rule-based results; no AI yet.
-  - **Jasmine's website:** plain HTML/CSS/JavaScript in `docs/app/`, served by GitHub Pages at https://gen-ai-lab-f26.github.io/final-project-serena-jasmine/app/. Runs the same rules in the browser (`filters.js`). Visitors never need an API key. It also shows opportunities found by Jasmine's AI web search agent (`data/ai_finds.json`), tagged "Found by AI, not verified".
-  - **Jasmine's AI agent:** `tools/find_opportunities.py`, run in the Icecube cube with the class OpenRouter credits. Searches the web with OpenRouter's web plugin and saves checked, unverified finds to `data/ai_finds.json`.
-  - **Serena's prototype:** Flask with hand-written HTML/CSS (Jinja templates, no JavaScript framework, no database), plus an AI provider layer (`opencall/providers/`). Default: Google Gemini on the free tier (official `google-genai` library, model `gemini-3.5-flash-lite`). OpenAI (`gpt-6-luna`, paid) remains available only if `.env` selects it; the app never falls back on its own.
+- **Stack:** Python, the structured JSON opportunity dataset and the rule-based filters (`opencall/filters.py`).
+  - **The website (Serena's):** Flask with hand-written HTML/CSS (Jinja templates, no JavaScript framework, no database), plus an AI provider layer (`opencall/providers/`). Default: Google Gemini on the free tier (official `google-genai` library, model `gemini-3.5-flash-lite`). OpenAI (`gpt-6-luna`, paid) remains available only if `.env` selects it; the app never falls back on its own.
+  - **Jasmine's AI agent:** `tools/find_opportunities.py`, run in the Icecube cube with the class OpenRouter credits. Searches the web with OpenRouter's web plugin and saves checked, unverified finds to `data/ai_finds.json` for a person to review. The website does not show these finds.
 - **Product Page:** `docs/index.md`, plain Markdown that GitHub Pages turns into the team's public page. Fill it only with facts from `INTENT.md` and `TEST_LOG.md`, and leave a [bracket] where the team has no answer yet.
 
 ## Commands
 
-One environment and one `requirements.txt` cover both prototypes.
-
 - **Install (Windows):** `py -m venv .venv` then `.venv\Scripts\python -m pip install -r requirements.txt`
 - **Install (Mac/Linux):** `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`
-- **Run Jasmine's prototype:** `.venv\Scripts\python -m streamlit run jasmine_app.py` (Mac/Linux: `.venv/bin/streamlit run jasmine_app.py`)
-- **Run Serena's prototype:** `.venv\Scripts\python run.py` (Mac/Linux: `.venv/bin/python run.py`), then open http://127.0.0.1:5000
+- **Run the website:** `.venv\Scripts\python run.py` (Mac/Linux: `.venv/bin/python run.py`), then open http://127.0.0.1:5000
 - **Run the filters alone:** `.venv\Scripts\python -m opencall.filters` (prints results for an example artist profile)
 - **Check (filters):** `.venv\Scripts\python tests\check.py`
-- **Check (Jasmine's prototype):** `.venv\Scripts\python tests\check_jasmine_app.py`
-- **Try Jasmine's website locally:** `.venv\Scripts\python -m http.server 8000`, then open http://localhost:8000/docs/app/?data=/data/opportunities.json
 - **Run Jasmine's AI agent (in the cube; spends about 1 cent of class credit per search, asks first):** `python3 tools/find_opportunities.py`
 - **Check (Jasmine's AI agent):** `.venv\Scripts\python tests\check_websearch.py` (fake server only: no AI calls, no credits)
-- **Check (Jasmine's website):** `.venv\Scripts\python tests\check_website.py` (needs Node.js) and `.venv\Scripts\python tests\check_website_browser.py` (needs `pip install playwright` and Chrome). AI parts use a local fake server: nothing is sent and nothing is charged.
-- **Check (Serena's prototype):** `.venv\Scripts\python tests\check_web.py` (website), `.venv\Scripts\python tests\check_gemini.py` (Gemini provider and provider layer) and `.venv\Scripts\python tests\check_ai.py` (uploads, profiles and AI steps via the OpenAI provider). All AI checks use fake responses: nothing is sent and nothing is charged.
+- **Check (website):** `.venv\Scripts\python tests\check_web.py` (website), `.venv\Scripts\python tests\check_gemini.py` (Gemini provider and provider layer) and `.venv\Scripts\python tests\check_ai.py` (uploads, profiles and AI steps via the OpenAI provider). All AI checks use fake responses: nothing is sent and nothing is charged.
 - **AI usage report:** `.venv\Scripts\python tools\usage_report.py` (calls, outcomes, tokens, latency, actual and paid-equivalent cost, full runs).
-- **AI key (Serena's prototype):** put `GEMINI_API_KEY=...` in `.env` (never committed), created in Google AI Studio in a Cloud project **without billing** so it stays free. Without a key the app runs in manual-profile mode. Optional: `OPENCALL_MODEL`, `AI_PROVIDER` (`gemini` default, `openai`), `OPENCALL_BILLING`, `OPENCALL_MAX_CALLS_PER_MINUTE` (default 10 on the free tier). Never use class-managed keys without permission. Gemini free-tier terms: content may be used to improve Google products and read by human reviewers; users must be 18+; the consent screen says so.
+- **AI key (website):** put `GEMINI_API_KEY=...` in `.env` (never committed), created in Google AI Studio in a Cloud project **without billing** so it stays free. Without a key the app runs in manual-profile mode. Optional: `OPENCALL_MODEL`, `AI_PROVIDER` (`gemini` default, `openai`), `OPENCALL_BILLING`, `OPENCALL_MAX_CALLS_PER_MINUTE` (default 10 on the free tier). Never use class-managed keys without permission. Gemini free-tier terms: content may be used to improve Google products and read by human reviewers; users must be 18+; the consent screen says so.
 - On Windows, use `py` or the `.venv` Python, not `python`/`python3`, which may open the Microsoft Store instead.
 
 ## Files
 
 - `data/opportunities.json`: curated real opportunities of all six types. Field meanings are in its `schema_notes`. Set `human_verified` to true only after a person checks the listing against its `source_url`. Use `review_flags` for problems that still need checking (they block the listing) and `source_notes` for problems a person has already reviewed (shown as notes only).
-- `opencall/filters.py`: rule-based checks (no AI) for opportunity type, media, eligibility, deadline and total-cost budget. Shared by both prototypes. Listing text that gives orders to an AI (prompt injection) sends the listing to review; the AI step never receives it.
+- `opencall/filters.py`: rule-based checks (no AI) for opportunity type, media, eligibility, deadline and total-cost budget. Used by the website. Listing text that gives orders to an AI (prompt injection) sends the listing to review; the AI step never receives it.
 - `tests/check.py`: checks matching `TEST_LOG.md` section 2, run on synthetic listings.
 
-Jasmine's prototype:
+Jasmine's AI agent:
 
-- `jasmine_app.py`: Jasmine's Streamlit app (one of two team prototypes being compared).
-- `tests/check_jasmine_app.py`: fills in Jasmine's app form automatically and checks the results match the filters.
-- `docs/app/`: Jasmine's website (`index.html`, `style.css`, `app.js`, `filters.js`, `router.js` for the About view). Design: sage gallery wall, Cormorant Garamond headings and Instrument Sans text (self-hosted in `docs/app/fonts/`, SIL Open Font License; never load fonts from outside services), three public-domain works from The Met (Bierstadt, Degas, Hokusai) in `docs/app/art/`, all credited on the About view. It reads `data/opportunities.json` from the repo on GitHub, so listings stay in one place. `filters.js` is a line-by-line copy of the rules in `opencall/filters.py`, including the prompt-injection check: **if you change a rule, change it in both files** (`tests/check_website.py` fails if they disagree). Visitors never see a key box: the optional "describe my work" AI step only appears on the presenter link (`?presenter=1`) and uses a key the presenter types in, kept in that browser tab only. The site also reads `data/ai_finds.json` and always treats those finds as unverified (it forces `human_verified` to false and skips malformed entries), so the rules can only put them in Needs review or Excluded.
 - `opencall/websearch.py`, `tools/find_opportunities.py`: Jasmine's AI web search agent. Each find must link to a site the web search returned (OpenRouter citations), have complete, well-formed details, and not repeat a listing; at most 8 per search; every find gets `human_verified: false` and a review flag. The key comes from the cube (`OPENROUTER_API_KEY`, `.env`, or Pi's settings) and is never printed, logged or saved. The script asks before spending, logs each run's tokens and cost to `logs/ai_search_runs.jsonl` and saves the AI's raw answer to `logs/last_search_reply.json` (neither committed).
 - `data/ai_finds.json`: AI finds, never verified. To verify one, check every field against its source and move it to `data/opportunities.json` with `human_verified: true`.
-- `tests/check_websearch.py`: checks the agent with SIMULATED replies from the fake server (good and deliberately bad finds, key handling, cost log).
-- `tests/check_website.py`, `tests/check_website_browser.py`, `tests/fake_openrouter.py`: website checks. The AI parts use a local fake server with simulated answers, so they make no real AI calls.
+- `tests/check_websearch.py`, `tests/fake_openrouter.py`: checks the agent with SIMULATED replies from a local fake server (good and deliberately bad finds, key handling, cost log). No real AI calls.
 
-Serena's prototype:
+The website (Serena's):
 
 - `opencall/web.py`: the Flask website. It calls `load_listings`, `filter_listings` and `check_listing` and never re-implements or overrides them. Preferences are kept only in the browser session.
 - `opencall/templates/`, `opencall/static/opencall.css`: page layouts and styling. Design: one typeface (Inter), pill buttons, each call shown as a poster tile with its deadline set large and coloured by type, a Grid / Index switch on Open calls, and real, licensed artwork. Never draw fake artwork.

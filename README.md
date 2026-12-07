@@ -4,7 +4,7 @@
 
 - **Team:** Serena Hu, Jasmine Lamba
 - **Product Page:** https://gen-ai-lab-f26.github.io/final-project-serena-jasmine/
-- **Live app or demo:** https://opencall-beta.onrender.com (password-protected beta; the password is shared privately with testers) · Jasmine's GitHub Pages prototype: https://gen-ai-lab-f26.github.io/final-project-serena-jasmine/app/
+- **Live app or demo:** https://opencall-beta.onrender.com (password-protected beta; the password is shared privately with testers)
 
 ## Start here
 
@@ -62,14 +62,9 @@ Pull before you start (`git pull`), commit when something works, and push when y
 
 ## Running it
 
-OpenCall has **two prototypes** that the team is comparing before choosing the final product. Both use the same opportunity data (`data/opportunities.json`) and the same rule-based filters (`opencall/filters.py`).
+OpenCall is one website, built with Flask (`opencall/web.py`): artwork upload, an editable artist profile, rule-based results from the verified opportunity data (`data/opportunities.json`, checked by `opencall/filters.py`), and optional AI profile drafting and fit explanations (free Google Gemini key).
 
-| Prototype | Built with | What it does now | Start it |
-| --- | --- | --- | --- |
-| Jasmine's | Streamlit (`jasmine_app.py`) | Preferences form and rule-based results; no AI yet | `streamlit run jasmine_app.py` |
-| Serena's | Flask (`opencall/web.py`) | Designed website, artwork upload, editable artist profile, rule-based results, AI profile drafting and fit explanations (free Google Gemini key, optional) | `python run.py` |
-
-### Install once (covers both)
+### Install once
 
 You need Python 3.11 or newer. From the repo folder:
 
@@ -87,21 +82,14 @@ python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 ```
 
-### Run Jasmine's prototype
-
-- Windows: `.venv\Scripts\python -m streamlit run jasmine_app.py`
-- Mac/Linux: `.venv/bin/streamlit run jasmine_app.py`
-
-Streamlit opens it in your browser (usually http://localhost:8501).
-
-### Run Serena's prototype
+### Run it
 
 - Windows: `.venv\Scripts\python run.py`
 - Mac/Linux: `.venv/bin/python run.py`
 
-Then open http://127.0.0.1:5000. Stop either app with Ctrl+C.
+Then open http://127.0.0.1:5000. Stop it with Ctrl+C.
 
-**AI features (Serena's prototype, optional):** the default AI provider is Google Gemini on the free tier, model `gemini-3.5-flash-lite` (change it with `OPENCALL_MODEL` in `.env`; the app never switches model or provider on its own).
+**AI features (optional):** the default AI provider is Google Gemini on the free tier, model `gemini-3.5-flash-lite` (change it with `OPENCALL_MODEL` in `.env`; the app never switches model or provider on its own).
 
 1. In Google AI Studio choose **Get API key** and create the key in a Google Cloud project **without a billing account** (a key on a billing-enabled project is charged at paid rates).
 2. Copy `.env.example` to `.env`, open `.env` in a text editor, paste the key after `GEMINI_API_KEY=` and save. Never paste the key into chats, issues or code.
@@ -117,17 +105,17 @@ Without a key the site still works: artists write their profile themselves and r
 
 | Command (Windows) | Checks |
 | --- | --- |
-| `.venv\Scripts\python tests\check.py` | Shared rule-based filters |
-| `.venv\Scripts\python tests\check_jasmine_app.py` | Jasmine's prototype |
-| `.venv\Scripts\python tests\check_web.py` | Serena's prototype: website pages |
-| `.venv\Scripts\python tests\check_gemini.py` | Serena's prototype: Gemini provider and AI provider layer, using fake responses (nothing sent to Google) |
-| `.venv\Scripts\python tests\check_ai.py` | Serena's prototype: uploads and AI steps via the OpenAI provider, using fake responses (no paid calls) |
+| `.venv\Scripts\python tests\check.py` | Rule-based filters |
+| `.venv\Scripts\python tests\check_web.py` | Website pages |
+| `.venv\Scripts\python tests\check_gemini.py` | Gemini provider and AI provider layer, using fake responses (nothing sent to Google) |
+| `.venv\Scripts\python tests\check_ai.py` | Uploads and AI steps via the OpenAI provider, using fake responses (no paid calls) |
+| `.venv\Scripts\python tests\check_websearch.py` | Jasmine's AI opportunity-finding agent (`tools/find_opportunities.py`), using simulated replies (no AI calls) |
 
-Results are recorded in [`TEST_LOG.md`](./TEST_LOG.md). Both apps run on your own computer; Serena's prototype can also be deployed as a password-protected beta (below).
+Results are recorded in [`TEST_LOG.md`](./TEST_LOG.md). The site runs on your own computer and is also deployed as a password-protected beta (below).
 
-### Deploying the beta (Serena's prototype, Render free plan)
+### Deploying the beta (Render)
 
-Deployed at https://opencall-beta.onrender.com (checked live Dec 5–6, 2026). `render.yaml` describes the service; `requirements-render.txt` lists what it installs (no Streamlit); `.python-version` pins Python 3.14.
+Deployed at https://opencall-beta.onrender.com (checked live Dec 5–6, 2026). `render.yaml` describes the service; `requirements-render.txt` lists what it installs; `.python-version` pins Python 3.14.
 
 - **Server:** gunicorn with **one** process and 4 threads. Keep one process: profiles and AI limits live in that process's memory.
 - **Secrets go only in Render's dashboard,** never in files or chats: `GEMINI_API_KEY` (free-tier key, project without billing) and `BETA_PASSWORD` (12+ characters, shared privately with testers). Render generates `SECRET_KEY`. With `OPENCALL_ENV=production` the app refuses to start if `SECRET_KEY` or `BETA_PASSWORD` is missing or too short.

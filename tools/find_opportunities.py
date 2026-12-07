@@ -12,8 +12,8 @@ What it does:
   3. Checks every find with opencall/websearch.py: it must link to a site the
      search returned, have complete details, and not repeat a listing we have.
   4. Adds the new finds to data/ai_finds.json, each marked "not verified".
-     The website shows them tagged "Found by AI, not verified"; the rules can
-     only put them in Needs review or Excluded until a person checks them.
+     The website doesn't show them; a person checks each one against its
+     source before moving it into data/opportunities.json.
   5. Prints what it kept, what it left out and why, and what the search cost,
      and adds one line about the run to logs/ai_search_runs.jsonl (not on GitHub).
 
@@ -203,7 +203,7 @@ def main(argv=None, ask=input, env=os.environ, home=None):
              "cost_usd": cost})
     print(f"The AI's raw answer is saved in {LOG_FILE.parent.name}/{REPLY_FILE_NAME} (not on GitHub).")
     if not result["error"]:
-        print("Next: open data/ai_finds.json to look over the finds, then upload it to GitHub so the website shows them.")
+        print("Next: open data/ai_finds.json to look over the finds; move a find into data/opportunities.json only after checking it against its source.")
     return 0 if not result["error"] else 4
 
 
