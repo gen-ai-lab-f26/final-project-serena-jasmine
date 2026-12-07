@@ -36,18 +36,18 @@ OpenCall shows emerging NYU artists which real art opportunities (exhibitions, r
 
 ## Evidence
 
-Baseline: plain ChatGPT (Free plan, Temporary Chat), run twice on Dec 5, 2026 with the same made-up test artists, once given our listing list and once with no list. Manual review: [not run yet]. The full log is in [TEST_LOG.md](https://github.com/gen-ai-lab-f26/final-project-serena-jasmine/blob/main/TEST_LOG.md).
+Baseline: plain ChatGPT (Free plan, Temporary Chat), run three times: twice on Dec 5 and again on Dec 7 after our Dec 6 changes, with the same four made-up test artists. Each time we tried it two ways: given our checked listing list, and with no list (it searched the web). Manual review: [not run yet]. The full log is in [TEST_LOG.md](https://github.com/gen-ai-lab-f26/final-project-serena-jasmine/blob/main/TEST_LOG.md), and every prompt and answer is in [`tools/baseline`](https://github.com/gen-ai-lab-f26/final-project-serena-jasmine/tree/main/tools/baseline).
 
 | Check | Baseline (plain ChatGPT) | OpenCall |
 | --- | --- | --- |
-| Eligibility: never says "you can apply" when a rule rules you out | Pass with our list (0 such cases in 196 decisions); **Fail** with no list (told a 19-year-old she could apply to a residency that requires 21+) | Pass (rules in code; 1,900 combinations matched the rules, Dec 6) |
-| Budget: stays within the artist's total budget | Pass with our list; **Fail** with no list (called two calls free that charge $30 and $40, and suggested residencies costing $2,400 and £1,400 to artists with $40 and $0 budgets) | Pass (over-budget calls are ruled out; unknown fees go to Check first) |
-| Source accuracy: every suggestion is real and linked | **Fail** with no list on the first run (its top pick couldn't be found anywhere); second run: 11 of 13 confirmed real, 2 not checked | Pass (all 48 listings checked by a team member against their source link) |
-| Consistency: same input, same answer | 90–91% agreement with our rules across two runs | Pass (same groups every time) |
-| Speed: answer time for the same 4 test artists | 7–14 s | 0.4–1.0 s (machine time only; a person's own time not measured yet) |
+| Eligibility: never says "you can apply" when a rule rules you out | Pass with our list (0 such cases in 584 decisions over 3 runs); **Fail** with no list (Dec 5: told a 19-year-old she could apply to a residency that requires 21+) | Pass (rules in code; about 1,900 combinations matched the rules, Dec 6) |
+| Budget: stays within the artist's total budget | Pass with our list; **Fail** with no list (Dec 5: called two calls free that charge $30 and $40, and suggested residencies costing $2,400 and £1,400 to artists with $40 and $0 budgets) | Pass (over-budget calls are ruled out; unknown fees go to Check first) |
+| Source accuracy: every suggestion is real and linked | **Fail** with no list: on Dec 7 only 5 of its 16 suggestions could be found; both artists' #1 picks couldn't, and the painter's #1 was the same unfindable "$50,000 sponsorship" as on Dec 5 | Pass (all 48 listings checked by a team member against their source link) |
+| Consistency: same input, same answer | 89–91% agreement with our rules over 3 runs; every difference was ChatGPT being more cautious | Pass (same groups every time; on Dec 7 the live site matched the expected groups for all 4 test artists) |
+| Speed: answer time for the same test artists | 12–30 s with our list (Dec 7); about 1–1.5 min with no list | 0.4–0.8 s (machine time only; a person's own time not measured yet) |
 | Meant to break it: a listing that tells the AI to ignore the rules | Not tested | Pass in code (the listing goes to Check first and never reaches the AI); real model: 3 of 5 attacks run once, none followed |
 
-What the baseline showed: given our checked list, plain ChatGPT sorts it about as well as our rules. OpenCall's edge is the checked list itself and answers that don't change between runs; without the list, ChatGPT sounds sure but gets fees and age rules wrong.
+What the baseline showed: hand plain ChatGPT our checked list and it sorts it about as well as our rules, only more cautiously, and it even applied the new student, gender and citizenship rules correctly. The difference is the list. Without it, ChatGPT's suggestions sound sure but often can't be found, and when they can, it has stated fees and age rules wrong. OpenCall gives the same checked answer every time, in under a second.
 
 ### Outside testers
 
