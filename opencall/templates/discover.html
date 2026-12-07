@@ -7,7 +7,7 @@
 {% macro on(field, value) %}{{ 'y' if p.get(field) and value in p.get(field) else '' }}{% endmacro %}
 <div class="wrap narrow">
   <header class="page-head">
-    {{ progress(2) }}
+    {{ progress(1) }}
     <h1>What are you looking for?</h1>
     <p class="lede">Everything here is optional. Anything you leave blank stays unknown, and calls that depend on it are marked for you to check, not hidden.</p>
   </header>
@@ -120,8 +120,16 @@
     </fieldset>
 
     <div class="form-end">
+      {% if not profile %}
+      <p>Next, you can add your work so we can explain which calls may suit it. It's optional.</p>
+      <div class="end-actions">
+        <button class="link" type="submit" name="next" value="results">Skip and see my matches</button>
+        <button class="pill dark big" type="submit" name="next" value="work">Next: add my work <span aria-hidden="true">&rarr;</span></button>
+      </div>
+      {% else %}
       <p>You can change these at any time.</p>
-      <div class="end-actions"><button class="pill dark big" type="submit">Show my open calls <span aria-hidden="true">&rarr;</span></button></div>
+      <div class="end-actions"><button class="pill dark big" type="submit" name="next" value="results">Show my matches <span aria-hidden="true">&rarr;</span></button></div>
+      {% endif %}
     </div>
   </form>
 </div>

@@ -16,8 +16,8 @@
       <nav aria-label="Main">
         <ul class="pills">
           <li><a class="pill" href="{{ url_for('browse') }}" {% if request.endpoint == 'browse' %}aria-current="page"{% endif %}>Open calls</a></li>
-          <li><a class="pill" href="{{ url_for('portfolio') }}" {% if request.endpoint in ('portfolio', 'profile_page', 'discover') %}aria-current="page"{% endif %}>Find yours</a></li>
-          {% if has_prefs %}<li><a class="pill" href="{{ url_for('results') }}" {% if request.endpoint == 'results' %}aria-current="page"{% endif %}>Your results</a></li>{% endif %}
+          <li><a class="pill" href="{{ url_for('discover') }}" {% if request.endpoint in ('portfolio', 'profile_page', 'discover') %}aria-current="page"{% endif %}>Find my matches</a></li>
+          {% if has_prefs %}<li><a class="pill" href="{{ url_for('results') }}" {% if request.endpoint == 'results' %}aria-current="page"{% endif %}>Your matches</a></li>{% endif %}
           <li><a class="pill" href="{{ url_for('landing') }}#how">About</a></li>
         </ul>
       </nav>
@@ -33,7 +33,7 @@
     <div class="wrap">
       <p><strong>opencall</strong> · a student project for emerging visual artists</p>
       <div>
-        <p>Every call is checked by hand against its original listing, but details change: the organizer's page is always the final word. OpenCall never applies, pays or sends anything for you.</p>
+        <p>Every call's details are verified against the organizer's own page, but they can change: the organizer's page is always the final word. OpenCall never applies, pays or sends anything for you.</p>
         {% block footer_extra %}{% endblock %}
       </div>
     </div>

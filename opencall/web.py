@@ -520,6 +520,8 @@ def portfolio():
         profile = current_profile()
         if profile:
             form_values.update(statement=profile["statement"], disciplines=profile["disciplines"])
+        elif (session.get("prefs") or {}).get("disciplines"):
+            form_values["disciplines"] = session["prefs"]["disciplines"]  # media already given on the preferences page
         return render_portfolio(form_values, [])
 
     statement = (request.form.get("statement") or "").strip()[:MAX_STATEMENT]
@@ -590,7 +592,7 @@ def profile_page():
         s["profile"] = updated
         s.pop("fit", None)
         if not errors and updated["approved"]:
-            return redirect(url_for("discover"))
+            return redirect(url_for("results") if session.get("prefs") else url_for("discover"))
         if not errors:
             return redirect(url_for("profile_page", saved=1))
     return render_template("profile.html", p=s["profile"], errors=errors, list_fields=LIST_FIELDS,
@@ -648,6 +650,10 @@ def discover():
             if old.get(key):
                 prefs[key] = old[key]
         session["prefs"] = prefs
+        # Preferences come first (peer feedback, Dec 7). With no profile yet, the
+        # artist chooses: add their work next (optional) or go straight to matches.
+        if request.form.get("next") == "work" and not current_profile():
+            return redirect(url_for("portfolio"))
         return redirect(url_for("results"))
     prefs = session.get("prefs") or {}
     profile = current_profile()

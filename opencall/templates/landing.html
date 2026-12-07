@@ -7,12 +7,12 @@
   <section class="hero" aria-labelledby="hero-title">
     <div>
       <h1 id="hero-title">Your work belongs out in the world.</h1>
-      <p class="lede">Exhibitions, residencies, grants and publications for emerging artists, each checked by hand against the original call. Tell us about your work and what you can spend; see what you can actually apply to, and why it might fit.</p>
+      <p class="lede">OpenCall matches emerging artists with exhibitions, residencies, grants and other open calls, based on your art practice, your preferences and your budget. See what you can actually apply to, and why it might suit your work.</p>
       <div class="ctas">
-        <a class="pill dark big" href="{{ url_for('portfolio') }}">Find calls for my work <span aria-hidden="true">&rarr;</span></a>
+        <a class="pill dark big" href="{{ url_for('discover') }}">Find my matches <span aria-hidden="true">&rarr;</span></a>
         <a class="pill big" href="{{ url_for('browse') }}">Browse all {{ number_word(total) }}</a>
       </div>
-      <p class="aside">No account needed. Nothing is ever applied for or paid on your behalf.</p>
+      <p class="aside">Start with what you're looking for; adding your work is optional. No account needed. Nothing is ever applied for or paid on your behalf.</p>
     </div>
     <div>
       <div class="mosaic">
@@ -39,15 +39,15 @@
   <section class="section" id="how" aria-labelledby="how-title">
     <div class="bar"><h2 id="how-title">How it works</h2></div>
     <ol class="how">
-      <li><span class="n" aria-hidden="true">01</span><h3>Show us your work</h3><p>Describe it in your own words, or let AI draft a profile from your images. You edit every word before it's used.</p></li>
-      <li><span class="n" aria-hidden="true">02</span><h3>We check the rules</h3><p>Deadlines, total costs, age, location and format are checked by plain code, never guessed. Anything unclear is marked for you.</p></li>
-      <li><span class="n" aria-hidden="true">03</span><h3>You decide</h3><p>Each call links to its source, with what it asks for, what it costs, what's still unclear, and why it might suit your work.</p></li>
+      <li><span class="n" aria-hidden="true">01</span><h3>Tell us what you need</h3><p>The kinds of call, your media, where you're based and what you can spend. Deadlines, costs, age and location are then checked by plain code, never guessed.</p></li>
+      <li><span class="n" aria-hidden="true">02</span><h3>Add your work, if you like</h3><p>Describe it in your own words, or let AI draft a profile from your images. You edit and approve every word before it's used.</p></li>
+      <li><span class="n" aria-hidden="true">03</span><h3>You decide</h3><p>Each match links to the organizer's page, with what it asks for, what it costs, what's still unclear, and why it might suit your work.</p></li>
     </ol>
   </section>
 
   {% if band_art %}
   <section class="section" aria-labelledby="practice-title">
-    <div class="bar"><h2 id="practice-title">For every kind of practice</h2><span class="note">Painting, prints, photography, drawing, textiles, sculpture, film and zines</span></div>
+    <div class="bar"><h2 id="practice-title">A few of the media we cover</h2><span class="note">These {{ number_word(band_art|length) }} are examples only. OpenCall covers {{ number_word(DISCIPLINE_LABELS|length) }} media: {% for label in DISCIPLINE_LABELS.values() %}{{ label if loop.first else label|lower }}{% if loop.revindex == 2 %} and {% elif not loop.last %}, {% endif %}{% endfor %}.</span></div>
     <ul class="art-band">
       {% for a in band_art %}
         <li><figure class="art" style="aspect-ratio:4/5"><img src="{{ url_for('static', filename='art/' ~ a.file) }}" alt="{{ a.alt }}" loading="lazy"></figure>
@@ -58,7 +58,7 @@
   {% endif %}
 
   <section class="section" aria-labelledby="collection-title">
-    <div class="bar"><h2 id="collection-title">Browse by kind</h2><span class="note">A small collection, checked by hand{% if last_verified %} · last checked {{ last_verified }}{% endif %}</span></div>
+    <div class="bar"><h2 id="collection-title">Browse by kind</h2><span class="note">A small collection; each call verified against the organizer's own page{% if last_verified %} · last checked {{ last_verified }}{% endif %}</span></div>
     <ul class="pills">
       {% for t in types_present %}
         <li><a class="pill big" href="{{ url_for('browse', type=t) }}"><span class="swatch type-{{ t }}" aria-hidden="true"></span>{{ TYPE_LABELS[t] }} <span class="count">{{ counts[t] }}</span></a></li>

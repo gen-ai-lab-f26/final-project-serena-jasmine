@@ -227,7 +227,8 @@ PROFILE_SYSTEM = """You help an emerging visual artist draft an editable profile
 
 Rules:
 1. "observations": only what is directly visible: apparent medium or materials, colour, composition, marks and texture, subject matter, presentation. No interpretation or judgement.
-2. "themes" and "interests": possible interpretations. Word each one tentatively (for example "Possibly ..." or "May suggest ...").
+2. "themes" and "interests": possible interpretations. Keep two sources apart. What the artist says about their own intentions, themes, process or influences comes only from their statement: attribute it ("Your statement says ..."). What comes from the images alone is a visual reading only: word it tentatively ("Possibly ..." or "May suggest ...").
+   From the images alone, never infer the artist's motivations, intentions, feelings, memories, life events or personal history. If the statement doesn't say why they make the work, don't guess.
 3. Never infer or mention personal characteristics of the artist or of any person shown, such as race, ethnicity, gender, sexuality, age, religion, health, disability, nationality, immigration status, politics or income. Do not guess who the artist is, their experience or career stage, or the work's quality, value or chances of being selected anywhere.
 4. "uncertainties": what the images can't show (true scale, actual medium, colour accuracy, whether images are details of a larger work, and so on).
 5. "suggested_disciplines": only from the allowed list, only when clearly supported by the images.

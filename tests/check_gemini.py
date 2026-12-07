@@ -124,6 +124,9 @@ def check_g1_default_provider_and_request_shape():
     cfg = req["config"]
     assert cfg.response_mime_type == "application/json" and cfg.response_json_schema["required"]
     assert "Never infer or mention personal characteristics" in cfg.system_instruction
+    # Observations vs. the artist's own intentions (peer feedback, Dec 7): intentions come only from the statement.
+    assert "comes only from their statement" in cfg.system_instruction
+    assert "never infer the artist's motivations" in cfg.system_instruction
     assert cfg.thinking_config is None  # flash-lite: model default ("minimal")
     images_sent = [p for p in req["contents"] if getattr(p, "inline_data", None)]
     assert len(images_sent) == 2 and images_sent[0].inline_data.mime_type == "image/jpeg"
