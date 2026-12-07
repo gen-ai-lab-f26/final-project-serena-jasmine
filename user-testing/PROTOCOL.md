@@ -1,6 +1,6 @@
 # OpenCall usability test: protocol (researchers only)
 
-**Status: PLANNED. No sessions have been run under this protocol.** (The two Dec 7 tests in `TEST_LOG.md` section 3, Artist 1 and Artist 2, were shorter OpenCall-only sessions run by Jasmine; they are not part of this comparison.) Testers here are called **P1, P2, P3**. Record only what actually happens. Never invent a tester, a time, a rating or a quote. Results go in `TEST_LOG.md` section 3, labelled as user testing, separate from the technical AI runs.
+**Status: PLANNED. No sessions have been run under this protocol.** Outside tests have already happened: Artist 1 and Artist 2 (Dec 7, `TEST_LOG.md` section 3) were shorter OpenCall-only sessions run by Jasmine without this protocol, on earlier versions of the app. Their results stay with the version each one used (listed in `TEST_LOG.md`) and are not part of this comparison. Testers here are called **P1, P2, P3**. Record only what actually happens. Never invent a tester, a time, a rating or a quote. Results go in `TEST_LOG.md` section 3, labelled as user testing, separate from the technical AI runs.
 
 Files for a session (all in `user-testing/`):
 
@@ -50,7 +50,7 @@ Anything else is **unsuccessful**: no choice by 15:00, or a choice the tester is
 4. **The date:** written on the packet and stated in the chat prompt.
 
 **Frozen dataset and deployed version.** For the whole testing period:
-- Don't change the website or `data/opportunities.json` during the testing period. **Frozen version:** the website code of `main` commit **`623003f`** (Dec 7, PR #3) and dataset fingerprint **`9d9ac455f1ba`** (48 listings).
+- Don't change the website or `data/opportunities.json` during the testing period. **Frozen version:** dataset fingerprint **`9d9ac455f1ba`** (48 listings) and the website code of `main` commit **`623003f`** (Dec 7, PR #3). **The `serena-feedback` changes (preferences first) change the website code: once they are merged, the frozen version becomes that merge commit; record it here and in `TEST_LOG.md` before the next session, and use it in place of `623003f` in the checks below.** A session's results always belong to the version it ran on.
 - Commits that change only documents (e.g. `TEST_LOG.md`, `user-testing/`) are allowed: Render redeploys and shows a new commit, but the site is the same. So the rule is not "one exact commit"; it is:
   1. the **dataset fingerprint** matches `9d9ac455f1ba`; and
   2. the **website code is unchanged** since `623003f`: `git diff --stat 623003f <deployed commit> -- opencall data render.yaml requirements-render.txt .python-version` prints nothing (the files Render builds and runs: `opencall/`, `data/`, `render.yaml`, `requirements-render.txt`, `.python-version`).

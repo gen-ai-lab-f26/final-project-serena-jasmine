@@ -18,7 +18,7 @@ Nothing in the "not run" rows may be reported as a result.
 
 **Dec 7, 2026, ~4 PM ET (Serena, with Claude preparing the files; branch `serena-feedback`, not yet merged or deployed): preliminary peer feedback and the changes made from it.**
 
-*Feedback (preliminary, qualitative; one peer reviewer, anonymised; reported to Serena).* Not a session under `user-testing/PROTOCOL.md`: no task, timing, ratings or baseline comparison were recorded, so there is no completion time or baseline result for it. What the reviewer said:
+*Feedback (preliminary, qualitative; one peer reviewer, anonymised; reported to Serena).* Not a session under `user-testing/PROTOCOL.md`: no task, timing, ratings or baseline comparison were recorded, so there is no completion time or baseline result for it. App version used: not recorded (version D or earlier; see section 3). What the reviewer said:
 1. It was unclear where to begin on the homepage.
 2. "Find yours" was too ambiguous as a navigation label.
 3. "Checked by hand" was unclear.
@@ -47,7 +47,7 @@ Point 8 matches tester 2's suggestion (2) in section 3 (start with quick questio
 
 *Not claimed:* that these changes improve anything for users. That needs a retest (the protocol sessions or a repeat with this reviewer).
 
-*Effect on the usability protocol:* this changes the website code, so the protocol's frozen version (website code of `623003f`) must move to the merge commit of these changes before any protocol session. No protocol session has been run, so no results are affected.
+*Effect on earlier tests and the protocol:* Artist 1, Artist 2 and this reviewer used earlier versions (section 3, "Which version of the app each test used"); their results stay with those versions and are not assigned to this one. This changes the website code, so the protocol's frozen version (website code of `623003f`) moves to the merge commit of these changes before any protocol session or retest.
 
 **Dec 7, 2026, ~2:45 PM ET (Jasmine, with Claude preparing the files): two fixes from tester 2.** Tester 2 (section 3) said she might hesitate to upload her work after reading that Google may use it, and that opportunity names were hard to scan next to the big dates. Changes: "Write it myself" is now the first option and the default on "Your work" (`opencall/web.py`, `opencall/templates/portfolio.html`), with a "No images uploaded" label; the image option now says plainly that the images are sent to Google Gemini. Opportunity names on cards are larger and bolder (`opencall/static/opencall.css`). (Names were also added onto the two home-page posters, then taken off again the same afternoon because Jasmine felt they crowded the opening page; the cards below them still show the larger names.) Checked on a local copy in Chrome (no AI calls): "Your work" opens with "Write it myself" chosen and shows sections 01–02; names show larger on Browse; no page errors. `check.py` 12/12, `check_web.py` 18/18, `check_ai.py` 14/14, `check_gemini.py` 13/13.
 
@@ -352,13 +352,25 @@ No request reached any AI service in these checks (first run Nov 30 against Open
 
 *People outside your team. Hand it over, stay quiet, and write down what happens.*
 
-Protocol: `user-testing/PROTOCOL.md` (planned; no sessions run yet). Raw notes stay in `tester-data/` (not committed).
+Raw notes stay in `tester-data/` (not committed). Two outside tests have happened (Artist 1 and 2, Dec 7, run by Jasmine without the full protocol); no session under `user-testing/PROTOCOL.md` has been run yet. Each test's app version is in the table below.
 
 | Tester (role, not name) | Date | What they tried | Where they got stuck | What we changed |
 | --- | --- | --- | --- | --- |
 | Artist 1: NYU art student, mixed-media painter | Dec 7, 2026 (reported by Jasmine) | Used the live beta with no coaching. Chose "Write it myself" and described her own real work in her own words: artist statement, media (Painting, Mixed media), observations, possible themes, artistic interests and uncertainties (e.g. sizes and texture not clear in photos). Reached the results list and found a call she'd apply to, one of the top 3 picks, in about 5 minutes. Her review: "fast and easy and simple to follow." Her full text isn't copied here, to protect her privacy. | Nowhere reported. | Nothing from her feedback. (Separately, Jasmine noticed the image upload box still showed in "Write it myself" mode; fixed Dec 7, entry above.) |
 | Artist 2: recent University of Michigan graduate in UX design, now living in NYC (not at NYU) | Dec 7, 2026 (reported by Jasmine) | Used the live beta with no coaching and reached her results. Found a call she'd apply to in about 5–10 minutes. Her verdict: "it looks great!! I love the colors and typography and overall it feels really cohesive. I could definitely see myself using something like this especially to quickly figure out what im eligible for." Her suggestions: (1) make opportunity names more prominent than the big dates; (2) start "Find yours" with quick questions (medium, location, budget) and offer the upload after; (3) filters on Browse (free to apply, location, medium); (4) she might hesitate to upload her work after reading that Google may use it to improve its products, so make describing your work yourself more obvious; (5) saving opportunities and deadline reminders. | No point where she got stuck. Her concern about sending images to Google (4) and hard-to-scan names (1). | Fixed Dec 7 (entry above): (4) "Write it myself" is now the first choice and the default, labeled "No images uploaded", and the image option says the images go to Google Gemini; (1) names are larger on every card. Logged as future ideas, not built before the demo: (2), (3), (5). Later Dec 7: (2) built, preferences now come first (Serena's entry above, after a peer reviewer suggested the same). |
 |Artist 3 |Pending | | | |
+
+**Which version of the app each test used.** Results stay with the version that was tested; they are never carried over to a later version. "Website code" means the files Render builds and runs (`opencall/`, `data/`, `render.yaml`, `requirements-render.txt`, `.python-version`); later commits that change only documents don't change the site. Render deploys `main` a few minutes after each push. Exact test times and deployed commits were not written down for the Dec 7 tests, so each version below is the narrowest one the record supports.
+
+| Website version (code as of commit) | What it looked like | Tests on this version |
+| --- | --- | --- |
+| A: `cbbc248` (Dec 6, 1:54 PM ET; `0c2e46b` at 12:12 PM Dec 7 only dropped Streamlit from the deploy list) | "Find yours"; upload box still shown in "Write it myself" mode; describing it yourself not yet the default | **Artist 1** (Dec 7, morning): the morning status still said 0 testers, and the row was added with the 12:26 PM fix she prompted. |
+| B: `35c1815` (Dec 7, 12:26 PM ET) | As A, but "Write it myself" hides the upload box | **Artist 2** used A or B: her row was added at 2:42 PM with the fixes from her feedback (`e61b520`); whether her test was before or after 12:26 PM wasn't recorded. |
+| C: `e61b520` (Dec 7, 2:42 PM ET) | "Write it myself" first and the default; larger names on cards; names on the home posters | None recorded. |
+| D: `f2161d9` (Dec 7, 2:50 PM ET), same website code as `623003f` and `d564caf` (live from 3:30 PM) | As C, without names on the home posters | **Peer reviewer** (preliminary feedback, Dec 7): version not recorded. Everything they described ("Find yours", "checked by hand", the four artwork images) appears in versions A–D, so it can't be narrowed down from the feedback. [Serena: add the time of their test if known.] |
+| E: merge of `serena-feedback` (not yet merged or deployed) | Preferences first, "Find my matches", statement questions, new wording | **Short retest planned after the merge**; record the deployed commit from Render on the day. |
+
+Protocol: `user-testing/PROTOCOL.md` describes the full standardized comparison; the Dec 7 tests above did not follow it (no timing method, ratings or baselines), so they are reported as they happened, not as protocol results.
 
 ## 4. One real failure, and the fix
 
