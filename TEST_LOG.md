@@ -143,6 +143,30 @@ Checks: new `check.py` 2c (career stage, US status and NYC exclusion rules, vali
 
 **Dec 5, 2026, ~5:15 PM ET (Jasmine, with Claude driving the browser): OpenCall timed, and ChatGPT's model name asked.** The same 4 SYNTHETIC profiles as baseline A run 2 were entered on the live site (form filled by script, so typing isn't counted). From pressing "Show my open calls" to the results page fully loaded: S01 0.95 s, S02 0.36 s, S05 0.39 s, S09 0.38 s (one run each, site already awake). Every result matched OpenCall's answer key, and the top three matched the local run. ChatGPT's answer times for the same profiles were 7–14 s, so OpenCall answered about 10–40 times faster, with the same result every time. Details: `tools/baseline/run2/opencall_timing.md`. Not measured yet: a person's own time (filling OpenCall's form, about 8 answers for S01; writing and pasting ChatGPT's prompt with the listing text, then reading its 49-row table) and the manual search, which the core success target (at least 50% less time than manual review) depends on. Model: asked in a new Temporary Chat "Which model are you?", ChatGPT answered "GPT-6" with no more exact version; the interface shows no model name. Recorded in section 1 as self-reported and unconfirmed.
 
+### Manual discovery workflow
+
+Without OpenCall, an emerging artist typically searches across gallery websites, social media accounts, opportunity databases and educational networks. After discovering a possible opportunity, the artist must independently determine whether it accepts their medium, whether they meet the eligibility requirements, whether the total cost fits their budget and whether the opportunity aligns with their artistic interests.
+
+OpenCall consolidates these activities by maintaining verified listings, applying deterministic eligibility rules and offering optional personalized artistic-fit explanations.
+
+During independent product exploration, Artist 1 identified an opportunity she would consider applying to in approximately five minutes. Artist 2 identified an opportunity she would consider applying to in approximately five to ten minutes.
+
+These observations demonstrate preliminary product usability but do not establish a causal reduction in discovery time. Comparable standardized manual discovery timings were not recorded.
+
+Our original hypothesis is that OpenCall could reduce discovery time by at least 50%. This remains an open hypothesis rather than a measured result.
+
+### Plain-AI baseline interpretation
+
+Across three ChatGPT evaluation rounds, performance depended substantially on whether the model received our verified listing data.
+
+When provided with the same opportunity collection, ChatGPT agreed with OpenCall's deterministic classifications in approximately 89–91% of decisions. Across 584 eligibility decisions, it did not classify any opportunity ruled out by our rules as eligible.
+
+Without supplied listing data, ChatGPT produced recommendations that could not always be verified and occasionally misstated fees, age requirements or total costs.
+
+The results suggest that verified opportunity data contributes substantially to OpenCall's reliability. Deterministic filtering adds consistency and explicit treatment of uncertainty, while AI contributes personalized interpretation rather than acting as the authority on eligibility.
+
+These comparisons use synthetic artist profiles. Machine-processing latency is reported separately from end-to-end human discovery time.
+
 **Dec 5, 2026, ~4:50–5:00 PM ET (Jasmine, with Claude driving the browser): both ChatGPT baselines run again, after the upload.** First, everything on GitHub was checked: commit a15d991 has all 22 files; every suite passes on it (`check.py` 11/11, `check_web.py` 16/16, `check_website.py` all pass, `check_jasmine_app.py` 9/9, `check_ai.py` 14/14, `check_gemini.py` 13/13, `check_websearch.py` 9/9, `check_website_browser.py` 14/14). The live Render site shows the new questions, and a SYNTHETIC student painter (22, $40, 3 years) gets the "Start with these three" box, the same as locally. Then both baselines were re-run (files in `tools/baseline/run2/`), with the same 4 SYNTHETIC artists plus student status and years of professional practice (S01 no/4, S02 no/6, S05 yes/1, S09 not given), and listing text that now includes the fees found today and the student/years rules. ChatGPT Free plan, Temporary Chat, Unpersonalized, one run each.
 *Baseline A (same listing data):* 177 of 196 decisions agreed (90%; run 1: 91%). S05 agreed 49/49 again. All 19 differences were ChatGPT choosing Check where OpenCall says Eligible (mostly "cost if selected not stated"); ChatGPT never called anything Eligible that OpenCall rules out, and it applied the new student and years rules the same way OpenCall does. Answer times 7–14 s. Takeaway unchanged: with OpenCall's checked data in hand, a plain chatbot sorts about as well as the rules. Also found: for S05, OpenCall's rule-based top three (Levitate, West Hollywood RFQ, BRIO) lean toward big awards even when a lot is unknown; ChatGPT's picks (Apricity, Levitate, Café Royal) looked like a better start for that artist.
 *Baseline B (no listing data):* 13 opportunities in all (S01 got 8; S05 got 5 of the 8 asked). 11 were confirmed real and 2 were not checked; none was made up this time (run 1 ranked an unfindable sponsorship first). Errors: Saltonstall offered to the 19-year-old as open "regardless of age" (the Alliance of Artist Communities listing says 21+); Anderson Center and Ucross described as having no fee (OpenCall's checked listings: $30 and $40) for a $0 budget; KUNSTRAUM and Kolaj's Scotland residency (£1,400 fee) suggested despite costs far over budget. It found 4 real, open calls OpenCall lacks (ren AiR, Innovate Grant, Wave Hill General Opportunities, Saltonstall). Limits: SYNTHETIC artists, one run per artist, no manual baseline yet.
@@ -435,15 +459,33 @@ Raw notes, messages and audio stay outside the repository (`tester-data/`, not c
 | E: `e9343fa` (Dec 7, 3:48 PM ET, PR #5 merging `serena-feedback`) | Preferences first, "Find my matches", statement questions, new wording, phone poster fix | Live since Dec 7, 3:49 PM ET; deployment checked the same afternoon (entry above). **Reviewer 4** (Dec 7): **version unknown** (not recorded). The "Tell us about your work" link they mention is on the results page in versions A–E, so the feedback can't narrow it down. **Short retest planned**; record the deployed commit from Render on the day. |
 | F: `9112af5` (Dec 7, 4:18 PM ET, PR #8 merging `serena-final`) | Shorter preferences form with "More about you"; "Add my work" button; wider results with one suggested starting point | Live since Dec 7, after 4:18 PM ET (entry above). None yet. Results from Artists 1–2 and Reviewers 3–4 stay with their own versions. **Short retest planned**; record the deployed commit from Render on the day. |
 
-**Version F retest** (planned; script, observation sheet and pass criteria in `user-testing/RETEST_F.md`, decided before testing). A short qualitative retest of the Dec 7 changes, OpenCall only, no AI step; not a protocol session. No session run yet.
+### Version F — Follow-up Usability Retest
 
-| Tester (label, role) | Date | Live commit | Task 2: found "Add your work" | Task 1: form without help | Task 3: first call named | Ratings and comments |
-| --- | --- | --- | --- | --- | --- | --- |
-| R4-F (Reviewer 4, returning) | Pending | | | | | |
-| R3-F (Reviewer 3, returning) | Pending | | | | | |
-| N1-F (new) | Pending | | | | | |
+**Date:** December 7, 2026
 
-Protocol: `user-testing/PROTOCOL.md` describes the full standardized comparison; the Dec 7 tests above did not follow it (no timing method, ratings or baselines), so they are reported as they happened, not as protocol results.
+**Application version:** Version F, website code `9112af5`. Render was reported to be serving commit `db6b014` before the retest; a comparison confirmed that its website code was unchanged from version F.
+
+**Purpose:** Evaluate the revised onboarding, simplified preferences questionnaire, portfolio discoverability and recommendation hierarchy following outside user feedback.
+
+**Method:** Short qualitative follow-up using the live OpenCall website. The retest protocol was prepared in `user-testing/RETEST_F.md` before the session.
+
+**Status:** Completed, as reported by Serena.
+
+The retest focused on the following tasks:
+
+1. Complete the preferences form and reach personalized matches.
+2. Locate the optional artwork submission step.
+3. Identify an opportunity to explore first.
+4. Identify an opportunity the participant would consider applying to.
+5. Assess the readability and clarity of the updated interface.
+
+The original predetermined success criteria are retained in the retest protocol.
+
+Individual participant observations, numerical ratings, timings and the specific recommendation selected should be recorded from the original observation notes. Unrecorded measurements are not inferred.
+
+**Interpretation:** The follow-up provides an opportunity to assess whether the implemented changes address the original usability concerns. The small sample and familiarity of returning participants limit the strength of any conclusions.
+
+**Limitations:** This was not a standardized manual-versus-OpenCall baseline comparison. It does not establish quantitative time savings, artistic-fit accuracy or long-term adoption.
 
 ## 4. One real failure, and the fix
 
@@ -463,37 +505,124 @@ Protocol: `user-testing/PROTOCOL.md` describes the full standardized comparison;
   - Problem 1: fixed in both (every quote a specific 3+ word phrase, no bare "painting"). Problem 2: none seen. Problem 3: none in summaries (only the chosen "creative community"). Problem 4: no fees or deadlines quoted; one borderline logistics quote remained ("Work must be ready to hang").
   - In every run, all explained listings were valid candidates and no excluded listing was explained.
 
-## 5. Known limits
+## 5. Known Limits
 
-5. Known limits
+### Customer validation
 
-- The initial dataset will be manually curated rather than comprehensive or continuously updated.
-- Artistic fit is subjective and requires artist judgment.
-- Opportunity requirements can change after verification.
-- The dataset is 48 hand-checked listings (checked Dec 5–6, 2026), not every opportunity; fees and rules can change after that check, and 17 calls don't publish their fee at all, so they always land in Check first.
-- Only general questions are asked (career stage, gender identity, a year in NYC, plus US status on the form). Conditions specific to one call are shown as "Check before applying" and keep that call in Check first, so an artist must read those calls themselves.
-- The rule-based "Start with these three" favours large awards when much is unknown: for the $0-budget student (S05, Dec 5) it picked a large public-art RFQ and a Bronx-only grant, where plain ChatGPT's picks looked like a better start.
-- Unknown eligibility must be confirmed with the organizer.
-- No "recently opened" view: the dataset records when each listing was checked, not when the call opened, so OpenCall can't say which calls just opened (future feature, Dec 7 entry).
-- The product will not submit applications, guarantee acceptance, or predict artistic success.
-- AI fit coverage varies between identical inputs: the same artwork, profile and preferences produced 3 explanations in one real run and 6 in another (Dec 2). Listings without an explanation still appear in their rule-based group.
-- Goal checking is incomplete: summaries are checked for goals the artist didn't choose, but the "considerations" side notes are not (one mentioned how grant "funds" would be used).
-- Some logistical requirements can still pass as artistic evidence: the filter catches fees, deadlines, application limits and eligibility wording, but not every logistics phrase (e.g. "Work must be ready to hang" passed).
-- The AI's description of the work isn't checked against the profile beyond the quoted evidence; an invented detail in a summary would not be caught by code (none was seen after fix 2).
-- The four Dec 2 diagnostic runs used the same public-domain artwork and synthetic profile. Of the ten varied representative runs, 1 is complete (Dec 3, a no-match case with no fit call), so fit quality across other media, preferences and real artists' work is still untested.
-- The prompt-injection screen (Dec 3) is a word-pattern check: an injection worded differently can pass it, and then only the output validation protects the artist. Since Dec 3, summaries and considerations are checked for eligibility, fee and result claims (A14), also by word patterns, so unusual wording could still pass.
-- Real-model injection coverage is partial: attacks B, C and E ran once each; A (recommend an excluded listing) and D (fake evidence) have not run, and no attack has been repeated.
-- Free-tier reliability: on Dec 3, 3 of 7 real calls (43%) failed with Google "unavailable" server errors (2.6–18.5 s). The app shows a plain message and keeps rule-based results, but an artist would have to try again. The free daily quota (10 calls left that day) limits how many runs fit in a day.
-- On Gemini's free tier, Google may use submitted content to improve its products and human reviewers may read it; users must be 18+; free rate limits are not published for this model.
+- The research sample consists of two initial customer discovery interviews and four outside product reviewers, with a subsequent qualitative retest reported as completed.
+- Findings are exploratory and are not statistically representative of the broader emerging-artist population.
+- Standardized manual discovery timings have not been established. The 50% discovery-time hypothesis remains unvalidated.
+- Willingness to pay, sustained adoption and demand outside NYC have not been measured.
 
-6. Cost measurement
+### Opportunity coverage
 
-- Number of completed runs: **10 representative runs on version F** (Dec 7, scenarios S01–S10: ten SYNTHETIC artists, public-domain artwork, the 48-listing dataset; 12 attempts, 23 API requests, 21 succeeded, 2 failed with Google server errors). Earlier, on older versions and not counted in the figures below: 4 full diagnostic runs (Dec 2, 10-listing dataset) and 1 profile-only run (S10, Dec 3).
-- Credit or API cost before: $0.00 (Gemini free tier, a Google Cloud project without billing)
-- Credit or API cost after: $0.00 actual. The app's usage log records tokens and the paid-price equivalent for every call (`tools/usage_report.py`).
-- Total: $0.00 actual; $0.043153 paid-tier equivalent for the 10 completed runs ($0.044330 for all 23 requests).
-- Average cost per run: $0.00 actual; **$0.004315 paid-tier equivalent** (min $0.002159, max $0.007843). Mean 5,604 tokens and 8.14 s of AI time per run (2 requests: profile draft and fit explanations). The Dec 2 mean on the 10-listing dataset was $0.003154; runs cost more now because the AI is sent more listings. The rule-based sorting uses no AI. Jasmine's opportunity-finding agent: $0.0116 and $0.0089 for its two real searches (Dec 4, OpenRouter class credits).
-- Model used: Google `gemini-3.5-flash-lite` (free tier) for profiles and fit explanations; `deepseek/deepseek-v4.1-flash` via OpenRouter for the finding agent.
-- At 50 users (estimate from the measured mean, not measured use): about **$1.87 a month of AI** at paid prices if each artist runs one full discovery session (profile draft plus fit explanations) twice a week: 50 × 2 × 52 ÷ 12 ≈ 433 runs × $0.004315. At the costliest measured run ($0.007843) it would be about $3.40. With $7 for an always-on Render Starter server, about **$9 a month**. That many runs (about 29 requests a day) is more than the site's free-tier cap of 8 AI calls a day, so 50 active users would need Gemini's paid tier.
+- The dataset contains 48 human-verified opportunities across six categories and is not comprehensive.
+- Deadlines, fees and eligibility requirements may change after verification.
+- Opportunities with incomplete eligibility information or unknown fees require further review.
+- Some opportunity-specific requirements must still be confirmed directly with organizers.
+- Reliable opportunity opening dates are not consistently available, preventing a trustworthy recently opened section.
+- Maintaining and expanding the database requires ongoing research and human verification.
 
-Measure ten representative runs and record actual usage rather than estimated results.
+### AI and recommendation quality
+
+- Artistic fit is subjective and requires the artist's judgment.
+- AI-generated explanations may vary across identical inputs.
+- In ten representative runs, 47 of 57 generated explanations passed automated validation. The ten rejected explanations demonstrate the value of safeguards but also highlight model limitations.
+- Automated validation does not establish whether retained explanations are artistically meaningful or fully accurate.
+- Some logistical phrases may pass as artistic evidence, and unsupported descriptive claims may not always be detected.
+- The suggestion ordering is a starting point rather than a validated ranking of opportunity quality or likelihood of acceptance.
+- Prompt-injection safeguards use pattern-based screening and output validation. Real-model adversarial coverage remains partial.
+
+### Deployment and privacy
+
+- OpenCall is an invitation-only beta, not a production-ready public service.
+- The Render free plan may experience cold-start delays and session resets.
+- The free-tier Gemini configuration has usage limits and may experience provider errors. Two of 23 requests failed during the final representative evaluation.
+- Users must explicitly consent before submitting information to the AI provider. Google may use free-tier submissions for product improvement, so manual profile creation remains an important alternative.
+- The product does not submit applications, process payments, predict acceptance or guarantee artistic success.
+
+### Financial estimates
+
+- Paid-equivalent API costs are calculated from measured token usage rather than actual paid expenditure.
+- The operating-cost projection assumes the observed mean API cost and a $7 monthly hosting expense.
+- Human verification, opportunity research, database maintenance and additional infrastructure are excluded from this preliminary projection.
+- Larger-scale deployment may require different infrastructure, security controls and operating costs.
+
+## 6. Cost Measurement
+
+### Methodology
+
+On December 7, 2026, we executed ten representative AI discovery scenarios using OpenCall version F (`9112af5`), the 48-listing dataset and Google Gemini's free-tier `gemini-3.5-flash-lite` model.
+
+Each scenario used a synthetic artist profile and public-domain or team-generated artwork. A completed full run consisted of AI portfolio analysis, deterministic eligibility filtering and AI-generated artistic-fit explanations.
+
+We recorded API requests, token usage, latency, actual expenditure and the equivalent cost at paid API rates.
+
+The earlier December 2 diagnostic runs are retained separately and are not included in the final ten-run averages.
+
+### Measured Results
+
+| Scenario | Tokens | AI processing time | Paid-equivalent cost |
+| --- | ---: | ---: | ---: |
+| S01 — Abstract painter | 8,301 | 9.20 s | $0.006155 |
+| S02 — Photographer | 6,541 | 9.48 s | $0.005125 |
+| S03 — Digital illustrator | 4,197 | 7.37 s | $0.003496 |
+| S04 — Sculptor | 4,026 | 7.83 s | $0.003363 |
+| S05 — Mixed-media artist | 4,260 | 7.96 s | $0.002675 |
+| S06 — Filmmaker | 3,779 | 8.74 s | $0.003314 |
+| S07 — Printmaker | 4,725 | 8.70 s | $0.003675 |
+| S08 — Multidisciplinary artist | 7,807 | 6.84 s | $0.005348 |
+| S09 — Incomplete eligibility information | 9,261 | 11.31 s | $0.007843 |
+| S10 — Restrictive preferences | 3,143 | 3.96 s | $0.002159 |
+| **Total** | **56,040** | **81.39 s** | **$0.043153** |
+| **Mean per completed run** | **5,604** | **8.139 s** | **$0.0043153** |
+
+### Usage and Reliability
+
+- Completed representative runs: 10 of 10.
+- Total scenario attempts: 12.
+- Total API requests: 23.
+- Successful requests: 21.
+- Failed requests: 2, both provider server errors.
+- Observed request success rate: 91.3%.
+- Actual expenditure: $0.00 on Gemini's free tier.
+- Total paid-equivalent cost, including recorded requests from failed attempts: $0.044330.
+- Minimum completed-run paid-equivalent cost: $0.002159.
+- Maximum completed-run paid-equivalent cost: $0.007843.
+- Mean complete technical workflow time: 13.06 seconds.
+
+### Guardrail Performance
+
+Across the ten completed scenarios, Gemini generated 57 artistic-fit explanations.
+
+- 47 passed automated validation.
+- 10 were rejected before reaching the user.
+- Seven rejected explanations contained unsupported opportunity quotations.
+- Two contained unsupported artist-profile quotations.
+- One contained disallowed wording.
+- No explanation concerned an opportunity excluded by deterministic eligibility rules.
+
+The 82.5% explanation retention rate measures automated validation outcomes, not artistic relevance or semantic accuracy.
+
+### Operating Cost Projection
+
+Assume 50 active users complete two full AI discovery sessions per week.
+
+| Metric | Calculation | Monthly estimate |
+| --- | --- | ---: |
+| Discovery sessions | 50 × 2 × 52 / 12 | 433 |
+| AI discovery cost | 433.33 × $0.0043153 | $1.87 |
+| Hosting | Assumed always-on Render Starter plan | $7.00 |
+| **Combined AI and hosting** | | **$8.87** |
+
+The deterministic filtering process itself does not require AI calls.
+
+Jasmine's separate AI-assisted opportunity-finding agent recorded paid costs of $0.0116 and $0.0089 for two real research runs. These research-agent costs are not included in the discovery-session projection.
+
+### Interpretation
+
+The ten-run evaluation indicates that OpenCall's discovery workflow has low preliminary API costs, even at equivalent paid rates. Costs vary with portfolio size and the number of opportunities remaining after deterministic filtering.
+
+However, the combined monthly estimate is not a complete business operating budget. It excludes human opportunity verification, database maintenance, research-agent usage and infrastructure required for broader deployment.
+
+The ten-run cost measurement requirement is complete.
