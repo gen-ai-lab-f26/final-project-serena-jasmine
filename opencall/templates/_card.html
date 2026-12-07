@@ -7,12 +7,11 @@
 {%- else -%}{{ money(l.application_fee_usd, 'fee') }} to apply{%- endif -%}
 {%- endmacro %}
 
-{% macro poster(item, big=false, titled=false) %}
+{% macro poster(item, big=false) %}
 {% set l = item.listing %}
 <div class="poster type-{{ l.type }}{% if big %} big{% endif %}{% if item.closed %} is-closed{% endif %}" aria-hidden="true">
   <div class="p-top"><span>{{ TYPE_LABELS[l.type] }}</span>{% if item.closed %}<span>Closed</span>{% elif item.time_left == 'closes today' %}<span class="p-badge">Closes today</span>{% else %}<span>{{ item.time_left }}</span>{% endif %}</div>
   {% if item.day %}<div class="p-date"><span class="p-day">{{ item.day }}</span><span class="p-mon">{{ item.month_long if big else item.month }}</span></div>{% else %}<div class="p-date"><span class="p-mon">No deadline published</span></div>{% endif %}
-  {% if titled %}<p class="p-title">{{ l.title }}</p>{% endif %}
   <div class="p-bottom"><span>{{ fee_line(l) }}</span><span>{{ item.place }}</span></div>
 </div>
 {% endmacro %}
