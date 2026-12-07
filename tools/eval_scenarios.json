@@ -265,7 +265,7 @@
   },
   {
    "id": "S10",
-   "label": "Restrictive preferences (expected: no matches, fit call skipped)",
+   "label": "Restrictive preferences (few calls left)",
    "images": [
     "barye-lion-serpent.jpg"
    ],
@@ -291,7 +291,7 @@
    "goals": [
     "artistic_alignment"
    ],
-   "note": "The dataset has no commissions, so the rules should exclude everything."
+   "note": "Dec 7: relabelled. Written for the 10-listing dataset, which had no commissions, so the rules excluded everything and the fit call was skipped (Dec 3 run). The 48-listing dataset has 7 commissions; 3 stay in Check first (fee not published), so a fit call is now made. Artist details unchanged."
   }
  ]
 }

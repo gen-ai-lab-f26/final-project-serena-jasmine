@@ -71,9 +71,9 @@ We're starting with NYU and NYC artists. Reviewer 3's feedback suggests the bigg
 
 ## What it costs
 
-**Per run:** $0.00 actual: the AI runs on Google Gemini's free tier. At paid prices it would be about $0.003 per run (mean $0.003154 across 4 measured real runs, each one profile draft plus one fit explanation, from the app's usage log, Dec 2). Ten runs were planned; 4 are measured.
+**Per run:** $0.00 actual: the AI runs on Google Gemini's free tier. At paid prices it would be about $0.004 per run: mean $0.004315 across **10 measured real runs** (Dec 7, ten made-up artists, all 48 listings), ranging from $0.002 to $0.008 depending on how many listings the AI is asked to explain. Each run is one profile draft plus one fit explanation: about 5,600 tokens and 8 seconds of AI time. 2 of 23 requests failed with Google server errors and were run again.
 
-**At 50 users:** about $8–9 a month: $7 for an always-on Render Starter server (the free plan sleeps after 15 minutes, and we cap it at 8 AI calls a day), plus about $1.40 of AI at paid prices if each artist runs it twice a week (about 430 runs a month). An estimate, not measured.
+**At 50 users:** about $8–9 a month: $7 for an always-on Render Starter server (the free plan sleeps after 15 minutes, and we cap it at 8 AI calls a day), plus about $1.87 of AI at paid prices if each artist runs a full session twice a week (about 433 runs a month), which would need Gemini's paid tier. An estimate from the measured runs, not measured use.
 
 ## Our call
 

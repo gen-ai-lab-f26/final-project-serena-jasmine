@@ -12,10 +12,19 @@ nothing is left to explain. These are technical runs, not user tests.
 Results (counts, tokens, timings, costs, and the synthetic profile and
 explanations for review) go to logs/eval/scenario_runs.jsonl (not committed).
 Scenarios already completed are skipped.
+
+    .venv\\Scripts\\python tools\\eval_runs.py --round F --only S01,S02,S03
+
+--round keeps one app version's runs apart (Dec 7: version F, after the Dec 5-6
+dataset and form changes). They go to logs/eval/scenario_runs_F.jsonl; earlier
+runs stay where they were and are never counted as that version's. Each record
+also notes the git commit and dataset fingerprint the run used.
 """
 
 import argparse
+import hashlib
 import json
+import subprocess
 import time
 
 from eval_common import (ROOT, STOP_KINDS, ai, append_result, cost_fields, now_et, read_results,
@@ -32,6 +41,23 @@ ART = ROOT / "tests" / "fixtures" / "eval_art"
 RESULTS = "scenario_runs.jsonl"
 
 
+def results_file(round_name):
+    return f"scenario_runs_{round_name}.jsonl" if round_name else RESULTS
+
+
+def app_version():
+    """Git commit, whether the website code has local changes, and the dataset fingerprint."""
+    def git(*args):
+        try:
+            return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, timeout=10).stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            return None
+    raw = (ROOT / "data" / "opportunities.json").read_bytes().replace(b"\r\n", b"\n")
+    return {"commit": git("rev-parse", "--short", "HEAD"),
+            "site_code_changed_locally": bool(git("status", "--porcelain", "--", "opencall", "data")),
+            "dataset_fingerprint": hashlib.sha256(raw).hexdigest()[:12]}
+
+
 def evidence_stats(matches):
     quotes = [q for m in matches.values() for q in m["profile_evidence"] + m["listing_evidence"]]
     return {"quotes": len(quotes),
@@ -39,8 +65,9 @@ def evidence_stats(matches):
             "mean_quote_words": round(sum(len(q.split()) for q in quotes) / len(quotes), 1) if quotes else None}
 
 
-def run_scenario(sc, listings, credits):
+def run_scenario(sc, listings, credits, version=None, round_name=""):
     record = {"time_et": now_et(), "scenario": sc["id"], "label": sc["label"], "synthetic": True,
+              "round": round_name or None, "app_version": version,
               "artwork": [credits.get(f, {"credit": f}) for f in sc["images"]],
               "statement": sc["statement"], "disciplines": sc["disciplines"], "artist": sc["artist"],
               "goals": sc["goals"], "provider": ai.provider_name(), "model": ai.model_name(),
@@ -106,13 +133,18 @@ def run_scenario(sc, listings, credits):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--only", default="", help="comma-separated scenario ids, e.g. S01,S10")
+    parser.add_argument("--round", default="", help="app version label, e.g. F (separate results file)")
     args = parser.parse_args()
     require_free_tier()
 
     scenarios = json.loads(SCENARIOS.read_text(encoding="utf-8"))["scenarios"]
     credits = {c["file"]: c for c in json.loads((ART / "credits.json").read_text(encoding="utf-8"))["images"]}
     wanted = {s.strip().upper() for s in args.only.split(",") if s.strip()}
-    done = {r["scenario"] for r in read_results(RESULTS) if r["outcome"] == "completed"}
+    results = results_file(args.round.strip().upper())
+    version = app_version()
+    print(f"Results: logs/eval/{results} | commit {version['commit']} | dataset {version['dataset_fingerprint']}"
+          f"{' | WEBSITE CODE CHANGED LOCALLY' if version['site_code_changed_locally'] else ''}")
+    done = {r["scenario"] for r in read_results(results) if r["outcome"] == "completed"}
     listings = load_listings()
 
     for sc in scenarios:
@@ -125,8 +157,8 @@ def main():
         if missing:
             print(f"{sc['id']}: image missing ({', '.join(missing)}), skipped; nothing sent")
             continue
-        record = run_scenario(sc, listings, credits)
-        append_result(RESULTS, record)
+        record = run_scenario(sc, listings, credits, version, args.round.strip().upper())
+        append_result(results, record)
         if record["outcome"] != "completed":
             print(f"{sc['id']}: AI error '{record['outcome']}' ({ai.MESSAGES.get(record['outcome'], '')})")
             if record["outcome"] in STOP_KINDS:
