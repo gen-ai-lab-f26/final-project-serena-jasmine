@@ -1,6 +1,16 @@
 # OpenCall short retest: version F (researchers only)
 
-**Status: PLANNED. No retest session has been run yet.** Record only what actually happens. Never invent a tester, a time, a rating or a quote. Completed sheets stay in `tester-data/` (not committed) or on paper; results go in `TEST_LOG.md` section 3 under "Version F retest".
+**Status: Retest completed on December 7, 2026, as reported by Serena.**
+
+This protocol was prepared before the follow-up session to evaluate the usability improvements deployed in version F (`9112af5`).
+
+The live deployment was reported to be serving commit `db6b014` before testing. The website code was confirmed unchanged from version F.
+
+This document preserves the original testing methodology and predetermined success criteria. Actual observations belong in `TEST_LOG.md`, Section 3, and private participant notes remain outside the repository.
+
+Only recorded participant outcomes should be used to assess the success criteria. Unrecorded timings, ratings and outcomes must not be inferred.
+
+The retest is a qualitative follow-up rather than a standardized baseline comparison.
 
 ## What this is, and what it isn't
 
