@@ -427,6 +427,14 @@ Raw notes, messages and audio stay outside the repository (`tester-data/`, not c
 | E: `e9343fa` (Dec 7, 3:48 PM ET, PR #5 merging `serena-feedback`) | Preferences first, "Find my matches", statement questions, new wording, phone poster fix | Live since Dec 7, 3:49 PM ET; deployment checked the same afternoon (entry above). **Reviewer 4** (Dec 7): **version unknown** (not recorded). The "Tell us about your work" link they mention is on the results page in versions A–E, so the feedback can't narrow it down. **Short retest planned**; record the deployed commit from Render on the day. |
 | F: `9112af5` (Dec 7, 4:18 PM ET, PR #8 merging `serena-final`) | Shorter preferences form with "More about you"; "Add my work" button; wider results with one suggested starting point | Live since Dec 7, after 4:18 PM ET (entry above). None yet. Results from Artists 1–2 and Reviewers 3–4 stay with their own versions. **Short retest planned**; record the deployed commit from Render on the day. |
 
+**Version F retest** (planned; script, observation sheet and pass criteria in `user-testing/RETEST_F.md`, decided before testing). A short qualitative retest of the Dec 7 changes, OpenCall only, no AI step; not a protocol session. No session run yet.
+
+| Tester (label, role) | Date | Live commit | Task 2: found "Add your work" | Task 1: form without help | Task 3: first call named | Ratings and comments |
+| --- | --- | --- | --- | --- | --- | --- |
+| R4-F (Reviewer 4, returning) | Pending | | | | | |
+| R3-F (Reviewer 3, returning) | Pending | | | | | |
+| N1-F (new) | Pending | | | | | |
+
 Protocol: `user-testing/PROTOCOL.md` describes the full standardized comparison; the Dec 7 tests above did not follow it (no timing method, ratings or baselines), so they are reported as they happened, not as protocol results.
 
 ## 4. One real failure, and the fix

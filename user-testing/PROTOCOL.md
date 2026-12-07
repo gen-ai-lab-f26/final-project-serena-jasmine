@@ -11,6 +11,7 @@ Files for a session (all in `user-testing/`):
 | `OBSERVATION_SHEET.md` | Researchers: one per tester, filled during and after the session |
 | `listing_packet.md` | Tester, manual and plain-AI methods (made by `tools/make_listing_packet.py`) |
 | `preferences_example.json` | Researchers: format for the answer key (`tools/eligibility_key.py`); SYNTHETIC |
+| `RETEST_F.md` | Researchers: separate short retest of version F (15 min, OpenCall only, no AI step); not part of this comparison |
 
 ## 1. Purpose and primary metric
 
