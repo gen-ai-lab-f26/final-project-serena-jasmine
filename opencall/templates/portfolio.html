@@ -21,7 +21,7 @@
     {% endif %}
 
     <fieldset class="form-section">
-      {{ legend(1, 'How to begin') }}
+      {{ legend(1, 'Choose how to add your work') }}
       <div class="fields">
         <div class="modes">
           <label class="mode">
@@ -34,7 +34,7 @@
           <label class="mode{% if not ai_ready %} is-disabled{% endif %}">
             <input type="radio" name="mode" value="ai" {% if values.mode == 'ai' and ai_ready %}checked{% endif %} {% if not ai_ready %}disabled{% endif %}>
             <span class="mode-body">
-              <strong>Draft it from my images</strong>
+              <strong>Upload images and let AI draft it</strong>
               <span>Your images (up to {{ max_files }}) are sent to {{ ai_label }}, which describes what it sees. You correct the draft.</span>
               {% if not ai_ready %}<span class="mode-note">Not available right now: AI drafting is switched off or not set up.</span>{% endif %}
             </span>

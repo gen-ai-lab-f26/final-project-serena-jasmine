@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_card.html" import tile %}
+{% from "_card.html" import tile, fee_line %}
 {% from "_steps.html" import progress with context %}
 {% block title %}Your matches · OpenCall{% endblock %}
 {% macro yes_no(r) %}
@@ -32,6 +32,10 @@
     </div>
   </header>
 
+  {# Desktop: picks on the left, questions and fit on the right, so the page uses its width (tester 3, Dec 7).
+     Phones: one column, questions first as before. #}
+  <div class="results-top{% if picks %} has-picks{% endif %}">
+  <div class="results-side">
   {% set q = questions %}
   {% if q.total %}
   <section class="questions" id="questions" aria-labelledby="questions-title">
@@ -73,28 +77,8 @@
   </section>
   {% endif %}
 
-  {% if picks %}
-  <section class="picks" aria-labelledby="picks-title">
-    <h2 id="picks-title">Start with these {{ number_word(picks['items']|length) }}</h2>
-    <p class="fine">{% if picks.ai %}Ordered by the artistic-fit explanation below, from calls that {{ 'pass every rule' if picks.kind == 'eligible' else 'need one check first' }}.{% else %}Chosen from calls that {{ 'pass every rule' if picks.kind == 'eligible' else "aren't ruled out but need a check first" }}, by facts in each listing: free to apply, pays an award, asks for your media, deadline coming up.{% endif %} A starting point, not a prediction of being selected.</p>
-    <ol class="pick-list">
-      {% for pick in picks['items'] %}{% set l = pick.item.listing %}
-      <li class="pick">
-        <span class="pick-n" aria-hidden="true">{{ loop.index }}</span>
-        <div>
-          <h3><a href="{{ url_for('opportunity', listing_id=l.id) }}">{{ l.title }}</a></h3>
-          <p class="tile-org">{{ l.organizer }} · {{ TYPE_LABELS[l.type] }}</p>
-          {% if pick.fit_summary %}<p class="why"><b>Why it may fit</b>{{ pick.fit_summary }}</p>{% endif %}
-          <ul class="pick-reasons">{% for reason in pick.reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
-        </div>
-      </li>
-      {% endfor %}
-    </ol>
-  </section>
-  {% endif %}
-
   <section id="fit" class="fit-panel{% if fit and fit.result %} is-on{% endif %}" aria-labelledby="fit-title">
-    <h2 id="fit-title">Artistic fit</h2>
+    <h2 id="fit-title">{% if profile %}Artistic fit{% else %}Add your work{% endif %}</h2>
     {% if fit and fit.result %}
       {% set n_fit = fit.result.matches|length %}
       <p>{% if n_fit %}{{ number_word(n_fit)|capitalize }} {{ 'call is' if n_fit == 1 else 'calls are' }} explained and listed first within each group, in the order the AI ({{ fit.model }}) judged the fit, using only your approved profile and each call's own text.{% else %}The AI ({{ fit.model }}) found no connection it could support with quotes from your profile and the calls, so everything stays in deadline order.{% endif %}
@@ -104,7 +88,8 @@
       <p class="fit-error" role="alert">{{ fit.error }} Your results are unaffected and stay in deadline order.</p>
       <form method="post" action="{{ url_for('explain') }}"><button class="pill" type="submit">Try again</button></form>
     {% elif not profile %}
-      <p>Sorted by deadline using the rule checks only. <a href="{{ url_for('portfolio') }}">Tell us about your work</a> to see which calls may suit it.</p>
+      <p>Optional: add your work (write about it, or upload images) to see which of these calls may suit it. Your matches above use only the rule checks.</p>
+      <p><a class="pill dark" href="{{ url_for('portfolio') }}">Add my work <span aria-hidden="true">&rarr;</span></a></p>
     {% elif not profile_approved %}
       <p>Your profile isn't approved yet. <a href="{{ url_for('profile_page') }}">Review and approve it</a> to see which calls may suit your work.</p>
     {% elif not ai_ready %}
@@ -119,6 +104,37 @@
       </form>
     {% endif %}
   </section>
+
+  </div>
+  {% if picks %}
+  {% set lead = picks['items'][0] %}{% set rest = picks['items'][1:] %}
+  <section class="picks" aria-labelledby="picks-title">
+    <h2 id="picks-title">Where to start</h2>
+    <p class="fine">{% if picks.ai %}Ordered by the artistic-fit explanation, from calls that {{ 'pass every rule' if picks.kind == 'eligible' else 'need one check first' }}.{% else %}Chosen from calls that {{ 'pass every rule' if picks.kind == 'eligible' else "aren't ruled out but need a check first" }}, by facts in each listing: free to apply, pays an award, asks for your media, deadline coming up.{% endif %} A starting point, not a prediction of being selected.</p>
+    {% set l = lead.item.listing %}
+    <article class="pick pick-lead">
+      <p class="pick-kicker">Suggested starting point</p>
+      <h3><a href="{{ url_for('opportunity', listing_id=l.id) }}">{{ l.title }}</a></h3>
+      <p class="tile-org">{{ l.organizer }} · {{ TYPE_LABELS[l.type] }} · <span class="num">{{ lead.item.deadline }}</span> · {{ fee_line(l) }}</p>
+      {% if lead.fit_summary %}<p class="why"><b>Why it may fit</b>{{ lead.fit_summary }}</p>{% endif %}
+      <ul class="pick-reasons">{% for reason in lead.reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
+    </article>
+    {% if rest %}
+    <p class="pick-kicker pick-kicker-more">Also worth a look</p>
+    <ul class="pick-list">
+      {% for pick in rest %}{% set l = pick.item.listing %}
+      <li class="pick">
+        <h3><a href="{{ url_for('opportunity', listing_id=l.id) }}">{{ l.title }}</a></h3>
+        <p class="tile-org">{{ l.organizer }} · {{ TYPE_LABELS[l.type] }} · <span class="num">{{ pick.item.deadline }}</span></p>
+        {% if pick.fit_summary %}<p class="why"><b>Why it may fit</b>{{ pick.fit_summary }}</p>{% endif %}
+        <ul class="pick-reasons">{% for reason in pick.reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+  {% endif %}
+  </div>
 
   {% if groups.no_match %}
   <div class="empty section">

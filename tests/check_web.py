@@ -562,6 +562,46 @@ def check_w19_preferences_first_and_work_optional():
     assert r.status_code == 302 and r.headers["Location"].endswith("/discover")
 
 
+def check_w20_shorter_form_and_clearer_results():
+    """Tester 3 (Dec 7): fewer questions shown at once, a clear "add your work" step, one lead pick.
+    Hiding questions behind "More about you" must never change filtering: unanswered stays "Check first"."""
+    try:
+        use_listings([synthetic(id="adults", min_age=21, application_fee_usd=0, award_usd=5000),
+                      synthetic(id="no-students", students_allowed=False),
+                      synthetic(id="open-a", deadline="2026-12-10"),
+                      synthetic(id="open-b", deadline="2026-12-20")])
+        c = client()
+        form = html(c.get("/discover"))
+        # Secondary questions sit in a closed "More about you" section, still in the form.
+        assert '<details class="form-section more-about">' in form and "More about you" in form
+        for field in ('id="age"', 'name="student"', 'id="years_practicing"', 'id="us_status"'):
+            assert field in form, field
+        # Skipped questions never make a call eligible.
+        submit(c)
+        page = html(c.get("/results"))
+        assert {"adults", "no-students"} <= ids_in(page, "review-title")
+        assert not {"adults", "no-students"} & ids_in(page, "eligible-title")
+        # Answered or wrong answers open the section by themselves.
+        submit(c, age="30")
+        assert '<details class="form-section more-about" open>' in html(c.get("/discover"))
+        r = submit(client(), age="old")
+        assert r.status_code == 400 and '<details class="form-section more-about" open>' in html(r)
+        # Results: one lead pick, the rest secondary; no scores or guarantees.
+        page = html(c.get("/results"))
+        assert 'class="results-top has-picks"' in page
+        assert page.count('class="pick pick-lead"') == 1 and "Suggested starting point" in page
+        assert "Also worth a look" in page and "Where to start" in page
+        assert "not a prediction of being selected" in page
+        assert "%" not in re.search(r'aria-labelledby="picks-title".*?</section>', page, re.S).group(0)
+        # With no profile, adding work is a visible button, and the work step says what it is.
+        assert 'class="pill dark" href="/portfolio">Add my work' in page
+        work = html(c.get("/portfolio"))
+        assert "Add your work" in work and "Choose how to add your work" in work
+        assert "Upload images and let AI draft it" in work
+    finally:
+        use_listings(REAL)
+
+
 CHECKS = [
     check_w1_every_page_loads,
     check_w2_fabricated_listing_ids_are_rejected,
@@ -582,6 +622,7 @@ CHECKS = [
     check_w17_questions_on_results_only_for_calls_in_play_and_asked_once,
     check_w18_gender_once_and_tax_id_only_for_non_citizens,
     check_w19_preferences_first_and_work_optional,
+    check_w20_shorter_form_and_clearer_results,
 ]
 
 if __name__ == "__main__":
