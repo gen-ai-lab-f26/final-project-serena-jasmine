@@ -55,11 +55,19 @@ What the baseline showed: hand plain ChatGPT our checked list and it sorts it ab
 
 **Tester 2, a recent University of Michigan graduate in UX design who moved to NYC:** with no coaching, she reached her results and found a call she'd apply to in about 5–10 minutes. "I could definitely see myself using something like this especially to quickly figure out what im eligible for." She said she might hesitate to upload her work after reading that Google may use it, and that names were hard to scan next to the big dates. We fixed both the same day: describing your work yourself is now the default, labeled "No images uploaded", and names are larger on every card.
 
-[Tester 3, if there is one.]
+**Reviewer 3, a peer reviewer:** found it unclear where to start, and "Find yours" and "checked by hand" confusing; the four artworks on the homepage suggested only four media; she liked the profile page and asked for artist-statement questions and for preferences to come first. We built all of these the same day (live). She also thought OpenCall could be valuable well beyond NYC if it substantially cuts the time artists spend researching open calls.
+
+**Reviewer 4, an NYU undergraduate minoring in Studio Art:** "Tell us about your work area is not easy to find." and "There were too many questions, and it was kind of hard to read." We made adding your work easier to find, shortened the preferences form (less common questions under "More about you", one text size, more space), widened the results and made one suggested call stand out. These changes are built but not yet live.
+
+Reviewers 3 and 4 gave spoken or written feedback; we didn't time them or ask for ratings, and no one has retested the changes yet.
 
 ### What broke, and what we changed
 
 The first real run of the AI fit explanations (Dec 2) passed all our automated checks but was weaker than it looked: every explanation quoted the bare word "painting" as evidence, one invented a detail ("neutral tones") that wasn't in the profile, and one cited goals the artist hadn't chosen. We found it by reading the real output line by line. Our first fix, stricter prompt rules, made the model return no explanations at all. The second fix kept code checks for those problems (quotes must be specific phrases; summaries naming unchosen goals are dropped) and rewrote the prompt to say what to include first. Two real retests then gave 3 and 6 usable explanations, with none of the original problems.
+
+## Where it could grow
+
+We're starting with NYU and NYC artists. Reviewer 3's feedback suggests the bigger value is saving artists the time they spend hunting for open calls, which matters in any city. NYC is our first market, not a limit: once finding and checking listings can scale (our opportunity-finding agent proposes listings, and a person checks each one), OpenCall could cover other cities. That's one reviewer's view, not a measured result; for the Dec 8 version the scope stays the same.
 
 ## What it costs
 

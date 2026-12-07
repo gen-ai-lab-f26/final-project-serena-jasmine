@@ -40,10 +40,13 @@ Artists review the AI's interpretation of their portfolio, confirm their prefere
 
 Reach emerging artists through NYU studio art classes, student art organizations, creative communities, and referrals from initial testers. Begin with NYU students before expanding to other NYC universities and independent artists.
 
+**Later growth (not for the Dec 8 MVP).** NYC is the first market, not a permanent limit. Expand to other cities once finding and checking listings can scale: Jasmine's opportunity-finding agent (`tools/find_opportunities.py`) can propose new listings, and a person still checks each one against its source before it goes in. The main value to lead with is cutting the time artists spend finding opportunities. This direction comes from one usability reviewer's qualitative feedback (section 10); it has not been measured.
+
 ## 8. Not building (yet)
 
 - Automated applications, payments, or communication with galleries and other organizers.
 - A comprehensive, real-time database of every art opportunity.
+- Wider geographic coverage before the Dec 8 submission: the MVP stays focused on NYC artists (section 7 has the growth plan).
 - Opportunities for disciplines outside physical art and media, such as writing, music or dance.
 - AI-generated artwork or predictions of acceptance.
 
@@ -84,6 +87,22 @@ Key insight: Opportunity discovery, creative alignment, community and confidence
 - Allow artists to specify creative interests and professional goals in addition to practical eligibility constraints.
 - Display original organizer links, application requirements, deadlines and relevant uncertainties prominently.
 - Retain deterministic budget and eligibility checks while avoiding unsupported judgments about an organizer's prestige or legitimacy.
+
+### Usability reviewer feedback on business value (Dec 7)
+Reviewer 3 (a peer reviewer, anonymised; `TEST_LOG.md` section 3) gave qualitative feedback after using the beta:
+- Responded positively to OpenCall's marketing and positioning.
+- Suggested covering opportunities beyond NYC to reach a broader community of artists.
+- Saw significant potential value if OpenCall can substantially reduce the time and effort artists spend researching open calls on their own.
+
+Key insight: OpenCall's value may go beyond personalised recommendations. Bringing scattered opportunity information together could make it a discovery platform for emerging artists in different cities.
+
+Implications:
+- Treat NYC as the first market, not a permanent limit.
+- Expand geographically once researching and checking listings can scale.
+- Lead with less time spent finding opportunities as the main value.
+- Use the existing opportunity-finding agent to help grow the database, with a person still checking every listing.
+
+This is one person's opinion, not measured evidence of time saved, market demand or willingness to pay.
 
 Consider film stills and zine pages as supported portfolio inputs where relevant to the available exhibition dataset.
 
