@@ -50,10 +50,10 @@ Anything else is **unsuccessful**: no choice by 15:00, or a choice the tester is
 4. **The date:** written on the packet and stated in the chat prompt.
 
 **Frozen dataset and deployed version.** For the whole testing period:
-- Don't change the website or `data/opportunities.json` during the testing period. **Frozen version:** dataset fingerprint **`9d9ac455f1ba`** (48 listings) and the website code of `main` commit **`623003f`** (Dec 7, PR #3). **The `serena-feedback` changes (preferences first) change the website code: once they are merged, the frozen version becomes that merge commit; record it here and in `TEST_LOG.md` before the next session, and use it in place of `623003f` in the checks below.** A session's results always belong to the version it ran on.
+- Don't change the website or `data/opportunities.json` during the testing period. **Frozen version:** dataset fingerprint **`9d9ac455f1ba`** (48 listings) and the website code of `main` commit **`e9343fa`** (Dec 7, 3:48 PM ET, PR #5: preferences first). It replaces `623003f` (PR #3), the frozen version before the peer-feedback changes. A session's results always belong to the version it ran on.
 - Commits that change only documents (e.g. `TEST_LOG.md`, `user-testing/`) are allowed: Render redeploys and shows a new commit, but the site is the same. So the rule is not "one exact commit"; it is:
   1. the **dataset fingerprint** matches `9d9ac455f1ba`; and
-  2. the **website code is unchanged** since `623003f`: `git diff --stat 623003f <deployed commit> -- opencall data render.yaml requirements-render.txt .python-version` prints nothing (the files Render builds and runs: `opencall/`, `data/`, `render.yaml`, `requirements-render.txt`, `.python-version`).
+  2. the **website code is unchanged** since `e9343fa`: `git diff --stat e9343fa <deployed commit> -- opencall data render.yaml requirements-render.txt .python-version` prints nothing (the files Render builds and runs: `opencall/`, `data/`, `render.yaml`, `requirements-render.txt`, `.python-version`).
 - Agree with the whole team not to push website or data changes to `main` until testing ends.
 - For **every session**, record on the observation sheet: the deployed commit shown in the Render dashboard (Events, latest deploy), whether the website-code check above printed nothing, the dataset fingerprint printed at the top of `listing_packet.md`, and the fingerprint printed by `tools/eligibility_key.py`. If the website code changed or a fingerprint differs, record it as a deviation, and report that session separately.
 - If a listing must be corrected mid-study, stop testing, record the change, redeploy, regenerate the packet and the fingerprint, and report the sessions before and after separately.
@@ -158,7 +158,7 @@ If a criterion isn't met, record it as a real failure in `TEST_LOG.md` and propo
 
 ## 11. Test-day checklist
 
-- [ ] Render dashboard (Events, latest deploy): record the live commit. Run `git diff --stat 623003f <deployed commit> -- opencall data render.yaml requirements-render.txt .python-version` with that commit: it must print nothing.
+- [ ] Render dashboard (Events, latest deploy): record the live commit. Run `git diff --stat e9343fa <deployed commit> -- opencall data render.yaml requirements-render.txt .python-version` with that commit: it must print nothing.
 - [ ] `.venv\Scripts\python tools\make_listing_packet.py`: fingerprint matches (`9d9ac455f1ba`). Record it; print the packet (48 listings; on screen is fine).
 - [ ] Wake the site (sleeps after 15 min idle; ~1 min to wake) and check it loads.
 - [ ] Gemini quota: about 2 calls per tester; no evaluation runs that day; the site caps itself at 8 calls a day.
