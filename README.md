@@ -1,126 +1,91 @@
 # OpenCall
 
-> **One line:** OpenCall shows emerging NYU artists which real art opportunities they can actually apply to, and why.
+### Your work belongs out in the world.
 
-- **Team:** Serena Hu, Jasmine Lamba
-- **Product Page:** https://gen-ai-lab-f26.github.io/final-project-serena-jasmine/
-- **Live app or demo:** https://opencall-beta.onrender.com (password-protected beta; the password is shared privately with testers)
+OpenCall helps emerging visual artists discover verified creative opportunities that fit their artistic practice, preferences and budget.
 
-## Start here
+**Created by:** Serena Hu and Jasmine Lamba  
+**Course:** Generative AI in Business Lab — Fall 2026
 
-1. **Turn on your Product Page:** Settings → Pages → Deploy from a branch → main → /docs → Save. About a minute later it's live at the address above.
-2. **Add your teammates:** Settings → Collaborators and teams → Add people, with the Write role.
-3. **Start [`INTENT.md`](./INTENT.md) during Week 5 (November 24):** who it's for, their workflow today, and your riskiest assumption.
-4. **Build the smallest version that runs on a real case,** and start testing it early.
-5. **Log your checks and testers in [`TEST_LOG.md`](./TEST_LOG.md) as you go,** not the night before.
-6. **Keep your Product Page current** in [`docs/index.md`](./docs/index.md). It's plain text: replace everything in [brackets].
+[Product Page](https://gen-ai-lab-f26.github.io/final-project-serena-jasmine/) · [Live Beta](https://opencall-beta.onrender.com) · [Evaluation Results](TEST_LOG.md)
 
-## Make your commits count
+The hosted application is currently an invitation-only beta. Access credentials are shared privately and are not stored in this repository.
 
-Everyone on the team commits to this repo on at least two different days every week. It's part of your own grade. Git only knows a commit is yours if it knows who you are, so run this once in your cube or on your laptop, with your own name and the email on your GitHub account:
+## About OpenCall
 
-```bash
-git config --global user.name "Your Name"
-git config --global user.email "you@example.com"
-```
+Emerging artists often discover opportunities across fragmented gallery websites, social media accounts, independent databases and educational networks.
 
-If GitHub keeps your email private, use the noreply address it shows under Settings → Emails. Commits you make on GitHub's website count automatically.
+OpenCall simplifies this workflow through:
 
-## The easiest way to edit
+- 48 human-verified opportunities across six categories.
+- Preferences-first discovery.
+- Optional manual or AI-assisted portfolio profiles.
+- Deterministic deadline, budget and eligibility filtering.
+- Personalized artistic-fit explanations.
+- Explicit treatment of uncertain requirements.
+- Original organizer links.
+- Responsive desktop and mobile interfaces.
 
-You don't need to install anything. On GitHub, open a file, press the pencil to edit it, then press **Commit changes**. Your Product Page updates about a minute later.
+## Architecture
 
-To add your screenshot, open the `docs` folder, choose **Add file → Upload files**, and upload a picture named `demo.png`. It replaces the placeholder.
+OpenCall is a Flask web application using a curated opportunity dataset and optional Google Gemini integration.
 
-## Let your agent help
+The application separates three responsibilities:
 
-Clone this repo into your cube or onto your laptop, start your agent (Pi, Claude Code or Codex) inside the folder, and try:
+**Deterministic code:** Evaluates objective eligibility, deadlines, costs, media and other practical requirements.
 
-- "Read INTENT.md and TEST_LOG.md, then fill in docs/index.md. Don't make anything up: leave a [bracket] wherever we don't have the answer yet."
-- "Show me what changed, write a short commit message that says why, then commit and push."
+**Generative AI:** Interprets artist-provided artwork and statements, then explains potential connections to verified opportunities.
 
-## What's in this repo
+**Human oversight:** Verifies source listings, approves artist profiles and confirms final application requirements.
 
-| File | What it's for | Hand in? |
-| --- | --- | --- |
-| [`docs/index.md`](./docs/index.md) | Your public Product Page: pitch, demo, evidence | Its link |
-| [`INTENT.md`](./INTENT.md) | Your one-page product brief | Yes |
-| [`TEST_LOG.md`](./TEST_LOG.md) | Baseline, five checks, testers, fixes | Yes |
-| [`AGENTS.md`](./AGENTS.md) | The rules your agent reads first | |
-| [`.env.example`](./.env.example) | Where API keys go. Your real `.env` stays off GitHub. | |
+AI-generated output cannot override eligibility classifications or introduce new opportunity listings during matching.
 
-The [Final Project brief](https://www.icerynk.com/c/fa26-tech-ub-41-7w2-001/content/final-project-ai-product-and-demo) in Icerynk has the rubric and the submission box.
+A separate AI-assisted opportunity-finding agent supports database research, with human verification before proposed listings enter the collection.
 
-## Working from your cube or laptop
+## Evaluation Highlights
 
-```bash
-git clone https://github.com/gen-ai-lab-f26/<your-repo>.git
-cd <your-repo>
-```
-
-Pull before you start (`git pull`), commit when something works, and push when you're done (`git push`). Pushing from your cube asks for your GitHub username and a password: use a personal access token (GitHub → Settings → Developer settings → Personal access tokens), never your GitHub password. Treat the token like a password and keep it out of the repo.
-
-## Running it
-
-OpenCall is one website, built with Flask (`opencall/web.py`): artwork upload, an editable artist profile, rule-based results from the verified opportunity data (`data/opportunities.json`, checked by `opencall/filters.py`), and optional AI profile drafting and fit explanations (free Google Gemini key).
-
-### Install once
-
-You need Python 3.11 or newer. From the repo folder:
-
-**Windows**
-
-```powershell
-py -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt
-```
-
-**Mac/Linux**
-
-```bash
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-```
-
-### Run it
-
-- Windows: `.venv\Scripts\python run.py`
-- Mac/Linux: `.venv/bin/python run.py`
-
-Then open http://127.0.0.1:5000. Stop it with Ctrl+C.
-
-**AI features (optional):** the default AI provider is Google Gemini on the free tier, model `gemini-3.5-flash-lite` (change it with `OPENCALL_MODEL` in `.env`; the app never switches model or provider on its own).
-
-1. In Google AI Studio choose **Get API key** and create the key in a Google Cloud project **without a billing account** (a key on a billing-enabled project is charged at paid rates).
-2. Copy `.env.example` to `.env`, open `.env` in a text editor, paste the key after `GEMINI_API_KEY=` and save. Never paste the key into chats, issues or code.
-3. Restart the app.
-
-Without a key the site still works: artists write their profile themselves and results are sorted by deadline. The free tier has limits Google shows only in AI Studio; when they're reached the app says so and keeps working without AI. On the free tier Google may use what is sent to improve its products and human reviewers may read it, and users must be 18+; the upload page explains this before anything is sent. `.env` is ignored by Git and must never be committed. To use OpenAI instead (paid), set `AI_PROVIDER=openai` and `OPENAI_API_KEY`.
-
-**Real AI test:** `.venv\Scripts\python tools\ai_smoke_test.py` runs one full profile + fit run with a public-domain image and a synthetic artist. It makes real API calls (free on Gemini's free tier, but data goes to Google), so run it only when you mean to.
-
-**Usage report:** `.venv\Scripts\python tools\usage_report.py` summarises AI calls, errors, tokens, latency and cost from `logs/ai_usage.jsonl` (numbers only, not committed).
-
-### Checks
-
-| Command (Windows) | Checks |
+| Metric | Result |
 | --- | --- |
-| `.venv\Scripts\python tests\check.py` | Rule-based filters |
-| `.venv\Scripts\python tests\check_web.py` | Website pages |
-| `.venv\Scripts\python tests\check_gemini.py` | Gemini provider and AI provider layer, using fake responses (nothing sent to Google) |
-| `.venv\Scripts\python tests\check_ai.py` | Uploads and AI steps via the OpenAI provider, using fake responses (no paid calls) |
-| `.venv\Scripts\python tests\check_websearch.py` | Jasmine's AI opportunity-finding agent (`tools/find_opportunities.py`), using simulated replies (no AI calls) |
+| Initial customer discovery interviews | 2 |
+| Outside product reviewers | 4 |
+| Reported passing automated checks | 68 |
+| Rule-consistency combinations | Approximately 1,900 |
+| Plain-AI baseline rounds | 3 |
+| Representative AI discovery runs | 10 |
+| AI explanations retained after validation | 47 of 57 |
+| Actual free-tier API expenditure | $0.00 |
+| Mean paid-equivalent discovery cost | $0.004315 |
 
-Results are recorded in [`TEST_LOG.md`](./TEST_LOG.md). The site runs on your own computer and is also deployed as a password-protected beta (below).
+Customer feedback informed preferences-first onboarding, optional artwork submission, clearer navigation, simplified questionnaires and improved recommendation hierarchy.
 
-### Deploying the beta (Render)
+The final ten-run evaluation used synthetic artist profiles and public-domain or team-generated artwork. The 50% discovery-time hypothesis remains unvalidated against standardized manual discovery timings.
 
-Deployed at https://opencall-beta.onrender.com (checked live Dec 5–6, 2026). `render.yaml` describes the service; `requirements-render.txt` lists what it installs; `.python-version` pins Python 3.14.
+## Repository Guide
 
-- **Server:** gunicorn with **one** process and 4 threads. Keep one process: profiles and AI limits live in that process's memory.
-- **Secrets go only in Render's dashboard,** never in files or chats: `GEMINI_API_KEY` (free-tier key, project without billing) and `BETA_PASSWORD` (12+ characters, shared privately with testers). Render generates `SECRET_KEY`. With `OPENCALL_ENV=production` the app refuses to start if `SECRET_KEY` or `BETA_PASSWORD` is missing or too short.
-- **Access:** every page asks for the beta password (any user name) through the browser's sign-in prompt over HTTPS. Only `/healthz` (the host's health check, which returns "ok") is open. Pages ask search engines not to index them. After 10 wrong passwords from one address within 15 minutes (`OPENCALL_AUTH_MAX_FAILURES`), that address is paused for 15 minutes.
-- **AI quota protection:** at most 8 AI calls a day for the whole site (resets at midnight Pacific), 10 a minute, and 2 profile drafts and 3 fit requests per visitor. `OPENCALL_AI_ENABLED=false` switches AI off (manual mode). These counters live in memory and reset when the server restarts; Google's own free limit is the final stop.
-- **Free plan behaviour:** the site sleeps after 15 minutes without visitors and takes about a minute to wake. Restarts erase in-progress profiles (visitors see a short "session ended" note) and the usage log file; usage numbers are also printed to Render's log viewer.
-- **Security:** debug mode can't be on in production (the app refuses to start if `FLASK_DEBUG` is set), HTTPS-only cookies, security headers (including a policy that blocks inline scripts and framing), forms accepted only from OpenCall's own pages, and a plain error page without technical details.
-- Gunicorn doesn't run on Windows, so the production server itself can only be tried on Render; `tests/check_web.py` W11–W13 and `tests/check_gemini.py` G12 check these settings locally (W14 and G13 cover the password pause and simultaneous requests).
+| File or directory | Purpose |
+| --- | --- |
+| [INTENT.md](INTENT.md) | One-page product brief |
+| [TEST_LOG.md](TEST_LOG.md) | Evaluation methodology, evidence and development iterations |
+| [research/CUSTOMER_DISCOVERY.md](research/CUSTOMER_DISCOVERY.md) | Anonymized customer discovery and qualitative feedback |
+| [docs/index.md](docs/index.md) | Public Product Page |
+| [user-testing/PROTOCOL.md](user-testing/PROTOCOL.md) | Standardized evaluation methodology |
+| [user-testing/RETEST_F.md](user-testing/RETEST_F.md) | Follow-up usability retest protocol |
+| [opencall/](opencall/) | Flask application, AI integration and deterministic matching |
+| [data/](data/) | Verified opportunity dataset |
+| [tests/](tests/) | Automated technical and adversarial checks |
+| [tools/](tools/) | Evaluation, reporting and opportunity-research scripts |
+| [AGENTS.md](AGENTS.md) | Development and agent instructions |
+| [.env.example](.env.example) | Environment configuration template |
+
+## Getting Started
+
+Clone the repository:
+
+    git clone https://github.com/gen-ai-lab-f26/final-project-serena-jasmine.git
+    cd final-project-serena-jasmine
+
+OpenCall can run locally with or without an AI API key. Without AI, users can create manual profiles and receive deterministic eligibility results.
+
+Never commit API keys, beta credentials, private artwork or raw participant records.
+
+The project is submitted as a working educational prototype. Our final recommendation is to continue with a controlled beta and additional customer validation before a broader public release.
