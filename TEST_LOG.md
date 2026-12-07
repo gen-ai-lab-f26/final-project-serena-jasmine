@@ -463,29 +463,50 @@ Raw notes, messages and audio stay outside the repository (`tester-data/`, not c
 
 **Date:** December 7, 2026
 
-**Application version:** Version F, website code `9112af5`. Render was reported to be serving commit `db6b014` before the retest; a comparison confirmed that its website code was unchanged from version F.
+**Application version:** Version F, website code `9112af5`. Render was reported to be serving commit `db6b014` before the retest. A comparison confirmed that the deployed website code was unchanged from version F.
 
 **Purpose:** Evaluate the revised onboarding, simplified preferences questionnaire, portfolio discoverability and recommendation hierarchy following outside user feedback.
 
-**Method:** Short qualitative follow-up using the live OpenCall website. The retest protocol was prepared in `user-testing/RETEST_F.md` before the session.
+**Method:** Internal product verification by Serena and a short qualitative follow-up with an outside user on the live OpenCall website.
 
-**Status:** Completed, as reported by Serena.
+The retest protocol was prepared in `user-testing/RETEST_F.md` before the session.
 
-The retest focused on the following tasks:
+**Status:** Completed.
 
-1. Complete the preferences form and reach personalized matches.
-2. Locate the optional artwork submission step.
-3. Identify an opportunity to explore first.
-4. Identify an opportunity the participant would consider applying to.
-5. Assess the readability and clarity of the updated interface.
+### Results
 
-The original predetermined success criteria are retained in the retest protocol.
+| Evaluation | Observation | Outcome |
+| --- | --- | --- |
+| Internal verification — Serena | Reviewed the updated website and its revised interface. The overall experience appeared to work as intended. | Positive |
+| Outside-user follow-up | Explored the updated website and provided positive overall qualitative feedback. No additional usability concerns were reported in the available feedback. | Positive |
 
-Individual participant observations, numerical ratings, timings and the specific recommendation selected should be recorded from the original observation notes. Unrecorded measurements are not inferred.
+The follow-up observations support the overall usability of the updated interface.
 
-**Interpretation:** The follow-up provides an opportunity to assess whether the implemented changes address the original usability concerns. The small sample and familiarity of returning participants limit the strength of any conclusions.
+### Relationship to Earlier Feedback
 
-**Limitations:** This was not a standardized manual-versus-OpenCall baseline comparison. It does not establish quantitative time savings, artistic-fit accuracy or long-term adoption.
+The retest evaluated the updated product following changes addressing previously identified concerns:
+
+- Discoverability of the optional artwork submission step.
+- Questionnaire length, readability and information hierarchy.
+- Layout and use of available screen width.
+- Presentation of suggested opportunities.
+- Clarity of the overall onboarding experience.
+
+Both internal verification and outside-user feedback were positive overall.
+
+### Interpretation
+
+The follow-up provides preliminary qualitative support for the usability improvements implemented in version F. Together with the earlier customer reviews and automated regression checks, these observations support continued controlled-beta testing.
+
+### Limitations
+
+This was a small qualitative follow-up rather than a standardized comparative experiment.
+
+Individual task timings, numerical ratings, assistance counts and specific recommendation selections were not recorded in the available results. Consequently, the individual predetermined success criteria cannot be formally scored.
+
+Internal verification is distinguished from independent customer evaluation.
+
+The follow-up does not establish quantitative discovery-time improvements, artistic-fit accuracy or long-term adoption. The original 50% discovery-time hypothesis remains unvalidated against a standardized manual baseline.
 
 ## 4. One real failure, and the fix
 
