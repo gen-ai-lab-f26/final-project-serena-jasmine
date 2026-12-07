@@ -13,11 +13,11 @@ The hosted application is currently an invitation-only beta. Access credentials 
 
 ## About OpenCall
 
-Emerging artists often discover opportunities across fragmented gallery websites, social media accounts, independent databases and educational networks.
+Emerging artists often discover opportunities across fragmented gallery websites, social media accounts, independent databases and educational networks. Finding an opportunity is only the beginning: artists must also determine whether they qualify, whether the costs are manageable and whether their work aligns with the organizer's interests.
 
 OpenCall simplifies this workflow through:
 
-- 48 human-verified opportunities across six categories.
+- 48 human-verified opportunities across six categories: exhibitions, residencies, grants and fellowships, competitions and prizes, publications, and commissions.
 - Preferences-first discovery.
 - Optional manual or AI-assisted portfolio profiles.
 - Deterministic deadline, budget and eligibility filtering.
@@ -25,6 +25,16 @@ OpenCall simplifies this workflow through:
 - Explicit treatment of uncertain requirements.
 - Original organizer links.
 - Responsive desktop and mobile interfaces.
+
+## How It Works
+
+1. **Set preferences:** Artists specify their preferred opportunity types, artistic media, budget, location and relevant eligibility information.
+2. **Optionally add artwork:** Artists can describe their practice manually or consent to AI-assisted portfolio analysis.
+3. **Review the artist profile:** Artists review and approve AI-generated interpretations before they are used for personalized matching.
+4. **Discover opportunities:** OpenCall separates opportunities into confirmed eligibility, additional review and exclusion groups.
+5. **Explore recommendations:** Artists receive suggested starting points, optional artistic-fit explanations and original organizer links.
+
+Artists can receive rule-based matches without uploading artwork or using AI.
 
 ## Architecture
 
@@ -38,7 +48,7 @@ The application separates three responsibilities:
 
 **Human oversight:** Verifies source listings, approves artist profiles and confirms final application requirements.
 
-AI-generated output cannot override eligibility classifications or introduce new opportunity listings during matching.
+AI-generated output cannot override eligibility classifications or introduce new opportunity listings during matching. Automated validation rejects certain unsupported evidence and disallowed claims.
 
 A separate AI-assisted opportunity-finding agent supports database research, with human verification before proposed listings enter the collection.
 
@@ -52,13 +62,38 @@ A separate AI-assisted opportunity-finding agent supports database research, wit
 | Rule-consistency combinations | Approximately 1,900 |
 | Plain-AI baseline rounds | 3 |
 | Representative AI discovery runs | 10 |
-| AI explanations retained after validation | 47 of 57 |
+| AI explanations generated | 57 |
+| AI explanations retained after validation | 47 |
+| AI explanations rejected | 10 |
+| Successful API requests | 21 of 23 |
 | Actual free-tier API expenditure | $0.00 |
 | Mean paid-equivalent discovery cost | $0.004315 |
+| Mean tokens per completed run | 5,604 |
+| Mean AI processing time | 8.14 seconds |
 
 Customer feedback informed preferences-first onboarding, optional artwork submission, clearer navigation, simplified questionnaires and improved recommendation hierarchy.
 
-The final ten-run evaluation used synthetic artist profiles and public-domain or team-generated artwork. The 50% discovery-time hypothesis remains unvalidated against standardized manual discovery timings.
+Following the deployment of version F, the team conducted internal verification and an outside-user follow-up. Both produced positive qualitative observations of the revised interface, with no new usability concerns reported in the available feedback.
+
+The final ten-run AI evaluation used synthetic artist profiles and public-domain or team-generated artwork. Automated validation outcomes do not independently establish artistic relevance.
+
+The 50% discovery-time hypothesis remains unvalidated against standardized manual discovery timings.
+
+Detailed results, failure cases, development iterations and limitations are documented in [TEST_LOG.md](TEST_LOG.md).
+
+## Operating Costs
+
+Ten completed representative discovery runs produced a total paid-equivalent API cost of $0.043153, averaging approximately $0.004315 per run. Actual expenditure was $0.00 because the evaluation used Gemini's free tier.
+
+Assuming 50 active users complete two full discovery sessions per week:
+
+| Monthly expense | Estimate |
+| --- | ---: |
+| AI discovery | $1.87 |
+| Always-on hosting | $7.00 |
+| **Combined monthly estimate** | **$8.87** |
+
+This preliminary projection excludes opportunity acquisition, human verification labor, database maintenance, research-agent expenditure and additional infrastructure.
 
 ## Repository Guide
 
@@ -76,6 +111,7 @@ The final ten-run evaluation used synthetic artist profiles and public-domain or
 | [tools/](tools/) | Evaluation, reporting and opportunity-research scripts |
 | [AGENTS.md](AGENTS.md) | Development and agent instructions |
 | [.env.example](.env.example) | Environment configuration template |
+| [render.yaml](render.yaml) | Hosted beta deployment configuration |
 
 ## Getting Started
 
@@ -84,8 +120,194 @@ Clone the repository:
     git clone https://github.com/gen-ai-lab-f26/final-project-serena-jasmine.git
     cd final-project-serena-jasmine
 
-OpenCall can run locally with or without an AI API key. Without AI, users can create manual profiles and receive deterministic eligibility results.
+OpenCall can run locally with or without an AI API key. Without AI, users can still create manual profiles and receive deterministic eligibility results.
 
-Never commit API keys, beta credentials, private artwork or raw participant records.
+## Running It Locally
 
-The project is submitted as a working educational prototype. Our final recommendation is to continue with a controlled beta and additional customer validation before a broader public release.
+The application uses Flask, with `run.py` as its local entry point. Python 3.14 is used for the hosted deployment.
+
+### Windows
+
+Create a virtual environment and install dependencies:
+
+    py -m venv .venv
+    .venv\Scripts\python -m pip install -r requirements.txt
+
+Start the application:
+
+    .venv\Scripts\python run.py
+
+### Mac or Linux
+
+Create a virtual environment and install dependencies:
+
+    python3 -m venv .venv
+    .venv/bin/python -m pip install -r requirements.txt
+
+Start the application:
+
+    .venv/bin/python run.py
+
+Open http://127.0.0.1:5000 in a browser.
+
+Press Ctrl+C in the terminal to stop the application.
+
+## Optional AI Configuration
+
+OpenCall's default AI provider is Google Gemini, using `gemini-3.5-flash-lite`.
+
+To enable Gemini functionality:
+
+1. Obtain an API key through Google AI Studio.
+2. For free-tier testing, use a Google Cloud project without an attached billing account.
+3. Copy `.env.example` to `.env`.
+4. Enter the Gemini API key under `GEMINI_API_KEY`.
+5. Set `AI_PROVIDER=gemini`.
+6. Restart the application.
+
+The application does not automatically switch models or providers.
+
+OpenAI is supported as an optional paid provider through `AI_PROVIDER=openai` and `OPENAI_API_KEY`.
+
+The application remains functional without an AI API key or when AI functionality is unavailable.
+
+Users must explicitly consent before sending artwork or artist information to an external AI provider. Gemini's free-tier terms may allow submitted content to be used for product improvement and reviewed by humans. AI upload is restricted to users aged 18 or older. Manual profile creation provides an alternative.
+
+Never commit API keys or the actual `.env` file.
+
+## Automated Testing
+
+Run the following commands from the repository directory on Windows:
+
+| Command | Purpose |
+| --- | --- |
+| `.venv\Scripts\python tests\check.py` | Deterministic filtering checks |
+| `.venv\Scripts\python tests\check_web.py` | Website functionality and security |
+| `.venv\Scripts\python tests\check_ai.py` | AI output and upload validation |
+| `.venv\Scripts\python tests\check_gemini.py` | Gemini provider integration using simulated responses |
+| `.venv\Scripts\python tests\check_websearch.py` | Opportunity-finding agent checks |
+
+For Mac or Linux, replace `.venv\Scripts\python` with `.venv/bin/python`.
+
+These automated checks use synthetic inputs or simulated responses and do not require additional paid API calls.
+
+## Representative AI Evaluation
+
+The representative evaluation scenarios are stored in `tools/eval_scenarios.json`. Each scenario uses synthetic artist information and evaluation artwork.
+
+To run representative scenarios:
+
+    .venv\Scripts\python tools\eval_runs.py --round F --only S01,S02,S03
+
+This command makes real Gemini API calls for incomplete scenarios. Review provider usage limits before executing it.
+
+The ten completed version F scenarios are recorded in `TEST_LOG.md`.
+
+To generate a report from existing local version F results without making API calls:
+
+    .venv\Scripts\python tools\eval_report.py --round F
+
+To summarize existing API usage:
+
+    .venv\Scripts\python tools\usage_report.py
+
+To perform an additional real AI smoke test:
+
+    .venv\Scripts\python tools\ai_smoke_test.py
+
+The smoke test makes real API requests. It should only be executed when intended.
+
+Raw evaluation and usage logs remain local and are excluded from version control.
+
+## Deploying the Beta
+
+OpenCall is hosted on Render:
+
+https://opencall-beta.onrender.com
+
+The deployment is configured through `render.yaml`, with dependencies in `requirements-render.txt` and the Python version specified in `.python-version`.
+
+The production application uses Gunicorn with one worker and four threads. A single worker is required because temporary profiles and AI usage limits are maintained in process memory.
+
+### Production configuration
+
+The following sensitive environment variables are configured privately in Render:
+
+- `GEMINI_API_KEY`
+- `BETA_PASSWORD`
+- `SECRET_KEY`
+
+Render generates `SECRET_KEY` through the deployment configuration.
+
+Production mode requires `OPENCALL_ENV=production`, a secret key of at least 32 characters and a beta password of at least 12 characters.
+
+The application must never expose these credentials publicly.
+
+### Access and security
+
+- Password-protected beta access.
+- HTTPS-only session cookies.
+- Security headers and cross-site form restrictions.
+- Search engine indexing disabled.
+- Generic error messages without internal technical details.
+- Production debug mode disabled.
+- Temporary pause after repeated incorrect passwords.
+- Public health-check endpoint at `/healthz`.
+
+### AI usage controls
+
+The deployed configuration includes:
+
+| Limit | Default |
+| --- | ---: |
+| Site-wide AI requests per day | 8 |
+| AI requests per minute | 10 |
+| Profile drafts per visitor | 2 |
+| Fit requests per visitor | 3 |
+
+The production AI off switch, `OPENCALL_AI_ENABLED=false`, allows the website to operate without external AI requests.
+
+Usage counters are maintained in memory and may reset after a server restart. The underlying provider's limits continue to apply.
+
+### Hosting limitations
+
+The current Render free plan may enter an inactive state and require a cold start when accessed again. Server restarts can reset temporary artist profiles and usage counters.
+
+The current deployment is suitable for a controlled educational beta, not an unrestricted production release.
+
+## Privacy and Responsible AI
+
+OpenCall is designed to support artist decisions rather than replace them.
+
+- Artists control whether they share artwork with AI.
+- AI-generated artist profiles require human approval.
+- Objective eligibility decisions are handled through deterministic code.
+- Uncertain requirements are explicitly identified.
+- Artists receive original organizer links for verification.
+- OpenCall does not automatically submit applications, predict acceptance or process payments.
+
+Private artwork, API credentials, raw participant recordings and identifiable testing information are not included in the repository.
+
+## Future Development
+
+Potential next steps include:
+
+- Expanding verified opportunity coverage beyond NYC.
+- Measuring end-to-end discovery time against manual research.
+- Evaluating artistic relevance with a larger artist population.
+- Developing saved opportunities and deadline reminders.
+- Adding more advanced browsing and filtering options.
+- Supporting recently opened opportunities when reliable opening-date information becomes available.
+- Improving the scalability of opportunity research and human verification.
+
+## Final Assessment
+
+**Needs another round — ready for a controlled beta.**
+
+OpenCall demonstrates the potential to reduce the research burden emerging artists face when discovering creative opportunities.
+
+Customer discovery and outside usability testing informed meaningful product improvements. Technical evaluation demonstrated consistent deterministic filtering, useful AI validation safeguards and low preliminary discovery API costs.
+
+Before broader deployment, additional customer validation, standardized manual baseline measurement and a scalable opportunity-verification process are needed.
+
+NYC is our initial market, not a permanent geographic constraint.
