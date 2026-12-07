@@ -51,7 +51,9 @@ What the baseline showed: hand plain ChatGPT our checked list and it sorts it ab
 
 ### Outside testers
 
-[What two or three artists outside our team did when we handed it over without coaching, how long it took them to find one call they'd apply to, and where they got stuck. Add after the tests.]
+**Tester 1, an NYU art student (mixed-media painter):** with no coaching, she chose to write her profile herself, described her own work, and reached her results list without getting stuck. Her verdict: "fast and easy and simple to follow." It took her about 5 minutes to find a call she'd apply to, one of OpenCall's top 3 picks for her.
+
+[Testers 2 and 3: what they did, how long it took, and where they got stuck.]
 
 ### What broke, and what we changed
 

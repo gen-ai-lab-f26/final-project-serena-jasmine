@@ -43,7 +43,7 @@
       </div>
     </fieldset>
 
-    <fieldset class="form-section">
+    <fieldset class="form-section ai-only">
       {{ legend(2, 'Images of your work') }}
       <div class="fields">
         <p class="hint" id="images-hint">For drafting with AI only. One to {{ max_files }} images (JPEG, PNG or WebP, up to {{ max_mb }} MB each): paintings, drawings, photographs, sculpture, film stills, zine pages. Only upload work that's yours.</p>
@@ -74,7 +74,7 @@
     </fieldset>
 
     {% if ai_ready %}
-    <fieldset class="form-section">
+    <fieldset class="form-section ai-only">
       {{ legend(4, 'Before your images are sent') }}
       <div class="fields">
         <ul class="consent-list">
