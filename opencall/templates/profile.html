@@ -5,7 +5,7 @@
 {% block main %}
 <div class="wrap narrow">
   <header class="page-head">
-    {{ progress(1) }}
+    {{ progress(2) }}
     <h1>{% if p.approved %}Your approved profile{% else %}Review your profile{% endif %}</h1>
     {% if p.source == 'ai' %}
       <p class="lede">An AI model ({{ p.model }}) drafted this from your images. It describes; it doesn't judge. Correct anything that's wrong, delete anything you don't want used, then approve it.</p>

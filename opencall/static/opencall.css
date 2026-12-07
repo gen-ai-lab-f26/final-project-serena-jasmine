@@ -195,6 +195,10 @@ ul, ol { margin: 0; padding: 0; }
 .art-band .art { aspect-ratio: 4 / 5; }
 .art-band .art-caption { line-height: 1.4; margin-top: 8px; }
 .art-band .art-caption b { display: block; color: var(--ink); font-weight: 600; font-size: 13px; margin-bottom: 2px; }
+.guide { margin: 0 0 10px; font-size: 14px; color: var(--ink-2); }
+.guide summary { cursor: pointer; font-weight: 600; color: var(--ink); min-height: 44px; display: flex; align-items: center; }
+.guide ul { margin: 4px 0 6px; padding-left: 18px; }
+.guide li { margin: 4px 0; }
 .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; list-style: none; }
 .how li { padding: 18px 18px 22px; background: var(--paper); }
 .how .n { font-size: 46px; font-weight: 650; letter-spacing: -.05em; line-height: 1; display: block; margin-bottom: 18px; }
@@ -327,7 +331,17 @@ input[aria-invalid="true"] { border: 2px solid var(--no); }
 @media (max-width: 480px) {
   .tiles { grid-template-columns: 1fr; }
   .poster .p-day { font-size: 120px; } .poster .p-mon { font-size: 44px; }
+  /* Home-page poster grid on phones: two half-width posters can't fit 120px dates, which pushed the whole
+     hero (and its text) past the screen edge. Smaller dates here only; tiles keep the big ones. (Dec 7) */
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .mosaic .poster .p-day { font-size: 72px; } .mosaic .poster .p-mon { font-size: 28px; }
+  .mosaic .poster .p-top, .mosaic .poster .p-bottom { font-size: 12px; }
   .counts { grid-template-columns: 1fr; }
+}
+@media (max-width: 360px) {
+  .mosaic .poster { padding: 10px; }
+  .mosaic .poster .p-day { font-size: 52px; } .mosaic .poster .p-mon { font-size: 22px; }
+  .mosaic .poster .p-top, .mosaic .poster .p-bottom { font-size: 11px; gap: 6px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 

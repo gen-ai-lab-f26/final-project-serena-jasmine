@@ -522,6 +522,46 @@ def check_w18_gender_once_and_tax_id_only_for_non_citizens():
         use_listings(REAL)
 
 
+def check_w19_preferences_first_and_work_optional():
+    """Preferences come first; adding work is optional; nothing about filtering changes (peer feedback, Dec 7)."""
+    c = client()
+    home = html(c.get("/"))
+    assert "Your work belongs out in the world." in home  # headline kept
+    assert 'href="/discover">Find my matches' in home and "Find yours" not in home
+    assert "checked by hand" not in home and "and zines" not in home
+    assert "examples only" in home and "twelve media" in home  # all supported media named, examples labelled
+    for label in web.DISCIPLINE_LABELS.values():
+        assert label.lower() in home.lower(), label
+    # Step 1 is preferences; first visit offers "add my work" or "skip".
+    page = html(c.get("/discover"))
+    assert "Step 1 of 4" in page and 'value="work"' in page and 'value="results"' in page
+    # "Next: add my work" goes to the optional work page, with the media already chosen ticked.
+    r = c.post("/discover", data={"disciplines": ["painting"], "next": "work"})
+    assert r.status_code == 302 and r.headers["Location"].endswith("/portfolio")
+    work = html(c.get("/portfolio"))
+    assert "Step 2 of 4" in work and 'href="/results">Skip this and see my matches' in work
+    assert re.search(r'value="painting"[^>]*checked', work)
+    assert "Questions to help you write it" in work and "Influences" in work
+    # Results work without any profile, exactly as before.
+    assert c.get("/results").status_code == 200
+    # Write it myself -> review -> approve -> matches.
+    r = c.post("/portfolio", data={"mode": "manual", "statement": "SYNTHETIC statement", "disciplines": ["painting"]})
+    assert r.status_code == 302 and r.headers["Location"].endswith("/profile")
+    r = c.post("/profile", data={"action": "approve", "statement": "SYNTHETIC statement", "disciplines": ["painting"]})
+    assert r.status_code == 302 and r.headers["Location"].endswith("/results")
+    # Once a profile exists, saving preferences always goes to the matches.
+    r = c.post("/discover", data={"disciplines": ["painting"], "next": "work"})
+    assert r.status_code == 302 and r.headers["Location"].endswith("/results")
+    # "Skip and see my matches" never asks for work.
+    r = client().post("/discover", data={"next": "results"})
+    assert r.status_code == 302 and r.headers["Location"].endswith("/results")
+    # Approving with no preferences yet still leads to the preferences page.
+    c2 = client()
+    c2.post("/portfolio", data={"mode": "manual", "statement": "SYNTHETIC", "disciplines": ["drawing"]})
+    r = c2.post("/profile", data={"action": "approve", "statement": "SYNTHETIC", "disciplines": ["drawing"]})
+    assert r.status_code == 302 and r.headers["Location"].endswith("/discover")
+
+
 CHECKS = [
     check_w1_every_page_loads,
     check_w2_fabricated_listing_ids_are_rejected,
@@ -541,6 +581,7 @@ CHECKS = [
     check_w16_top_picks_use_only_allowed_calls_and_true_reasons,
     check_w17_questions_on_results_only_for_calls_in_play_and_asked_once,
     check_w18_gender_once_and_tax_id_only_for_non_citizens,
+    check_w19_preferences_first_and_work_optional,
 ]
 
 if __name__ == "__main__":

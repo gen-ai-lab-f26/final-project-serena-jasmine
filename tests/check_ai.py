@@ -227,7 +227,8 @@ def check_a3_ai_profile_draft_edit_and_approve():
     assert s["profile"]["disciplines"] == ["painting"]
     r = c.post("/profile", data={"action": "approve", "statement": "Edited by artist",
                                  "disciplines": ["painting"], "observations": "Edited observation"})
-    assert r.status_code == 302 and r.headers["Location"].endswith("/discover")
+    # Preferences were saved above, so approving goes straight to the matches (preferences-first order, Dec 7).
+    assert r.status_code == 302 and r.headers["Location"].endswith("/results")
     page = page_text(c.get("/profile"))
     assert "Edited observation" in page and "Your approved profile" in page
     # Approving an empty profile is refused.

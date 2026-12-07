@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "_card.html" import tile %}
 {% from "_steps.html" import progress with context %}
-{% block title %}Your results · OpenCall{% endblock %}
+{% block title %}Your matches · OpenCall{% endblock %}
 {% macro yes_no(r) %}
         <fieldset class="ask">
           <legend>{{ r.text }}<span class="asked-by">Asked by {{ r.asked_by|join(', ') }}</span></legend>
@@ -123,7 +123,7 @@
   {% if groups.no_match %}
   <div class="empty section">
     <h2>No calls in the collection fit, for now.</h2>
-    <p>{{ groups.message }} The collection is small and checked by hand, so this says more about the collection than about your work.</p>
+    <p>{{ groups.message }} The collection is still small, so this says more about the collection than about your work.</p>
     <div class="actions"><a class="pill dark" href="{{ url_for('discover') }}">Adjust preferences</a><a class="pill" href="{{ url_for('browse') }}">Browse every call</a></div>
   </div>
   {% endif %}

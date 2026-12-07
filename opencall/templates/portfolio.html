@@ -5,10 +5,10 @@
 {% block main %}
 <div class="wrap narrow">
   <header class="page-head">
-    {{ progress(1) }}
+    {{ progress(2) }}
     <h1>Show us what you make.</h1>
-    <p class="lede">We use this to explain which calls may suit your work. You'll read and approve every word before anything is matched.</p>
-    <p style="margin:18px 0 0"><a class="link" href="{{ url_for('discover') }}">Skip this and only check the practical rules</a></p>
+    <p class="lede">Optional. We use this only to explain which calls may suit your work; it never changes which calls you can apply to. You'll read and approve every word first.</p>
+    <p style="margin:18px 0 0">{% if has_prefs %}<a class="link" href="{{ url_for('results') }}">Skip this and see my matches</a>{% else %}<a class="link" href="{{ url_for('discover') }}">Skip this and only check the practical rules</a>{% endif %}</p>
   </header>
 
   <form class="form" method="post" action="{{ url_for('portfolio') }}" enctype="multipart/form-data" novalidate>
@@ -61,7 +61,17 @@
       <div class="fields">
         <div class="field">
           <label class="field-label" for="statement">Artist statement</label>
-          <p class="hint" id="statement-hint">A few sentences about what you make and why.</p>
+          <p class="hint" id="statement-hint">A few sentences about what you make and why, in your own words. The questions below can help; answer any, all or none.</p>
+          <details class="guide">
+            <summary>Questions to help you write it</summary>
+            <ul>
+              <li><b>Medium:</b> What materials and techniques do you use, and why those?</li>
+              <li><b>Themes:</b> What subjects or ideas keep coming back in your work?</li>
+              <li><b>Process:</b> How does a piece usually begin and develop?</li>
+              <li><b>Influences:</b> Which artists, places, traditions or experiences shape your work?</li>
+              <li><b>Next:</b> Where do you want your work to go next?</li>
+            </ul>
+          </details>
           <textarea id="statement" name="statement" rows="5" maxlength="2000" aria-describedby="statement-hint">{{ values.statement }}</textarea>
         </div>
         <div class="field">
