@@ -2,7 +2,7 @@
 
 Keep it to one page. Write it first, then update it when testing changes your mind.
 
-**Product:** OpenCall · **Team:** Serena Hu, Jasmine Lamba · **Product Page:** [Link]
+**Product:** OpenCall · **Team:** Serena Hu, Jasmine Lamba · **Product Page:** https://gen-ai-lab-f26.github.io/final-project-serena-jasmine/
 
 ## 1. Who is it for?
 
@@ -32,8 +32,9 @@ Artists review the AI's interpretation of their portfolio, confirm their prefere
 
 *Run it ten times and divide. In your cube, compare the "On me" credit before and after.*
 
-- **Cost per run:** `$` TBD -- not measured yet
-- **How you measured it:** Once the prototype is functional, run ten representative portfolio-matching requests, record the AI credit usage or API costs before and after, and calculate the average cost per run.
+- **Cost per run:** `$0.00` actual (Google Gemini free tier, `gemini-3.5-flash-lite`); about `$0.003` at paid prices (mean $0.003154 per run).
+- **How you measured it:** the app logs every AI call's tokens and computes the paid-price equivalent (`tools/usage_report.py`). Mean of 4 real runs on Dec 2, 2026, each one profile draft plus one fit explanation with a public-domain image and a made-up artist. Ten runs were planned; 4 are measured. The rule-based sorting itself uses no AI and costs nothing per run.
+- **AI and hosting for 50 users a month (estimate, not measured):** about $8–9: $7 for an always-on Render Starter server (the free plan sleeps after 15 minutes and is capped at 8 AI calls a day), plus about $1.40 of AI at paid prices if each artist runs it twice a week (about 430 runs). Jasmine's opportunity-finding agent costs under 1 cent a search ($0.0089 and $0.0116 on Dec 4).
 
 ## 7. Your first 50 users
 

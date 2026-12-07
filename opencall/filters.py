@@ -17,9 +17,10 @@ Every listing ends up in one of three groups:
   needs_review  no rule is known to fail, but something is missing,
                 ambiguous or not yet confirmed
   excluded      at least one confirmed rule fails (type or media the artist
-                didn't choose, past deadline, over budget, too young, wrong
-                location, wrong format, or the artist said no to a
-                requirement)
+                didn't choose, past deadline, over budget, too young, a
+                student where students can't apply, too few or too many
+                years of practice, wrong location, wrong format, or the
+                artist said no to a requirement)
 """
 
 import json
@@ -35,6 +36,34 @@ REQUIRED_FIELDS = [
     "min_age", "open_to", "requirements_to_confirm", "review_flags",
     "source_notes", "source_url", "verified_on", "human_verified",
 ]
+# Career stages and US status (added Dec 6, 2026). Listings name the ones they
+# accept; the artist picks one. Order matters: it is the order used in messages.
+CAREER_STAGES = ["emerging", "mid_career", "established"]
+CAREER_STAGE_WORDS = {"emerging": "emerging", "mid_career": "mid-career", "established": "established"}
+US_STATUSES = ["citizen", "permanent_resident", "us_resident"]
+US_STATUS_WORDS = {"citizen": "US citizens", "permanent_resident": "permanent residents",
+                   "us_resident": "other US residents"}
+ARTIST_US_STATUSES = US_STATUSES + ["none"]
+GENDERS = ["woman", "non_binary", "man"]
+GENDER_WORDS = {"woman": "women-identifying", "non_binary": "non-binary", "man": "men-identifying"}
+CITIZEN_OR_GREEN_CARD = ("citizen", "permanent_resident")
+
+
+def checks_for(listing, artist):
+    """Conditions shown as "Check before applying", never asked (Dec 6, 2026).
+    Some apply only to artists who aren't US citizens or green card holders
+    (a US tax ID, US work papers)."""
+    items = list(listing.get("check_without_asking") or [])
+    if artist.get("us_status") not in CITIZEN_OR_GREEN_CARD:
+        items += listing.get("requirements_if_not_citizen_or_pr") or []
+    return items
+
+
+def join_words(words, last):
+    """["a"] -> "a"; ["a", "b"] -> "a or b"; ["a", "b", "c"] -> "a, b or c"."""
+    return words[0] if len(words) == 1 else ", ".join(words[:-1]) + f" {last} " + words[-1]
+
+
 TYPES = {"exhibition", "residency", "grant_fellowship", "competition",
          "publication", "commission"}
 DISCIPLINES = {"painting", "drawing", "printmaking", "sculpture", "ceramics",
@@ -111,6 +140,31 @@ def validate_listing(listing):
         problems.append("source_notes must be a list")
     if not isinstance(listing["human_verified"], bool):
         problems.append("human_verified must be true or false")
+    # Optional fields (added Dec 5, 2026): missing or null means no such rule.
+    if listing.get("students_allowed") not in (None, True, False):
+        problems.append("students_allowed must be true, false or null")
+    for field in ("min_years_practice", "max_years_practice"):
+        value = listing.get(field)
+        if value is not None and (not isinstance(value, int) or isinstance(value, bool) or value < 0):
+            problems.append(f"{field} must be a whole number or null")
+    check = listing.get("check_without_asking")
+    if check is not None and (not isinstance(check, list)
+                              or not all(isinstance(r, str) and r.strip() for r in check)):
+        problems.append("check_without_asking must be null or a list of text")
+    if listing.get("professionals_only") not in (None, True, False):
+        problems.append("professionals_only must be true, false or null")
+    if listing.get("excludes_nyc") not in (None, True, False):
+        problems.append("excludes_nyc must be true, false or null")
+    extra = listing.get("requirements_if_not_citizen_or_pr")
+    if extra is not None and (not isinstance(extra, list)
+                              or not all(isinstance(r, str) and r.strip() for r in extra)):
+        problems.append("requirements_if_not_citizen_or_pr must be null or a list of text")
+    for field, allowed in (("career_stages", CAREER_STAGES), ("us_status", US_STATUSES), ("genders", GENDERS)):
+        value = listing.get(field)
+        if value is not None and (not isinstance(value, list) or not value
+                                  or any(v not in allowed for v in value)
+                                  or len(set(value)) != len(value)):
+            problems.append(f"{field} must be null or a non-empty list of: {', '.join(allowed)}")
     return problems
 
 
@@ -154,6 +208,13 @@ def check_listing(listing, artist, today):
       based_in        'nyc', 'us', 'international', or None if not given
       max_budget_usd  most the artist will spend in total (application fee
                       plus any cost if selected), or None for no limit
+      student         True/False: currently enrolled in a degree or study
+                      program, or None if not given
+      years_practicing  int years of art practice, or None if not given
+      career_stage    "emerging", "mid_career" or "established", or None
+      us_status       "citizen", "permanent_resident", "us_resident" (living in
+                      the US with another status) or "none", or None
+      gender          "woman", "non_binary" or "man", or None (prefer not to say)
       confirmed       dict: requirement text -> True/False
     today is a datetime.date (passed in so tests can fix the date).
     """
@@ -215,6 +276,70 @@ def check_listing(listing, artist, today):
         elif age < min_age:
             excluded.append(f"Requires age {min_age}+.")
 
+    # Students (added Dec 5, 2026, with years of practice below)
+    if listing.get("students_allowed") is False:
+        student = artist.get("student")
+        if student is None:
+            review.append("Not open to students, and whether the artist is a student was not given.")
+        elif student:
+            excluded.append("Not open to students.")
+
+    # Calls for professional artists that don't rule students out (added Dec 6, 2026):
+    # a student isn't excluded, but is asked to check first.
+    if listing.get("professionals_only"):
+        student = artist.get("student")
+        if student is None:
+            review.append("Asks for professional artists, and whether the artist is a student was not given.")
+        elif student:
+            review.append("Asks for professional artists; check whether a student can apply.")
+
+    # Years of art practice
+    years = artist.get("years_practicing")
+    min_years = listing.get("min_years_practice")
+    max_years = listing.get("max_years_practice")
+    if min_years is not None:
+        if years is None:
+            review.append(f"Requires at least {min_years} years of art practice, "
+                          "and the artist's years of practice were not given.")
+        elif years < min_years:
+            excluded.append(f"Requires at least {min_years} years of art practice.")
+    if max_years is not None:
+        if years is None:
+            review.append(f"Open only to artists with {max_years} or fewer years of practice, "
+                          "and the artist's years of practice were not given.")
+        elif years > max_years:
+            excluded.append(f"Open only to artists with {max_years} or fewer years of practice.")
+
+    # Career stage (added Dec 6, 2026, with US status below)
+    stages = listing.get("career_stages")
+    if stages is not None:
+        text = join_words([CAREER_STAGE_WORDS[s] for s in CAREER_STAGES if s in stages], "or")
+        stage = artist.get("career_stage")
+        if stage is None:
+            review.append(f"Open only to {text} artists, and the artist's career stage was not given.")
+        elif stage not in stages:
+            excluded.append(f"Open only to {text} artists.")
+
+    # US citizenship or residency
+    statuses = listing.get("us_status")
+    if statuses is not None:
+        text = join_words([US_STATUS_WORDS[s] for s in US_STATUSES if s in statuses], "and")
+        status = artist.get("us_status")
+        if status is None:
+            review.append(f"Open only to {text}, and the artist's US status was not given.")
+        elif status not in statuses:
+            excluded.append(f"Open only to {text}.")
+
+    # Gender identity (added Dec 6, 2026)
+    genders = listing.get("genders")
+    if genders is not None:
+        text = join_words([GENDER_WORDS[g] for g in GENDERS if g in genders], "or")
+        gender = artist.get("gender")
+        if gender is None:
+            review.append(f"Open only to {text} artists, and the artist's gender identity was not given.")
+        elif gender not in genders:
+            excluded.append(f"Open only to {text} artists.")
+
     # Where the artist is based
     open_to = listing["open_to"]
     based_in = artist.get("based_in")
@@ -226,6 +351,8 @@ def check_listing(listing, artist, today):
             review.append(f"Open to {open_to.upper()}-based artists only, and the artist's location was not given.")
         elif based_in not in allowed:
             excluded.append(f"Open to {open_to.upper()}-based artists only.")
+    if listing.get("excludes_nyc") and based_in == "nyc":  # added Dec 6, 2026 (regional calls elsewhere)
+        excluded.append("Not open to artists based in New York City.")
 
     # Requirements only the artist can confirm
     confirmed = artist.get("confirmed", {})
@@ -235,6 +362,11 @@ def check_listing(listing, artist, today):
             excluded.append(f"Requirement not met: {requirement}.")
         elif answer is not True:
             review.append(f"Artist needs to confirm: {requirement}.")
+
+    # Rules shown as a check, never asked (added Dec 6, 2026): narrow conditions
+    # that most artists can rule out by reading them.
+    for item in checks_for(listing, artist):
+        review.append(f"Check before applying: {item}.")
 
     # Problems with the source itself
     for flag in listing["review_flags"]:
@@ -305,6 +437,8 @@ if __name__ == "__main__":
         "age": 20,
         "based_in": "nyc",
         "max_budget_usd": 40,
+        "student": True,
+        "years_practicing": 3,
         "confirmed": {"Emerging or mid-career artist": True},
     }
     results = filter_listings(load_listings(), example_artist, date.today())

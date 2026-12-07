@@ -24,26 +24,26 @@
       {{ legend(1, 'How to begin') }}
       <div class="fields">
         <div class="modes">
+          <label class="mode">
+            <input type="radio" name="mode" value="manual" {% if values.mode == 'manual' or not ai_ready %}checked{% endif %}>
+            <span class="mode-body">
+              <strong>Write it myself <span class="mode-tag">No images uploaded</span></strong>
+              <span>You describe your work in your own words. Nothing about your art is sent anywhere now. If you later ask for AI fit explanations, only your approved profile text and goals are sent to {{ ai_label }}.</span>
+            </span>
+          </label>
           <label class="mode{% if not ai_ready %} is-disabled{% endif %}">
             <input type="radio" name="mode" value="ai" {% if values.mode == 'ai' and ai_ready %}checked{% endif %} {% if not ai_ready %}disabled{% endif %}>
             <span class="mode-body">
               <strong>Draft it from my images</strong>
-              <span>An AI model describes what it sees in up to {{ max_files }} images. You correct the draft.</span>
+              <span>Your images (up to {{ max_files }}) are sent to {{ ai_label }}, which describes what it sees. You correct the draft.</span>
               {% if not ai_ready %}<span class="mode-note">Not available right now: AI drafting is switched off or not set up.</span>{% endif %}
-            </span>
-          </label>
-          <label class="mode">
-            <input type="radio" name="mode" value="manual" {% if values.mode == 'manual' or not ai_ready %}checked{% endif %}>
-            <span class="mode-body">
-              <strong>Write it myself</strong>
-              <span>You describe your work in your own words; no images are uploaded. If you later ask for AI fit explanations, your approved profile text and goals are sent to {{ ai_label }}.</span>
             </span>
           </label>
         </div>
       </div>
     </fieldset>
 
-    <fieldset class="form-section">
+    <fieldset class="form-section ai-only">
       {{ legend(2, 'Images of your work') }}
       <div class="fields">
         <p class="hint" id="images-hint">For drafting with AI only. One to {{ max_files }} images (JPEG, PNG or WebP, up to {{ max_mb }} MB each): paintings, drawings, photographs, sculpture, film stills, zine pages. Only upload work that's yours.</p>
@@ -74,7 +74,7 @@
     </fieldset>
 
     {% if ai_ready %}
-    <fieldset class="form-section">
+    <fieldset class="form-section ai-only">
       {{ legend(4, 'Before your images are sent') }}
       <div class="fields">
         <ul class="consent-list">

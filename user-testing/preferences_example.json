@@ -1,13 +1,18 @@
 {
-  "_note": "SYNTHETIC example only. Copy to tester-data/ (not committed) and fill from the tester's Artist information form. null = not given. age: enter 18 for every consenting tester (only 18+ is confirmed; exact age is not collected).",
+  "_note": "SYNTHETIC example only. Copy to tester-data/ (not committed) and fill from the tester's Artist information form. null = not given / prefer not to say. age: 21 if the tester said 21 or older, otherwise 18 (exact age is not collected; the dataset's minimum ages are 18 and 21). confirmed: requirement text exactly as in data/opportunities.json -> true/false.",
   "types": null,
   "disciplines": ["painting", "drawing"],
   "formats": null,
   "age": 18,
   "based_in": "nyc",
   "max_budget_usd": 40,
+  "student": true,
+  "years_practicing": 2,
+  "career_stage": "emerging",
+  "us_status": null,
+  "gender": null,
   "confirmed": {
-    "Emerging or mid-career artist": true
+    "Has lived in New York City for at least one year": true
   },
   "goals": ["artistic_alignment", "community"]
 }

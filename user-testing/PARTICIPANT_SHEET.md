@@ -6,8 +6,8 @@ Thank you for helping. We're testing **OpenCall**, a student project that helps 
 
 You'll find an opportunity for your own work in three ways, in an order we give you:
 
-- **A list:** read a packet of 10 opportunity listings yourself.
-- **An AI chat:** ask a general AI chat tool, starting with a prepared message about your work and the same 10 listings.
+- **A list:** read a packet of 48 opportunity listings yourself.
+- **An AI chat:** ask a general AI chat tool, starting with a prepared message about your work and the same 48 listings.
 - **OpenCall:** use the OpenCall website.
 
 Each takes **up to 15 minutes**, followed by a few short questions. You'll have a short break between them.
@@ -24,7 +24,7 @@ Each takes **up to 15 minutes**, followed by a few short questions. You'll have 
 ## 3. Consent
 
 - **Your artwork goes to two outside AI services.** OpenCall sends your images and short statement to **Google Gemini** (free version). Google may use this content to improve its products, and people at Google may review it. The AI chat tool sends what you give it to **its provider**, under that provider's terms. You can use a written description instead of images; we'd then do that for all three methods.
-- We'll take notes and time each task. **No audio or video recording.** We won't write down your name, email or exact age; you'll be "Artist 1, 2 or 3". We won't keep your images.
+- We'll take notes and time each task. **No audio or video recording.** We won't write down your name, email or exact age; you'll be "P1, P2 or P3". We won't keep your images.
 - You can skip any question, stop at any time, and ask us to delete your notes.
 
 Please tick:
@@ -41,24 +41,25 @@ Please tick:
 Filled in once and used the same way for all three methods. **"Prefer not to say" is always fine;** it's treated as unknown.
 
 **Your work**
-1. Media (tick all): [ ] painting [ ] drawing [ ] printmaking [ ] sculpture [ ] ceramics [ ] textiles [ ] photography [ ] video/film [ ] digital [ ] installation [ ] mixed media [ ] performance [ ] other: ____
+1. Media (tick all): [ ] painting [ ] drawing [ ] printmaking [ ] sculpture [ ] ceramics [ ] textiles [ ] photography [ ] video/film [ ] digital [ ] installation [ ] mixed media [ ] performance (choose the closest)
 2. In 2–3 sentences, what do you make and why?
    ______________________________________________________________
 3. Number of images you'll use (same for every method): ___
 
 **What you're looking for**
 
-4. Types (tick all): [ ] any [ ] exhibition [ ] residency [ ] grant/fellowship [ ] competition/prize [ ] publication [ ] commission
-5. Format: [ ] in person [ ] online [ ] either
+4. Kinds of call (tick all, or none for every kind): [ ] exhibition [ ] residency [ ] grant/fellowship [ ] competition/prize [ ] publication [ ] commission
+5. Ways to take part: [ ] in person [ ] online [ ] either
 6. Where you're based: [ ] New York City [ ] elsewhere in the U.S. [ ] outside the U.S. [ ] prefer not to say
-7. Most you'd spend in total, including any application fee and any cost if selected: $____ (blank = no limit)
-8. What matters most (tick any): [ ] fit with my artistic interests [ ] professional exposure [ ] creative community [ ] funding [ ] a low-pressure first opportunity [ ] recognition or awards
+7. Most you'd spend in total, application fee plus anything charged if selected: $____ (blank = no limit; 0 = free calls only)
+8. What matters to you (optional, tick any): [ ] work that fits my artistic interests [ ] professional exposure [ ] creative community [ ] funding for my work [ ] a low-pressure first opportunity [ ] recognition or awards
 
-**Requirements some listings ask about** (Yes / No / Not sure / Prefer not to say)
+**About you** (some calls have rules about these; "prefer not to say" is always fine)
 
-9. I'm an emerging or mid-career artist: ______
-10. I identify as a woman: ______
-11. I'm a U.S. citizen or resident who has lived in New York City for at least one year: ______
-12. I could attend a 3-day intensive in New York City, May 27–29, 2028: ______
-13. I could spend at least 15 hours a week working in a studio: ______
-14. *(Photographers only)* My photographs were taken in 2026: ______
+9. Age: [ ] 18–20 [ ] 21 or older (we don't record your exact age)
+10. Are you a student (enrolled in a degree or study program now)? [ ] yes [ ] no [ ] prefer not to say
+11. Years you've had a professional art practice: ___ [ ] prefer not to say
+12. Career stage: [ ] emerging [ ] mid-career [ ] established [ ] prefer not to say
+13. US status: [ ] US citizen [ ] green card holder [ ] living in the US with another status [ ] none of these [ ] prefer not to say
+14. Gender identity: [ ] woman [ ] non-binary [ ] man [ ] prefer not to say
+15. Have you lived in New York City for at least one year? [ ] yes [ ] no [ ] prefer not to say

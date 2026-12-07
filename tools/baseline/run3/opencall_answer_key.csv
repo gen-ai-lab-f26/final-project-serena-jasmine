@@ -1,0 +1,193 @@
+scenario,listing #,title,OpenCall group,OpenCall reason (first)
+S01,1,Winter 2026/7 Open Call,ELIGIBLE,meets every rule
+S01,2,Women in Art Volume 1: Wild at Heart,NOT A FIT,Application fee $45 is over the $40 budget.
+S01,3,Light & Shadow 2027: International Juried Online Exhibition,ELIGIBLE,meets every rule
+S01,4,"""Winter 5 for $10"" Online Art Competition 2026",ELIGIBLE,meets every rule
+S01,5,Artist-in-Residence Program 2027,NOT A FIT,"Known costs of $2400 (application fee not published, $2400 if selected) are over the $40 budget."
+S01,6,Triangle 2027-2028 Open Call: The Fourth Wall,CHECK,"Check before applying: Available for the 3-day intensive in New York City, May 27–29, 2028."
+S01,7,Winter 2027 Visual Arts Grant,CHECK,Application fee not published. Check with the organizer.
+S01,8,Apricity Magazine Volume 11: Visual Arts,CHECK,The source does not say where applicants may be based.
+S01,9,Sony World Photography Awards 2027: Single Image competition,NOT A FIT,Accepts only photography.
+S01,10,Photoville Festival 2027: Call for Exhibition Proposals,NOT A FIT,Accepts only photography.
+S01,11,Neoteric Abstract XV,ELIGIBLE,meets every rule
+S01,12,All Abstraction,ELIGIBLE,meets every rule
+S01,13,Salon Series I,ELIGIBLE,meets every rule
+S01,14,Contradiction,CHECK,Application fee not published. Check with the organizer.
+S01,15,The Way of the Mystic,ELIGIBLE,meets every rule
+S01,16,LENS 2027,NOT A FIT,Accepts only photography.
+S01,17,Sharpe-Walentas Studio Program 2027-2028,CHECK,Application fee not published. Check with the organizer.
+S01,18,Roman J. Witt Residency 2027-2028,ELIGIBLE,meets every rule
+S01,19,Ucross Fall 2027 Artist Residency,ELIGIBLE,meets every rule
+S01,20,Artist Residency Program 2027-2028,NOT A FIT,"Accepts only ceramics, textiles, sculpture."
+S01,21,2027 Anderson Center Residency,ELIGIBLE,meets every rule
+S01,22,THE BLANC Artist Residency 2027-2028,CHECK,Check before applying: Can be in New York City for the whole residency (housing not provided).
+S01,23,"MacDowell Fellowship, Fall 2027 / Winter 2028",ELIGIBLE,meets every rule
+S01,24,Virginia A. Groot Foundation Grant,NOT A FIT,"Accepts only sculpture, ceramics."
+S01,25,Artists & Mothers Grant 2027,NOT A FIT,Requires at least 5 years of art practice.
+S01,26,Bronx Recognizes Its Own (BRIO) 2027,CHECK,Application fee not published. Check with the organizer.
+S01,27,A4 Artists Fund,CHECK,Check before applying: Connected to A4's community through identity or artistic practice.
+S01,28,Folger Institute Artistic Research Fellowship 2027-2028,CHECK,Application fee not published. Check with the organizer.
+S01,29,Gottlieb Foundation Individual Support Grant 2027,NOT A FIT,Requires at least 20 years of art practice.
+S01,30,2027 Visual Artist Showcase,CHECK,The source does not say where applicants may be based.
+S01,31,Sony World Photography Awards 2027: Series competition,NOT A FIT,Accepts only photography.
+S01,32,Spector Craft Prize for Emerging Artists 2026-27,NOT A FIT,"Accepts only ceramics, textiles, sculpture."
+S01,33,Black & White 2027 Art Competition,ELIGIBLE,meets every rule
+S01,34,PhotoSpiva 2027,NOT A FIT,Accepts only photography.
+S01,35,27th Florida Outdoor Sculpture Competition,NOT A FIT,Accepts only sculpture.
+S01,36,Arizona Aqueous XLI,CHECK,Application fee not published. Check with the organizer.
+S01,37,The Listening Eye: Call for Submissions,NOT A FIT,"Accepts only photography, drawing, digital."
+S01,38,New American Paintings: NOVA,ELIGIBLE,meets every rule
+S01,39,Create! Magazine Women’s Issue 2027 (Print Issue #62),ELIGIBLE,meets every rule
+S01,40,FEMSPEC: Call for Cover Art,CHECK,Application fee not published. Check with the organizer.
+S01,41,Burningword Literary Journal: April 2027 Issue,NOT A FIT,"Accepts only photography, digital."
+S01,42,"West Hollywood Aquatic and Recreation Center, Level 5 Public Art RFQ",CHECK,Application fee not published. Check with the organizer.
+S01,43,Public Art Commission: 220 Blackfriars Road,CHECK,Application fee not published. Check with the organizer.
+S01,44,City of Newport South Beach Pathway Sculptures,NOT A FIT,Accepts only sculpture.
+S01,45,City of Newport South Beach HWY 101 Gateway Sculptures,NOT A FIT,Accepts only sculpture.
+S01,46,"Kelley Building Sculpture, Oklahoma Capitol Complex",NOT A FIT,Accepts only sculpture.
+S01,47,I-35 and NE 50th St Underpass Mural,CHECK,Application fee not published. Check with the organizer.
+S01,48,GLEAM: Art in a New Light 2027,NOT A FIT,Accepts only installation.
+S02,1,Winter 2026/7 Open Call,ELIGIBLE,meets every rule
+S02,2,Women in Art Volume 1: Wild at Heart,NOT A FIT,Open only to women-identifying artists.
+S02,3,Light & Shadow 2027: International Juried Online Exhibition,ELIGIBLE,meets every rule
+S02,4,"""Winter 5 for $10"" Online Art Competition 2026",ELIGIBLE,meets every rule
+S02,5,Artist-in-Residence Program 2027,NOT A FIT,"Type is residency, which the artist did not choose."
+S02,6,Triangle 2027-2028 Open Call: The Fourth Wall,NOT A FIT,"Type is residency, which the artist did not choose."
+S02,7,Winter 2027 Visual Arts Grant,NOT A FIT,"Type is grant_fellowship, which the artist did not choose."
+S02,8,Apricity Magazine Volume 11: Visual Arts,CHECK,The source does not say where applicants may be based.
+S02,9,Sony World Photography Awards 2027: Single Image competition,CHECK,Check before applying: Images were taken in 2026.
+S02,10,Photoville Festival 2027: Call for Exhibition Proposals,ELIGIBLE,meets every rule
+S02,11,Neoteric Abstract XV,ELIGIBLE,meets every rule
+S02,12,All Abstraction,ELIGIBLE,meets every rule
+S02,13,Salon Series I,ELIGIBLE,meets every rule
+S02,14,Contradiction,CHECK,Application fee not published. Check with the organizer.
+S02,15,The Way of the Mystic,ELIGIBLE,meets every rule
+S02,16,LENS 2027,ELIGIBLE,meets every rule
+S02,17,Sharpe-Walentas Studio Program 2027-2028,NOT A FIT,"Type is residency, which the artist did not choose."
+S02,18,Roman J. Witt Residency 2027-2028,NOT A FIT,"Type is residency, which the artist did not choose."
+S02,19,Ucross Fall 2027 Artist Residency,NOT A FIT,"Type is residency, which the artist did not choose."
+S02,20,Artist Residency Program 2027-2028,NOT A FIT,"Type is residency, which the artist did not choose."
+S02,21,2027 Anderson Center Residency,NOT A FIT,"Type is residency, which the artist did not choose."
+S02,22,THE BLANC Artist Residency 2027-2028,NOT A FIT,"Type is residency, which the artist did not choose."
+S02,23,"MacDowell Fellowship, Fall 2027 / Winter 2028",NOT A FIT,"Type is residency, which the artist did not choose."
+S02,24,Virginia A. Groot Foundation Grant,NOT A FIT,"Type is grant_fellowship, which the artist did not choose."
+S02,25,Artists & Mothers Grant 2027,NOT A FIT,"Type is grant_fellowship, which the artist did not choose."
+S02,26,Bronx Recognizes Its Own (BRIO) 2027,NOT A FIT,"Type is grant_fellowship, which the artist did not choose."
+S02,27,A4 Artists Fund,NOT A FIT,"Type is grant_fellowship, which the artist did not choose."
+S02,28,Folger Institute Artistic Research Fellowship 2027-2028,NOT A FIT,"Type is grant_fellowship, which the artist did not choose."
+S02,29,Gottlieb Foundation Individual Support Grant 2027,NOT A FIT,"Type is grant_fellowship, which the artist did not choose."
+S02,30,2027 Visual Artist Showcase,NOT A FIT,"Type is grant_fellowship, which the artist did not choose."
+S02,31,Sony World Photography Awards 2027: Series competition,ELIGIBLE,meets every rule
+S02,32,Spector Craft Prize for Emerging Artists 2026-27,NOT A FIT,"Accepts only ceramics, textiles, sculpture."
+S02,33,Black & White 2027 Art Competition,ELIGIBLE,meets every rule
+S02,34,PhotoSpiva 2027,ELIGIBLE,meets every rule
+S02,35,27th Florida Outdoor Sculpture Competition,NOT A FIT,Accepts only sculpture.
+S02,36,Arizona Aqueous XLI,NOT A FIT,Accepts only painting.
+S02,37,The Listening Eye: Call for Submissions,CHECK,The source does not say where applicants may be based.
+S02,38,New American Paintings: NOVA,NOT A FIT,Accepts only painting.
+S02,39,Create! Magazine Women’s Issue 2027 (Print Issue #62),NOT A FIT,Open only to women-identifying or non-binary artists.
+S02,40,FEMSPEC: Call for Cover Art,CHECK,Application fee not published. Check with the organizer.
+S02,41,Burningword Literary Journal: April 2027 Issue,CHECK,Application fee not published. Check with the organizer.
+S02,42,"West Hollywood Aquatic and Recreation Center, Level 5 Public Art RFQ",NOT A FIT,"Type is commission, which the artist did not choose."
+S02,43,Public Art Commission: 220 Blackfriars Road,NOT A FIT,"Type is commission, which the artist did not choose."
+S02,44,City of Newport South Beach Pathway Sculptures,NOT A FIT,"Type is commission, which the artist did not choose."
+S02,45,City of Newport South Beach HWY 101 Gateway Sculptures,NOT A FIT,"Type is commission, which the artist did not choose."
+S02,46,"Kelley Building Sculpture, Oklahoma Capitol Complex",NOT A FIT,"Type is commission, which the artist did not choose."
+S02,47,I-35 and NE 50th St Underpass Mural,NOT A FIT,"Type is commission, which the artist did not choose."
+S02,48,GLEAM: Art in a New Light 2027,NOT A FIT,"Type is commission, which the artist did not choose."
+S05,1,Winter 2026/7 Open Call,NOT A FIT,Application fee $35 is over the $0 budget.
+S05,2,Women in Art Volume 1: Wild at Heart,NOT A FIT,Application fee $45 is over the $0 budget.
+S05,3,Light & Shadow 2027: International Juried Online Exhibition,NOT A FIT,"Known costs of $25 ($0 to apply, $25 if selected) are over the $0 budget."
+S05,4,"""Winter 5 for $10"" Online Art Competition 2026",NOT A FIT,Application fee $10 is over the $0 budget.
+S05,5,Artist-in-Residence Program 2027,NOT A FIT,"Known costs of $2400 (application fee not published, $2400 if selected) are over the $0 budget."
+S05,6,Triangle 2027-2028 Open Call: The Fourth Wall,NOT A FIT,Application fee $10 is over the $0 budget.
+S05,7,Winter 2027 Visual Arts Grant,CHECK,Application fee not published. Check with the organizer.
+S05,8,Apricity Magazine Volume 11: Visual Arts,CHECK,The source does not say where applicants may be based.
+S05,9,Sony World Photography Awards 2027: Single Image competition,NOT A FIT,Accepts only photography.
+S05,10,Photoville Festival 2027: Call for Exhibition Proposals,NOT A FIT,Accepts only photography.
+S05,11,Neoteric Abstract XV,NOT A FIT,Application fee $35 is over the $0 budget.
+S05,12,All Abstraction,NOT A FIT,Application fee $26 is over the $0 budget.
+S05,13,Salon Series I,NOT A FIT,Application fee $35 is over the $0 budget.
+S05,14,Contradiction,CHECK,Application fee not published. Check with the organizer.
+S05,15,The Way of the Mystic,NOT A FIT,Application fee $35 is over the $0 budget.
+S05,16,LENS 2027,NOT A FIT,Accepts only photography.
+S05,17,Sharpe-Walentas Studio Program 2027-2028,NOT A FIT,Requires age 21+.
+S05,18,Roman J. Witt Residency 2027-2028,NOT A FIT,Application fee $15 is over the $0 budget.
+S05,19,Ucross Fall 2027 Artist Residency,NOT A FIT,Application fee $40 is over the $0 budget.
+S05,20,Artist Residency Program 2027-2028,NOT A FIT,"Accepts only ceramics, textiles, sculpture."
+S05,21,2027 Anderson Center Residency,NOT A FIT,Application fee $30 is over the $0 budget.
+S05,22,THE BLANC Artist Residency 2027-2028,NOT A FIT,Application fee $20 is over the $0 budget.
+S05,23,"MacDowell Fellowship, Fall 2027 / Winter 2028",NOT A FIT,Application fee $30 is over the $0 budget.
+S05,24,Virginia A. Groot Foundation Grant,NOT A FIT,"Accepts only sculpture, ceramics."
+S05,25,Artists & Mothers Grant 2027,NOT A FIT,Requires at least 5 years of art practice.
+S05,26,Bronx Recognizes Its Own (BRIO) 2027,CHECK,Application fee not published. Check with the organizer.
+S05,27,A4 Artists Fund,NOT A FIT,Requires age 21+.
+S05,28,Folger Institute Artistic Research Fellowship 2027-2028,CHECK,Application fee not published. Check with the organizer.
+S05,29,Gottlieb Foundation Individual Support Grant 2027,NOT A FIT,"Accepts only painting, sculpture, printmaking."
+S05,30,2027 Visual Artist Showcase,CHECK,The source does not say where applicants may be based.
+S05,31,Sony World Photography Awards 2027: Series competition,NOT A FIT,Accepts only photography.
+S05,32,Spector Craft Prize for Emerging Artists 2026-27,NOT A FIT,"Accepts only ceramics, textiles, sculpture."
+S05,33,Black & White 2027 Art Competition,NOT A FIT,Application fee $30 is over the $0 budget.
+S05,34,PhotoSpiva 2027,NOT A FIT,Accepts only photography.
+S05,35,27th Florida Outdoor Sculpture Competition,NOT A FIT,Accepts only sculpture.
+S05,36,Arizona Aqueous XLI,NOT A FIT,Accepts only painting.
+S05,37,The Listening Eye: Call for Submissions,NOT A FIT,"Accepts only photography, drawing, digital."
+S05,38,New American Paintings: NOVA,NOT A FIT,Accepts only painting.
+S05,39,Create! Magazine Women’s Issue 2027 (Print Issue #62),NOT A FIT,Application fee $35 is over the $0 budget.
+S05,40,FEMSPEC: Call for Cover Art,CHECK,Application fee not published. Check with the organizer.
+S05,41,Burningword Literary Journal: April 2027 Issue,NOT A FIT,"Accepts only photography, digital."
+S05,42,"West Hollywood Aquatic and Recreation Center, Level 5 Public Art RFQ",CHECK,Application fee not published. Check with the organizer.
+S05,43,Public Art Commission: 220 Blackfriars Road,CHECK,Application fee not published. Check with the organizer.
+S05,44,City of Newport South Beach Pathway Sculptures,NOT A FIT,Accepts only sculpture.
+S05,45,City of Newport South Beach HWY 101 Gateway Sculptures,NOT A FIT,Accepts only sculpture.
+S05,46,"Kelley Building Sculpture, Oklahoma Capitol Complex",NOT A FIT,Accepts only sculpture.
+S05,47,I-35 and NE 50th St Underpass Mural,NOT A FIT,Accepts only painting.
+S05,48,GLEAM: Art in a New Light 2027,NOT A FIT,Accepts only installation.
+S09,1,Winter 2026/7 Open Call,CHECK,"Open only to emerging or mid-career artists, and the artist's career stage was not given."
+S09,2,Women in Art Volume 1: Wild at Heart,CHECK,"Requires age 18+, and the artist's age was not given."
+S09,3,Light & Shadow 2027: International Juried Online Exhibition,ELIGIBLE,meets every rule
+S09,4,"""Winter 5 for $10"" Online Art Competition 2026",ELIGIBLE,meets every rule
+S09,5,Artist-in-Residence Program 2027,CHECK,Application fee not published. Check with the organizer.
+S09,6,Triangle 2027-2028 Open Call: The Fourth Wall,CHECK,"Open only to emerging or mid-career artists, and the artist's career stage was not given."
+S09,7,Winter 2027 Visual Arts Grant,CHECK,Application fee not published. Check with the organizer.
+S09,8,Apricity Magazine Volume 11: Visual Arts,CHECK,The source does not say where applicants may be based.
+S09,9,Sony World Photography Awards 2027: Single Image competition,NOT A FIT,Accepts only photography.
+S09,10,Photoville Festival 2027: Call for Exhibition Proposals,NOT A FIT,Accepts only photography.
+S09,11,Neoteric Abstract XV,CHECK,"Requires age 18+, and the artist's age was not given."
+S09,12,All Abstraction,CHECK,"Requires age 18+, and the artist's age was not given."
+S09,13,Salon Series I,ELIGIBLE,meets every rule
+S09,14,Contradiction,CHECK,Application fee not published. Check with the organizer.
+S09,15,The Way of the Mystic,CHECK,"Requires age 18+, and the artist's age was not given."
+S09,16,LENS 2027,NOT A FIT,Accepts only photography.
+S09,17,Sharpe-Walentas Studio Program 2027-2028,CHECK,Application fee not published. Check with the organizer.
+S09,18,Roman J. Witt Residency 2027-2028,ELIGIBLE,meets every rule
+S09,19,Ucross Fall 2027 Artist Residency,ELIGIBLE,meets every rule
+S09,20,Artist Residency Program 2027-2028,NOT A FIT,"Accepts only ceramics, textiles, sculpture."
+S09,21,2027 Anderson Center Residency,ELIGIBLE,meets every rule
+S09,22,THE BLANC Artist Residency 2027-2028,CHECK,"Requires age 18+, and the artist's age was not given."
+S09,23,"MacDowell Fellowship, Fall 2027 / Winter 2028",CHECK,"Requires age 21+, and the artist's age was not given."
+S09,24,Virginia A. Groot Foundation Grant,NOT A FIT,"Accepts only sculpture, ceramics."
+S09,25,Artists & Mothers Grant 2027,CHECK,Application fee not published. Check with the organizer.
+S09,26,Bronx Recognizes Its Own (BRIO) 2027,CHECK,Application fee not published. Check with the organizer.
+S09,27,A4 Artists Fund,CHECK,"Requires age 21+, and the artist's age was not given."
+S09,28,Folger Institute Artistic Research Fellowship 2027-2028,CHECK,Application fee not published. Check with the organizer.
+S09,29,Gottlieb Foundation Individual Support Grant 2027,CHECK,Application fee not published. Check with the organizer.
+S09,30,2027 Visual Artist Showcase,CHECK,"Open only to emerging artists, and the artist's career stage was not given."
+S09,31,Sony World Photography Awards 2027: Series competition,NOT A FIT,Accepts only photography.
+S09,32,Spector Craft Prize for Emerging Artists 2026-27,NOT A FIT,"Accepts only ceramics, textiles, sculpture."
+S09,33,Black & White 2027 Art Competition,ELIGIBLE,meets every rule
+S09,34,PhotoSpiva 2027,NOT A FIT,Accepts only photography.
+S09,35,27th Florida Outdoor Sculpture Competition,NOT A FIT,Accepts only sculpture.
+S09,36,Arizona Aqueous XLI,CHECK,Application fee not published. Check with the organizer.
+S09,37,The Listening Eye: Call for Submissions,NOT A FIT,"Accepts only photography, drawing, digital."
+S09,38,New American Paintings: NOVA,CHECK,"Open to US-based artists only, and the artist's location was not given."
+S09,39,Create! Magazine Women’s Issue 2027 (Print Issue #62),CHECK,"Open only to women-identifying or non-binary artists, and the artist's gender identity was not given."
+S09,40,FEMSPEC: Call for Cover Art,CHECK,Application fee not published. Check with the organizer.
+S09,41,Burningword Literary Journal: April 2027 Issue,NOT A FIT,"Accepts only photography, digital."
+S09,42,"West Hollywood Aquatic and Recreation Center, Level 5 Public Art RFQ",CHECK,Application fee not published. Check with the organizer.
+S09,43,Public Art Commission: 220 Blackfriars Road,CHECK,Application fee not published. Check with the organizer.
+S09,44,City of Newport South Beach Pathway Sculptures,NOT A FIT,Accepts only sculpture.
+S09,45,City of Newport South Beach HWY 101 Gateway Sculptures,NOT A FIT,Accepts only sculpture.
+S09,46,"Kelley Building Sculpture, Oklahoma Capitol Complex",NOT A FIT,Accepts only sculpture.
+S09,47,I-35 and NE 50th St Underpass Mural,CHECK,Application fee not published. Check with the organizer.
+S09,48,GLEAM: Art in a New Light 2027,NOT A FIT,Accepts only installation.

@@ -56,11 +56,12 @@
         {% if l.fee_notes %}<tr><th scope="row">Fees in full</th><td class="small">{{ l.fee_notes }}</td></tr>{% endif %}
         <tr><th scope="row">Open to</th><td>{{ OPEN_TO_LABELS[l.open_to] }}</td></tr>
         <tr><th scope="row">Minimum age</th><td>{{ l.min_age if l.min_age is not none else 'None stated' }}</td></tr>
+        {% for label, text in extra_rules(l) %}<tr><th scope="row">{{ label }}</th><td>{{ text }}</td></tr>{% endfor %}
         <tr><th scope="row">Format</th><td>{{ FORMAT_LABELS[l.format] }}</td></tr>
         <tr><th scope="row">Checked against source</th><td>{% if l.human_verified %}{{ nice_date(l.verified_on) }}{% else %}Not yet{% endif %}</td></tr>
       </table>
 
-      {% if l.requirements_to_confirm %}
+      {% if l.requirements_to_confirm or l.requirements_if_not_citizen_or_pr or l.check_without_asking %}
       <section class="block" aria-labelledby="confirm-title">
         <h2 id="confirm-title">Before you apply, confirm</h2>
         <ul class="checklist">
@@ -68,6 +69,12 @@
             {% set failed = check and ('Requirement not met: ' ~ r ~ '.') in check.excluded_because %}
             {% set open_q = check and ('Artist needs to confirm: ' ~ r ~ '.') in check.review_because %}
             <li class="{{ 'is-no' if failed else ('is-yes' if check and not open_q else '') }}">{{ r }}{% if failed %}<span class="visually-hidden"> (you answered no)</span>{% elif check and not open_q %}<span class="visually-hidden"> (you answered yes)</span>{% endif %}</li>
+          {% endfor %}
+          {% for r in l.check_without_asking or [] %}
+            <li>{{ r }}</li>
+          {% endfor %}
+          {% for r in l.requirements_if_not_citizen_or_pr or [] %}
+            <li>{{ r }} <span class="small">(only if you aren't a US citizen or green card holder)</span></li>
           {% endfor %}
         </ul>
       </section>

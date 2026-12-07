@@ -27,7 +27,8 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 
 from opencall import ai, matching
 from opencall.filters import (
-    ARTIST_LOCATIONS, DISCIPLINES, TYPES, check_listing, filter_listings, load_listings,
+    ARTIST_LOCATIONS, ARTIST_US_STATUSES, CAREER_STAGES, DISCIPLINES, GENDERS, TYPES, check_listing,
+    filter_listings, load_listings,
 )
 from opencall.portfolio import MAX_BYTES, MAX_FILES, ImageProblem, prepare_images
 from opencall.profile import (
@@ -62,6 +63,16 @@ DISCIPLINE_LABELS = {
 FORMAT_LABELS = {"in_person": "In person", "online": "Online", "any": "In person or online"}
 LOCATION_LABELS = {"nyc": "New York City", "us": "Elsewhere in the U.S.",
                    "international": "Outside the U.S."}
+# Added Dec 6, 2026. Codes match opencall.filters. US status is asked on the
+# preferences form; career stage and gender on the results page.
+CAREER_LABELS = {"emerging": "Emerging", "mid_career": "Mid-career", "established": "Established"}
+US_STATUS_LABELS = {"citizen": "US citizen", "permanent_resident": "Green card holder",
+                    "us_resident": "Living in the US on a visa or other status", "none": "None of these"}
+GENDER_LABELS = {"woman": "Woman", "non_binary": "Non-binary", "man": "Man"}
+GENDER_RULE_LABELS = {"woman": "women-identifying", "non_binary": "non-binary", "man": "men-identifying"}
+US_STATUS_RULE_LABELS = {"citizen": "US citizens", "permanent_resident": "green card holders",
+                         "us_resident": "other US residents"}
+
 OPEN_TO_LABELS = {"worldwide": "Artists anywhere", "us": "U.S.-based artists",
                   "nyc": "NYC-based artists", "not_stated": "Not stated by the source"}
 from opencall.profile import GOALS  # noqa: E402  (shared with matching.py)
@@ -143,12 +154,6 @@ def parse_preferences(form):
     if based_in is not None and based_in not in ARTIST_LOCATIONS:
         based_in = None
 
-    confirmed = {}
-    for i, _requirement in enumerate(REQUIREMENTS):
-        answer = form.get(f"req_{i}", "unsure")
-        if answer in ("yes", "no"):
-            confirmed[str(i)] = answer == "yes"
-
     prefs = {
         "types": picked("types", TYPES),
         "disciplines": picked("disciplines", DISCIPLINES),
@@ -157,7 +162,15 @@ def parse_preferences(form):
         "based_in": based_in,
         "max_budget_usd": _int_or_none(form.get("max_budget_usd"), "max_budget_usd",
                                        errors, 0, 100000),
-        "confirmed": confirmed,
+        "student": {"yes": True, "no": False}.get(form.get("student")),
+        "years_practicing": _int_or_none(form.get("years_practicing"), "years_practicing",
+                                         errors, 0, 100),
+        # Requirement, career-stage and gender answers are asked on the
+        # results page (Dec 6, 2026); discover() keeps any already given.
+        "confirmed": {},
+        "career_stage": None,
+        "gender": None,
+        "us_status": form.get("us_status") if form.get("us_status") in ARTIST_US_STATUSES else None,
         "goals": picked("goals", set(GOALS)) or [],
     }
     return prefs, errors
@@ -172,6 +185,12 @@ def artist_from_prefs(prefs):
         "age": prefs["age"],
         "based_in": prefs["based_in"],
         "max_budget_usd": prefs["max_budget_usd"],
+        # .get: preferences saved before Dec 5, 2026 don't have these two
+        "student": prefs.get("student"),
+        "years_practicing": prefs.get("years_practicing"),
+        "career_stage": prefs.get("career_stage"),
+        "us_status": prefs.get("us_status"),
+        "gender": prefs.get("gender"),
         "confirmed": {REQUIREMENTS[int(i)]: answer
                       for i, answer in prefs["confirmed"].items()
                       if i.isdigit() and int(i) < len(REQUIREMENTS)},
@@ -449,9 +468,36 @@ def current_profile():
 
 
 # Globals are visible in every template, including imported macros (_card.html).
+def extra_rules(listing):
+    """Rows for the opportunity page's facts table: rules added Dec 5–6, 2026."""
+    rows = []
+    if listing.get("excludes_nyc"):
+        rows.append(("Not open to", "Artists based in New York City"))
+    if listing.get("students_allowed") is False:
+        rows.append(("Students", "Can't apply"))
+    if listing.get("professionals_only"):
+        rows.append(("Who it's for", "Professional artists (the call doesn't say whether students can apply)"))
+    low, high = listing.get("min_years_practice"), listing.get("max_years_practice")
+    if low is not None or high is not None:
+        parts = ([f"at least {low}"] if low is not None else []) + ([f"at most {high}"] if high is not None else [])
+        rows.append(("Years of practice", ", ".join(parts).capitalize()))
+    if listing.get("career_stages"):
+        words = [CAREER_LABELS[s].lower() for s in CAREER_STAGES if s in listing["career_stages"]]
+        rows.append(("Career stage", " or ".join(words).capitalize()))
+    if listing.get("genders"):
+        words = [GENDER_RULE_LABELS[g] for g in GENDERS if g in listing["genders"]]
+        rows.append(("Open to", (" or ".join(words) + " artists").capitalize()))
+    if listing.get("us_status"):
+        words = [US_STATUS_RULE_LABELS[s] for s in US_STATUS_RULE_LABELS if s in listing["us_status"]]
+        text = words[0] if len(words) == 1 else ", ".join(words[:-1]) + " and " + words[-1]
+        rows.append(("US status", text[0].upper() + text[1:]))
+    return rows
+
+
 app.jinja_env.globals.update(
     TYPE_LABELS=TYPE_LABELS, DISCIPLINE_LABELS=DISCIPLINE_LABELS,
     FORMAT_LABELS=FORMAT_LABELS, OPEN_TO_LABELS=OPEN_TO_LABELS,
+    extra_rules=extra_rules,
     money=money, nice_date=nice_date, short_date=short_date, number_word=number_word, ROMAN=ROMAN,
 )
 
@@ -469,7 +515,7 @@ def inject_session_state():
 
 @app.route("/portfolio", methods=["GET", "POST"])
 def portfolio():
-    form_values = {"statement": "", "disciplines": [], "mode": "ai" if ai.is_configured() else "manual"}
+    form_values = {"statement": "", "disciplines": [], "mode": "manual"}  # describing it yourself is the default (tester 2, Dec 7)
     if request.method == "GET":
         profile = current_profile()
         if profile:
@@ -554,7 +600,7 @@ def profile_page():
 
 @app.errorhandler(413)
 def too_large(_error):
-    return render_portfolio({"statement": "", "disciplines": [], "mode": "ai"},
+    return render_portfolio({"statement": "", "disciplines": [], "mode": "manual"},
                             [f"That upload was too large. Use up to {MAX_FILES} images of "
                              f"{MAX_BYTES // (1024 * 1024)} MB or less each."]), 413
 
@@ -597,6 +643,10 @@ def discover():
         if errors:
             return render_template("discover.html", prefs=prefs, errors=errors,
                                    **form_options()), 400
+        old = session.get("prefs") or {}
+        for key in ("confirmed", "career_stage", "gender"):  # answered on the results page
+            if old.get(key):
+                prefs[key] = old[key]
         session["prefs"] = prefs
         return redirect(url_for("results"))
     prefs = session.get("prefs") or {}
@@ -607,11 +657,74 @@ def discover():
 
 
 def form_options():
-    asked_by = {r: sorted({l["organizer"] for l in LISTINGS if r in l["requirements_to_confirm"]})
-                for r in REQUIREMENTS}
     return {"type_order": TYPE_ORDER, "disciplines": sorted(DISCIPLINES, key=list(DISCIPLINE_LABELS).index),
-            "location_labels": LOCATION_LABELS, "requirements": list(enumerate(REQUIREMENTS)),
-            "asked_by": asked_by, "goals": GOALS}
+            "location_labels": LOCATION_LABELS, "us_status_labels": US_STATUS_LABELS, "goals": GOALS}
+
+
+QUESTIONS_SHOWN = 5
+
+
+def questions_for(prefs, today):
+    """The questions only the artist can answer, asked on the results page.
+
+    Only for calls still open to them: a call already ruled out by their type,
+    media, location, budget, age, student or years answers (or its deadline)
+    asks nothing. Each question appears once, however many calls ask it, and
+    the answer counts for all of them. Added Dec 6, 2026.
+    """
+    artist = artist_from_prefs(prefs)
+    base = dict(artist, confirmed={}, career_stage=None, gender=None)
+    in_play = [l for l in LISTINGS if check_listing(l, base, today)["status"] != "excluded"]
+
+    def asked_by(has):
+        return sorted({l["organizer"] for l in in_play if has(l)})
+
+    career = asked_by(lambda l: l.get("career_stages"))
+    gender = asked_by(lambda l: l.get("genders"))
+    confirmed = prefs.get("confirmed") or {}
+    reqs = []
+    for i, r in enumerate(REQUIREMENTS):
+        orgs = asked_by(lambda l, r=r: r in l["requirements_to_confirm"])
+        if orgs:
+            calls = sum(r in l["requirements_to_confirm"] for l in in_play)
+            reqs.append({"i": i, "text": r, "asked_by": orgs, "answer": confirmed.get(str(i)), "calls": calls})
+    reqs.sort(key=lambda q: -q["calls"])  # questions that settle the most calls first (stable: A-Z after)
+    choice_open = ((bool(career) and prefs.get("career_stage") is None)
+                   + (bool(gender) and prefs.get("gender") is None))
+    total = bool(career) + bool(gender) + len(reqs)
+    unanswered = choice_open + sum(q["answer"] is None for q in reqs)
+    shown = max(0, QUESTIONS_SHOWN - bool(career) - bool(gender))  # the rest wait behind "More questions"
+    unanswered_shown = choice_open + sum(q["answer"] is None for q in reqs[:shown])
+    return {"career": career, "gender": gender, "reqs": reqs[:shown], "more": reqs[shown:],
+            "total": total, "unanswered": unanswered, "unanswered_shown": unanswered_shown,
+            "career_stage": prefs.get("career_stage"), "gender_answer": prefs.get("gender")}
+
+
+@app.post("/results/answers")
+def save_answers():
+    """Save answers from the results page's questions, then show the results again."""
+    prefs = session.get("prefs")
+    if not prefs:
+        return redirect(url_for("discover"))
+    prefs = dict(prefs)
+    confirmed = dict(prefs.get("confirmed") or {})
+    for i in range(len(REQUIREMENTS)):
+        answer = request.form.get(f"req_{i}")
+        if answer is None:
+            continue  # not asked this time: keep any earlier answer
+        if answer in ("yes", "no"):
+            confirmed[str(i)] = answer == "yes"
+        else:
+            confirmed.pop(str(i), None)
+    prefs["confirmed"] = confirmed
+    if "career_stage" in request.form:
+        value = request.form["career_stage"]
+        prefs["career_stage"] = value if value in CAREER_STAGES else None
+    if "gender" in request.form:
+        value = request.form["gender"]
+        prefs["gender"] = value if value in GENDERS else None
+    session["prefs"] = prefs
+    return redirect(url_for("results") + "#questions")
 
 
 @app.route("/results")
@@ -630,9 +743,72 @@ def results():
         if fit and fit.get("result") and key != "excluded":
             # Ranked explanations first (AI order), the rest stay in deadline order.
             groups[key].sort(key=lambda item: item["fit"]["rank"] if item["fit"] else 10_000)
-    return render_template("results.html", groups=groups, prefs=prefs,
+    return render_template("results.html", groups=groups, prefs=prefs, picks=top_picks(groups, prefs, fit),
+                           questions=questions_for(prefs, today), CAREER_LABELS=CAREER_LABELS,
+                           GENDER_LABELS=GENDER_LABELS,
                            summary=prefs_summary(prefs), goals=GOALS, fit=fit,
                            candidate_count=len(candidate_ids(groups)))
+
+
+# ------------------------------------------------------------- top picks
+
+def top_picks(groups, prefs, fit, limit=3):
+    """Up to three calls to look at first, each with plain reasons (added Dec 5, 2026).
+
+    Picks come only from calls the rules did not exclude: "You can apply" first,
+    and "Check first" only if nothing passed every rule. When the artist has an
+    AI fit explanation, its order and summary are used. Otherwise calls are
+    ranked by facts in the listing (free to apply, pays an award, asks for the
+    artist's media, deadline coming up) so every reason can be checked against
+    the source. Never a prediction of being selected.
+    """
+    if groups["eligible"]:
+        pool, kind = groups["eligible"], "eligible"
+    else:
+        pool, kind = groups["needs_review"], "needs_review"
+    if not pool:
+        return None
+    media = set(prefs.get("disciplines") or [])
+    budget = prefs.get("max_budget_usd")
+    ai_on = bool(fit and fit.get("result"))
+
+    def facts(item):
+        l = item["listing"]
+        reasons, score = [], 0
+        fee = l["application_fee_usd"]
+        if fee == 0:
+            reasons.append("Free to apply")
+            score += 2
+        elif fee is not None and budget is not None:
+            reasons.append(f"${fee:,.0f} to apply, within your ${budget:,} budget")
+            score += 1
+        if l["award_usd"]:
+            reasons.append(f"Pays ${l['award_usd']:,.0f} if selected")
+            score += 2 + (l["award_usd"] >= 1000) + (l["award_usd"] >= 10000)
+        overlap = [d for d in (l["disciplines"] or []) if d in media]
+        if overlap:
+            reasons.append("Asks for your media: " + ", ".join(DISCIPLINE_LABELS[d].lower() for d in overlap))
+            score += 1
+        if item["urgent"]:
+            reasons.append(f"Deadline {item['deadline']} ({item['time_left']}), so start soon")
+            score += 1
+        elif l["deadline"]:
+            reasons.append(f"Deadline {item['deadline']} ({item['time_left']})")
+        reasons = reasons[:3]
+        if kind == "needs_review" and item["check"]["review_because"]:
+            reasons = reasons[:2] + ["First check: " + item["check"]["review_because"][0]]
+        return score, reasons
+
+    scored = []
+    for position, item in enumerate(pool):  # pool is already in deadline order
+        score, reasons = facts(item)
+        rank = item["fit"]["rank"] if ai_on and item.get("fit") else 10_000
+        scored.append((rank, -score, position, item, reasons))
+    scored.sort(key=lambda row: row[:3])
+    return {"kind": kind, "ai": ai_on and any(row[0] < 10_000 for row in scored[:limit]),
+            "items": [{"item": item, "reasons": reasons,
+                       "fit_summary": item["fit"]["summary"] if ai_on and item.get("fit") else None}
+                      for _rank, _score, _pos, item, reasons in scored[:limit]]}
 
 
 # ------------------------------------------------- artistic-fit explanations
@@ -699,6 +875,10 @@ def prefs_summary(prefs):
         ("Format", join(prefs["formats"], FORMAT_LABELS, "In person or online")),
         ("Based in", LOCATION_LABELS.get(prefs["based_in"], "Not given")),
         ("Age", str(prefs["age"]) if prefs["age"] is not None else "Not given"),
+        ("Student", {True: "Yes", False: "No"}.get(prefs.get("student"), "Not given")),
+        ("Years of practice", str(prefs["years_practicing"])
+         if prefs.get("years_practicing") is not None else "Not given"),
+        ("US status", US_STATUS_LABELS.get(prefs.get("us_status"), "Not given")),
         ("Total budget", f"${budget:,}" if budget is not None else "No limit"),
     ]
 

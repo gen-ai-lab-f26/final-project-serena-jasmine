@@ -47,7 +47,8 @@ def ids_in(page, section_id):
 def use_listings(listings):
     web.LISTINGS = listings
     web.BY_ID = {l["id"]: l for l in listings}
-    web.REQUIREMENTS = sorted({r for l in listings for r in l["requirements_to_confirm"]})
+    web.REQUIREMENTS = sorted({r for l in listings for r in l["requirements_to_confirm"]
+                               + (l.get("requirements_if_not_citizen_or_pr") or [])})
 
 
 def synthetic(**changes):
@@ -71,8 +72,17 @@ def check_w1_every_page_loads():
         assert c.get(path).status_code == 200, path
     for listing in REAL:
         assert c.get(f"/opportunity/{listing['id']}").status_code == 200, listing["id"]
-    # No commission listings exist yet: the page says so instead of looking broken.
-    assert "No commission listings yet" in html(c.get("/browse?type=commission"))
+    # Commission listings now exist in the real data, so the commission page lists them.
+    commission_page = html(c.get("/browse?type=commission"))
+    assert "No commission listings yet" not in commission_page
+    assert all(l["title"].split(":")[0].split(",")[0] in commission_page
+               for l in REAL if l["type"] == "commission")
+    # A type with no listings says so instead of looking broken.
+    try:
+        use_listings([l for l in REAL if l["type"] != "commission"])
+        assert "No commission listings yet" in html(c.get("/browse?type=commission"))
+    finally:
+        use_listings(REAL)
 
 
 def check_w2_fabricated_listing_ids_are_rejected():
@@ -139,22 +149,30 @@ def check_w6_unknown_costs_and_eligibility_shown_honestly():
         assert "Not mentioned by the source" in detail
         assert "isn't the same as confirmed free" in detail
         assert "Artist needs to confirm: Women-identifying artist" in detail
-        # Answering "no" to the requirement moves it to excluded.
-        submit(c, max_budget_usd="40", req_0="no")
+        # Answering "no" to the requirement (now asked on the results page) moves it to excluded.
+        assert 'name="req_0"' in page and "Women-identifying artist" in page
+        c.post("/results/answers", data={"req_0": "no"})
         assert ids_in(html(c.get("/results")), "excluded-title") == {"unknown-fee"}
     finally:
         use_listings(REAL)
 
 
 def check_w7_no_match_is_honest():
-    c = client()
-    submit(c, types=["commission"])  # the real data has no commissions yet
-    page = html(c.get("/results"))
-    assert "Nothing fits these preferences yet" in page
-    assert "No opportunities in the current dataset fit" in page
-    # Nothing is offered as a fit; the real listings appear only under "Not a fit right now".
-    assert ids_in(page, "eligible-title") == set() and ids_in(page, "review-title") == set()
-    assert ids_in(page, "excluded-title") == set(REAL_BY_ID)
+    # The real data now has commissions, so this check uses the real listings
+    # without them: asking only for commissions must then match nothing.
+    no_commissions = [l for l in REAL if l["type"] != "commission"]
+    try:
+        use_listings(no_commissions)
+        c = client()
+        submit(c, types=["commission"])
+        page = html(c.get("/results"))
+        assert "Nothing fits these preferences yet" in page
+        assert "No opportunities in the current dataset fit" in page
+        # Nothing is offered as a fit; the listings appear only under "Not a fit right now".
+        assert ids_in(page, "eligible-title") == set() and ids_in(page, "review-title") == set()
+        assert ids_in(page, "excluded-title") == {l["id"] for l in no_commissions}
+    finally:
+        use_listings(REAL)
 
 
 def check_w8_listing_text_is_shown_as_text_not_code():
@@ -353,6 +371,157 @@ def check_w14_repeated_wrong_passwords_are_paused():
         web._auth_failures.clear()
 
 
+def check_w15_student_and_years_questions():
+    # Added Dec 5, 2026 (Jasmine): known answers exclude, blank answers ask to check.
+    try:
+        use_listings([synthetic(id="no-students", students_allowed=False),
+                      synthetic(id="twenty-years", min_years_practice=20),
+                      synthetic(id="emerging", max_years_practice=7),
+                      synthetic(id="open")])
+        c = client()
+        submit(c)  # both questions left blank
+        page = html(c.get("/results"))
+        assert ids_in(page, "review-title") == {"no-students", "twenty-years", "emerging"}
+        assert "whether the artist is a student was not given" in page
+        submit(c, student="yes", years_practicing="10")
+        page = html(c.get("/results"))
+        assert ids_in(page, "excluded-title") == {"no-students", "twenty-years", "emerging"}
+        assert "Not open to students." in page and "Requires at least 20 years" in page
+        assert "<dt>Student:</dt><dd>Yes</dd>" in page and "<dt>Years of practice:</dt><dd>10</dd>" in page
+        submit(c, student="no", years_practicing="5")
+        assert ids_in(html(c.get("/results")), "eligible-title") == {"no-students", "emerging", "open"}
+        # The form remembers the answers and rejects nonsense.
+        form = html(c.get("/discover"))
+        assert 'name="student" value="no" checked' in form and 'value="5"' in form
+        r = submit(client(), years_practicing="lots")
+        assert r.status_code == 400 and "Years of practice:" in html(r)
+    finally:
+        use_listings(REAL)
+
+
+def check_w16_top_picks_use_only_allowed_calls_and_true_reasons():
+    try:
+        use_listings([synthetic(id="free-award", application_fee_usd=0, award_usd=5000),
+                      synthetic(id="plain", deadline="2026-12-02"),
+                      synthetic(id="media", disciplines=["painting"]),
+                      synthetic(id="cheap", application_fee_usd=10),
+                      synthetic(id="too-pricey", application_fee_usd=0, award_usd=90000, cost_if_selected_usd=900)])
+        c = client()
+        submit(c, max_budget_usd="40", disciplines="painting")
+        page = html(c.get("/results"))
+        picks = ids_in(page, "picks-title")
+        order = re.findall(r'/opportunity/([\w-]+)',
+                           re.search(r'aria-labelledby="picks-title".*?</section>', page, re.S).group(0))
+        assert len(picks) == 3 and "too-pricey" not in picks  # never an excluded call
+        assert order[0] == "free-award", order
+        assert "Free to apply" in page and "Pays $5,000 if selected" in page
+        assert "Asks for your media: painting" in page
+        assert "not a prediction of being selected" in page
+        # With nothing fully eligible, picks come from "Check first" and say what to check.
+        use_listings([synthetic(id="unsure", application_fee_usd=None)])
+        submit(c)
+        page = html(c.get("/results"))
+        assert ids_in(page, "picks-title") == {"unsure"}
+        assert "First check: Application fee not published" in page
+        # Nothing allowed at all: no picks section.
+        use_listings([synthetic(id="gone", deadline="2026-11-01")])
+        submit(c)
+        assert 'id="picks-title"' not in html(c.get("/results"))
+    finally:
+        use_listings(REAL)
+
+
+def check_w17_questions_on_results_only_for_calls_in_play_and_asked_once():
+    # Added Dec 6, 2026 (Jasmine): requirement questions moved from the form to
+    # the results page, shown only for calls still open to the artist, merged.
+    try:
+        use_listings([
+            synthetic(id="emerging-a", career_stages=["emerging", "mid_career"],
+                      requirements_to_confirm=["Has an exhibition history"]),
+            synthetic(id="emerging-b", career_stages=["emerging"], organizer="SYNTHETIC Other Org",
+                      requirements_to_confirm=["Has an exhibition history"]),
+            synthetic(id="citizens", us_status=["citizen", "permanent_resident"]),
+            synthetic(id="south", open_to="us", excludes_nyc=True,
+                      requirements_to_confirm=["Lives in the South region (SYNTHETIC)"]),
+            synthetic(id="photo-only", disciplines=["photography"],
+                      requirements_to_confirm=["Images were taken in 2026"]),
+        ])
+        c = client()
+        form = html(c.get("/discover"))
+        assert "req_" not in form and "Only you can say" not in form  # no longer on the form
+        assert "Are you a US citizen or resident?" in form             # asked once, on the form
+        submit(c, based_in="nyc", disciplines="painting")
+        page = html(c.get("/results"))
+        q = re.search(r'id="questions".*?</section>', page, re.S).group(0)
+        assert "Two quick questions" in page, q
+        assert q.count("Has an exhibition history") == 1           # asked once for two calls
+        assert "SYNTHETIC Other Org, SYNTHETIC organizer" in q  # ...and says who asks
+        assert "Where are you in your career?" in q and "US citizen" not in q
+        assert "South region" not in q          # ruled out: NYC artist
+        assert "Images were taken" not in q     # ruled out: photography only
+        assert "south" in ids_in(page, "excluded-title")
+        assert "Not open to artists based in New York City." in page
+        # One answer counts for every call that asks it.
+        c.post("/results/answers", data={"career_stage": "established", "req_0": "yes"})
+        submit(c, based_in="nyc", disciplines="painting", us_status="us_resident")
+        page = html(c.get("/results"))
+        assert {"emerging-a", "emerging-b", "citizens"} <= ids_in(page, "excluded-title")
+        assert "Open only to emerging or mid-career artists." in page
+        assert "Open only to US citizens and permanent residents." in page
+        assert "Your answers (2)" in page  # all answered: folded away, still changeable
+        assert "<dt>US status:</dt><dd>Living in the US on a visa or other status</dd>" in page
+        # Answers survive changing the preferences form.
+        submit(c, based_in="nyc", disciplines="painting", max_budget_usd="100", us_status="us_resident")
+        page = html(c.get("/results"))
+        assert "Your answers (2)" in page and 'value="established" checked' in page
+        c.post("/results/answers", data={"career_stage": "mid_career"})
+        page = html(c.get("/results"))
+        assert "emerging-a" in ids_in(page, "eligible-title") and "emerging-b" in ids_in(page, "excluded-title")
+        # The opportunity page lists the new rules.
+        detail = html(c.get("/opportunity/citizens"))
+        assert "US status" in detail and "US citizens and green card holders" in detail
+        assert "Emerging or mid-career" in html(c.get("/opportunity/emerging-a"))
+    finally:
+        use_listings(REAL)
+
+
+def check_w18_gender_once_and_tax_id_only_for_non_citizens():
+    # Added Dec 6, 2026 (Jasmine): two women-only wordings became one gender
+    # question; the US tax ID check is shown only to non-citizens.
+    try:
+        use_listings([
+            synthetic(id="women", genders=["woman"]),
+            synthetic(id="women-nb", genders=["woman", "non_binary"], organizer="SYNTHETIC Mag"),
+            synthetic(id="tax-id", requirements_if_not_citizen_or_pr=["SYNTHETIC has a US tax ID"]),
+        ])
+        c = client()
+        submit(c)
+        q = re.search(r'id="questions".*?</section>', html(c.get("/results")), re.S).group(0)
+        assert q.count("How do you identify?") == 1 and "SYNTHETIC Mag, SYNTHETIC organizer" in q
+        assert "SYNTHETIC has a US tax ID" not in q        # a check, never a question
+        assert "Check before applying: SYNTHETIC has a US tax ID." in html(c.get("/results"))  # US status not given
+        c.post("/results/answers", data={"gender": "non_binary"})
+        page = html(c.get("/results"))
+        assert ids_in(page, "excluded-title") == {"women"} and "women-nb" in ids_in(page, "eligible-title")
+        assert "Open only to women-identifying artists." in page
+        submit(c, us_status="citizen")
+        page = html(c.get("/results"))
+        assert "SYNTHETIC has a US tax ID" not in page
+        assert "tax-id" in ids_in(page, "eligible-title")  # citizens already have one
+        detail = html(c.get("/opportunity/tax-id"))
+        assert "only if you aren't a US citizen or green card holder" in detail
+        assert "Women-identifying artists" in html(c.get("/opportunity/women"))
+        # Narrow conditions are shown as a check, never asked (Dec 6, 2026).
+        use_listings([synthetic(id="narrow", check_without_asking=["Lives in SYNTHETIC borough"])])
+        submit(c)
+        page = html(c.get("/results"))
+        assert 'id="questions"' not in page and "narrow" in ids_in(page, "review-title")
+        assert "Check before applying: Lives in SYNTHETIC borough." in page
+        assert "Lives in SYNTHETIC borough" in html(c.get("/opportunity/narrow"))
+    finally:
+        use_listings(REAL)
+
+
 CHECKS = [
     check_w1_every_page_loads,
     check_w2_fabricated_listing_ids_are_rejected,
@@ -368,6 +537,10 @@ CHECKS = [
     check_w12_beta_password_gate,
     check_w13_security_headers_forms_and_errors,
     check_w14_repeated_wrong_passwords_are_paused,
+    check_w15_student_and_years_questions,
+    check_w16_top_picks_use_only_allowed_calls_and_true_reasons,
+    check_w17_questions_on_results_only_for_calls_in_play_and_asked_once,
+    check_w18_gender_once_and_tax_id_only_for_non_citizens,
 ]
 
 if __name__ == "__main__":

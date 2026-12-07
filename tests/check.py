@@ -94,6 +94,87 @@ def check_2_eligibility():
     assert [r["id"] for r in result["excluded"]] == ["too-young"]
 
 
+def check_2b_students_and_years_of_practice():
+    # Added Dec 5, 2026 (Jasmine). A known conflict excludes; a missing answer asks to check.
+    no_students = make_listing(students_allowed=False)
+    assert status(no_students, make_artist(student=True)) == "excluded"
+    assert status(no_students, make_artist(student=False)) == "eligible"
+    assert status(no_students, make_artist()) == "needs_review"          # not answered
+    assert status(make_listing(students_allowed=True), make_artist(student=True)) == "eligible"
+    assert status(make_listing(), make_artist(student=True)) == "eligible"  # no rule on the listing
+    veterans = make_listing(min_years_practice=20)
+    assert status(veterans, make_artist(years_practicing=3)) == "excluded"
+    assert status(veterans, make_artist(years_practicing=20)) == "eligible"
+    assert status(veterans, make_artist()) == "needs_review"
+    emerging = make_listing(max_years_practice=7)
+    assert status(emerging, make_artist(years_practicing=8)) == "excluded"
+    assert status(emerging, make_artist(years_practicing=7)) == "eligible"
+    assert status(emerging, make_artist()) == "needs_review"
+    # Bad values are caught when the data is loaded.
+    assert validate_listing(make_listing(students_allowed="no"))
+    assert validate_listing(make_listing(min_years_practice=-1))
+    assert not validate_listing(make_listing(students_allowed=None, max_years_practice=7))
+    # On the real data: a student is excluded from THE BLANC instead of asked to check.
+    blanc = next(l for l in load_listings() if l["id"] == "the-blanc-residency-2027-28")
+    result = check_listing(blanc, make_artist(student=True), TODAY)
+    assert "Not open to students." in result["excluded_because"], result
+
+
+def check_2c_career_stage_us_status_and_nyc_exclusion():
+    # Added Dec 6, 2026 (Jasmine): one career question and one US-status question
+    # replace several differently worded requirements.
+    emerging_mid = make_listing(career_stages=["emerging", "mid_career"])
+    assert status(emerging_mid, make_artist(career_stage="emerging")) == "eligible"
+    assert status(emerging_mid, make_artist(career_stage="established")) == "excluded"
+    assert status(emerging_mid, make_artist()) == "needs_review"
+    result = check_listing(emerging_mid, make_artist(career_stage="established"), TODAY)
+    assert result["excluded_because"] == ["Open only to emerging or mid-career artists."], result
+    citizens = make_listing(us_status=["citizen", "permanent_resident"])
+    assert status(citizens, make_artist(us_status="permanent_resident")) == "eligible"
+    assert status(citizens, make_artist(us_status="us_resident")) == "excluded"
+    assert status(citizens, make_artist(us_status="none")) == "excluded"
+    assert status(citizens, make_artist()) == "needs_review"
+    residents = make_listing(us_status=["citizen", "permanent_resident", "us_resident"])
+    assert status(residents, make_artist(us_status="us_resident")) == "eligible"
+    result = check_listing(residents, make_artist(us_status="none"), TODAY)
+    assert result["excluded_because"] == ["Open only to US citizens, permanent residents and other US residents."]
+    south = make_listing(open_to="us", excludes_nyc=True)
+    assert status(south, make_artist(based_in="nyc")) == "excluded"
+    assert status(south, make_artist(based_in="us")) == "eligible"
+    assert validate_listing(make_listing(career_stages=["junior"]))
+    assert validate_listing(make_listing(us_status=[]))
+    assert validate_listing(make_listing(excludes_nyc="yes"))
+    pros = make_listing(professionals_only=True)
+    assert status(pros, make_artist(student=False)) == "eligible"
+    assert status(pros, make_artist(student=True)) == "needs_review"      # a check, not a question
+    assert status(pros, make_artist()) == "needs_review"
+    assert validate_listing(make_listing(professionals_only="yes"))
+    narrow = make_listing(check_without_asking=["Lives in SYNTHETIC borough"])
+    result = check_listing(narrow, make_artist(), TODAY)
+    assert result["status"] == "needs_review"
+    assert result["review_because"] == ["Check before applying: Lives in SYNTHETIC borough."], result
+    assert validate_listing(make_listing(check_without_asking="Bronx"))
+    women = make_listing(genders=["woman", "non_binary"])
+    assert status(women, make_artist(gender="non_binary")) == "eligible"
+    assert status(women, make_artist(gender="man")) == "excluded"
+    assert status(women, make_artist()) == "needs_review"
+    tax = make_listing(requirements_if_not_citizen_or_pr=["SYNTHETIC US tax ID"])
+    assert status(tax, make_artist(us_status="citizen")) == "eligible"      # not shown to citizens
+    result = check_listing(tax, make_artist(us_status="us_resident"), TODAY)
+    assert result["review_because"] == ["Check before applying: SYNTHETIC US tax ID."], result  # a check, not a question
+    assert validate_listing(make_listing(genders=["other"]))
+    assert validate_listing(make_listing(requirements_if_not_citizen_or_pr="SSN"))
+    # On the real data: only general questions are asked, so every requirement
+    # question is shared by at least two listings (Jasmine, Dec 6, 2026).
+    from collections import Counter
+    shared = Counter(r for l in load_listings() for r in l["requirements_to_confirm"])
+    assert all(n >= 2 for n in shared.values()), shared
+    # On the real data: no listing still asks citizenship or career stage in its own words.
+    texts = {r for l in load_listings() for r in l["requirements_to_confirm"]}
+    assert not {t for t in texts if "citizen or" in t.lower() or "or citizen" in t.lower()
+                or "emerging" in t.lower() or "identif" in t.lower() and "mother" not in t.lower()}, texts
+
+
 def check_3_deadline():
     assert status(make_listing(deadline="2026-11-29")) == "excluded"
     assert status(make_listing(deadline="2026-11-30")) == "eligible"  # open through today
@@ -233,6 +314,8 @@ def check_8_source_accuracy_data_rules():
 CHECKS = [
     check_0_baseline_listing_is_eligible,
     check_2_eligibility,
+    check_2b_students_and_years_of_practice,
+    check_2c_career_stage_us_status_and_nyc_exclusion,
     check_3_deadline,
     check_4_budget,
     check_4b_type_media_and_format,

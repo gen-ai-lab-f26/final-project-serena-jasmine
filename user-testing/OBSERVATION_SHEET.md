@@ -6,7 +6,7 @@ One copy per tester; see `PROTOCOL.md`. Completed sheets stay in `tester-data/` 
 
 | Item | Record |
 | --- | --- |
-| Tester | Artist ___ |
+| Tester | P___ |
 | Date, start time | |
 | Facilitator / timer | |
 | Order (Latin square, PROTOCOL §3) | 1st ___ 2nd ___ 3rd ___ |
@@ -14,8 +14,8 @@ One copy per tester; see `PROTOCOL.md`. Completed sheets stay in `tester-data/` 
 | Optional consents: quotes / screen recording | ___ / ___ |
 | Artwork input | images (number ___) / written description only |
 | Prior relationship to the team | |
-| **Deployed commit** (Render dashboard, Events) | ________ (baseline `0c67d46`) |
-| **Dataset fingerprint**: packet / answer key | ________ / ________ (baseline `aa5400fc8b85`) |
+| **Deployed commit** (Render dashboard, Events) | ________ (baseline `f2161d9`) |
+| **Dataset fingerprint**: packet / answer key | ________ / ________ (baseline `9d9ac455f1ba`) |
 | Chat tool / plan / model shown | |
 | Fresh chat conversation confirmed (memory off where possible) | yes / no |
 | Deviations (any mismatch above, quota problems, etc.) | |
@@ -69,7 +69,7 @@ One copy per tester; see `PROTOCOL.md`. Completed sheets stay in `tester-data/` 
 
 ## Scoring (after the session, two team members independently, then agreed)
 
-Answer key: `.venv\Scripts\python tools\eligibility_key.py tester-data\artist_N_preferences.json <test date>`
+Answer key: `.venv\Scripts\python tools\eligibility_key.py tester-data\pN_preferences.json <test date>`
 
 **Completion and time**
 

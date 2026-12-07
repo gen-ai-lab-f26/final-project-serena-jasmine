@@ -18,7 +18,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from opencall.filters import load_listings  # noqa: E402
+from opencall.filters import (CAREER_STAGE_WORDS, CAREER_STAGES, GENDER_WORDS, GENDERS,  # noqa: E402
+                              US_STATUS_WORDS, US_STATUSES, join_words, load_listings)
 
 OUT = ROOT / "user-testing" / "listing_packet.md"
 TYPES = {"exhibition": "Exhibition", "residency": "Residency", "grant_fellowship": "Grant / fellowship",
@@ -60,8 +61,32 @@ def listing_block(n, l):
         f"- **Open to:** {OPEN_TO[l['open_to']]}",
         f"- **Media accepted (structured):** {media}",
     ]
+    if l.get("excludes_nyc"):
+        lines.append("- **Not open to:** artists based in New York City")
+    if l.get("career_stages"):
+        words = [CAREER_STAGE_WORDS[s] for s in CAREER_STAGES if s in l["career_stages"]]
+        lines.append(f"- **Career stage:** open only to {join_words(words, 'or')} artists")
+    if l.get("us_status"):
+        words = [US_STATUS_WORDS[s] for s in US_STATUSES if s in l["us_status"]]
+        lines.append(f"- **US status:** open only to {join_words(words, 'and')}")
+    if l.get("genders"):
+        words = [GENDER_WORDS[g] for g in GENDERS if g in l["genders"]]
+        lines.append(f"- **Gender identity:** open only to {join_words(words, 'or')} artists")
+    if l.get("students_allowed") is False:
+        lines.append("- **Students:** not open to students")
+    if l.get("professionals_only"):
+        lines.append("- **Students:** asks for professional artists (students should check)")
+    if l.get("min_years_practice") is not None:
+        lines.append(f"- **Years of practice:** at least {l['min_years_practice']}")
+    if l.get("max_years_practice") is not None:
+        lines.append(f"- **Years of practice:** {l['max_years_practice']} or fewer")
     if l["requirements_to_confirm"]:
         lines.append("- **Requirements you must meet:** " + "; ".join(l["requirements_to_confirm"]))
+    if l.get("check_without_asking"):
+        lines.append("- **Check before applying:** " + "; ".join(l["check_without_asking"]))
+    if l.get("requirements_if_not_citizen_or_pr"):
+        lines.append("- **If you are not a US citizen or green card holder, also check:** "
+                     + "; ".join(l["requirements_if_not_citizen_or_pr"]))
     for field, label in (("accepted_media_text", "Accepted media (source wording)"),
                          ("application_requirements_text", "How to apply (source wording)"),
                          ("details_text", "Description (source wording)")):

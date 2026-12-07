@@ -2,13 +2,14 @@
 
     .venv\\Scripts\\python tools\\eligibility_key.py tester-data\\artist1_preferences.json 2026-12-07
 
-Runs Jasmine's rule-based filters (opencall/filters.py) on one tester's
+Runs the site's rule-based filters (opencall/filters.py) on one tester's
 answers from the Artist information form, for the test date, and prints
 every listing's group with its reasons. Each exclusion reason is labelled:
 
   ELIGIBILITY  an organizer's rule the artist doesn't meet (deadline passed,
-               media not accepted, too young, wrong location, a requirement
-               the artist answered "no" to)
+               media not accepted, too young, student, years of practice,
+               career stage, US status, gender identity, wrong location,
+               a requirement the artist answered "no" to)
   BUDGET       known costs over the artist's own total budget
   PREFERENCE   a choice the artist made (opportunity type or format); picking
                such a listing is a change of mind, not an error
@@ -44,7 +45,8 @@ def main():
         sys.exit(__doc__)
     prefs = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
     test_day = date.fromisoformat(sys.argv[2])
-    artist = {k: prefs.get(k) for k in ("types", "disciplines", "formats", "age", "based_in", "max_budget_usd")}
+    artist = {k: prefs.get(k) for k in ("types", "disciplines", "formats", "age", "based_in", "max_budget_usd",
+                                    "student", "years_practicing", "career_stage", "us_status", "gender")}
     artist["confirmed"] = prefs.get("confirmed") or {}
     groups = filter_listings(load_listings(), artist, test_day)
     print(f"Eligibility key for {Path(sys.argv[1]).name}, test date {test_day}, "

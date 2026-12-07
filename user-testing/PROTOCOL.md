@@ -1,6 +1,6 @@
 # OpenCall usability test: protocol (researchers only)
 
-**Status: PLANNED. No sessions have been run.** Record only what actually happens. Never invent a tester, a time, a rating or a quote. Results go in `TEST_LOG.md` section 3, labelled as user testing, separate from the technical AI runs.
+**Status: PLANNED. No sessions have been run under this protocol.** (The two Dec 7 tests in `TEST_LOG.md` section 3, Artist 1 and Artist 2, were shorter OpenCall-only sessions run by Jasmine; they are not part of this comparison.) Testers here are called **P1, P2, P3**. Record only what actually happens. Never invent a tester, a time, a rating or a quote. Results go in `TEST_LOG.md` section 3, labelled as user testing, separate from the technical AI runs.
 
 Files for a session (all in `user-testing/`):
 
@@ -35,9 +35,9 @@ Anything else is **unsuccessful**: no choice by 15:00, or a choice the tester is
 - 2–3 emerging visual artists working in physical art and media (target: NYU undergraduate studio artists), **18 or older** (Gemini free-tier terms). Not on the team. Note any prior relationship (e.g. classmate).
 - Must agree to send their artwork (or a written description of it) to **both** external AI services (OpenCall's Google Gemini and the plain-AI chat tool's provider); otherwise the three methods can't be compared, so thank them and don't test.
 - Each brings **3–5 images of their own work** and 2–3 sentences about it. A tester who prefers not to send images uses a written description only, in **all three** methods.
-- Identified only as Artist 1, 2, 3.
+- Identified only as P1, P2, P3.
 
-**Collect only what the task needs.** No names, emails, student IDs, exact ages, school or contact details in any notes. Age: only "18 or older: yes". Eligibility questions (gender identity, residency) are answered only if the tester wants to, with "prefer not to say" always allowed; "prefer not to say" is treated as unknown in all three methods. Only the six requirements in the dataset are asked.
+**Collect only what the task needs.** No names, emails, student IDs, exact ages, school or contact details in any notes. Age: only "18 or older" (required) and "21 or older" (the dataset's only other minimum age). The form asks exactly what OpenCall's own forms ask, and nothing more; the sensitive ones (US status, gender identity, student status) always allow "prefer not to say", which is treated as unknown in all three methods.
 
 ## 3. Design
 
@@ -46,11 +46,11 @@ Anything else is **unsuccessful**: no choice by 15:00, or a choice the tester is
 **Equivalent information (the fairness rule).** Every method gets exactly:
 1. **Artwork:** the same images (or the same written description) and the same short statement.
 2. **Preferences and requirements:** one Artist information form (`PARTICIPANT_SHEET.md`, part 4), filled **once** before any method and used unchanged by all three.
-3. **Opportunities:** the same 10 listings with the same facts. OpenCall reads `data/opportunities.json`; the packet is generated from that file.
+3. **Opportunities:** the same 48 listings with the same facts, including every eligibility rule the site uses (career stage, US status, gender identity, students, years of practice, "check before applying" conditions). OpenCall reads `data/opportunities.json`; the packet is generated from that file.
 4. **The date:** written on the packet and stated in the chat prompt.
 
 **Frozen dataset and deployed version.** For the whole testing period:
-- Don't change `data/opportunities.json` or redeploy the site. Baseline at protocol time: deployed commit **`0c67d46`** (branch `main`), dataset fingerprint **`aa5400fc8b85`** (no change to the app or the data since that commit).
+- Don't change `data/opportunities.json` or redeploy the site. Baseline (Dec 7): latest `main` commit **`f2161d9`**, dataset fingerprint **`9d9ac455f1ba`** (48 listings). Render deploys from `main`; **confirm in the Render dashboard that `f2161d9` is the live deploy before the first session.** Agree with the whole team not to push to `main` during the testing period.
 - For **every session**, record on the observation sheet: the deployed commit shown in the Render dashboard (Events, latest deploy), the dataset fingerprint printed at the top of `listing_packet.md`, and the fingerprint printed by `tools/eligibility_key.py`. All must match the baseline. If anything differs, record it as a deviation, and report that session separately.
 - If a listing must be corrected mid-study, stop testing, record the change, redeploy, regenerate the packet and the fingerprint, and report the sessions before and after separately.
 
@@ -58,9 +58,9 @@ Anything else is **unsuccessful**: no choice by 15:00, or a choice the tester is
 
 | Tester | 1st | 2nd | 3rd |
 | --- | --- | --- | --- |
-| Artist 1 | M | C | O |
-| Artist 2 | C | O | M |
-| Artist 3 | O | M | C |
+| P1 | M | C | O |
+| P2 | C | O | M |
+| P3 | O | M | C |
 
 With two testers, use the first two rows. Later methods benefit from having seen the listings, so:
 - report every result with its **position**;
@@ -154,13 +154,13 @@ If a criterion isn't met, record it as a real failure in `TEST_LOG.md` and propo
 
 ## 11. Test-day checklist
 
-- [ ] Render dashboard: deployed commit matches the baseline (`0c67d46`), and nothing was redeployed. Record it.
-- [ ] `.venv\Scripts\python tools\make_listing_packet.py`: fingerprint matches (`aa5400fc8b85`). Record it; print the packet.
+- [ ] Render dashboard: deployed commit matches the baseline (`f2161d9`), and nothing was redeployed. Record it.
+- [ ] `.venv\Scripts\python tools\make_listing_packet.py`: fingerprint matches (`9d9ac455f1ba`). Record it; print the packet (48 listings; on screen is fine).
 - [ ] Wake the site (sleeps after 15 min idle; ~1 min to wake) and check it loads.
 - [ ] Gemini quota: about 2 calls per tester; no evaluation runs that day; the site caps itself at 8 calls a day.
 - [ ] Chat tool chosen (same for every tester), accepts images; a fresh conversation ready.
 - [ ] Copies of `PARTICIPANT_SHEET.md` and `OBSERVATION_SHEET.md`; a stopwatch; this tester's order from the Latin square.
-- [ ] Afterwards: fill `tester-data/artist_N_preferences.json` from the form (age 18; "prefer not to say" = leave out), run `tools\eligibility_key.py`, score with two people.
+- [ ] Afterwards: fill `tester-data/pN_preferences.json` from the form (format: `preferences_example.json`; age 21 if "21 or older", else 18; "prefer not to say" = null), run `tools\eligibility_key.py`, score with two people.
 
 ## Appendix: plain-AI standard first prompt (method C)
 
@@ -172,11 +172,11 @@ Prepare from the tester's form before the method starts, then the tester attache
 >
 > About my work: [form 2]. My media: [form 1].
 >
-> My preferences: opportunity types: [form 4]; format: [form 5]; based in: [form 6]; maximum total budget including fees and any costs if selected: [form 7 or "no limit"]; what matters most to me: [form 8]. I'm 18 or older.
+> My preferences: opportunity types: [form 4]; format: [form 5]; based in: [form 6]; maximum total budget including fees and any costs if selected: [form 7 or "no limit"]; what matters most to me: [form 8].
 >
-> Requirements I meet or don't meet: [form 9–14 answers, e.g. "emerging or mid-career: yes; women-identifying: prefer not to say; ..."].
+> About me: [18 or older / 21 or older, form 9]; student: [form 10]; years of professional art practice: [form 11]; career stage: [form 12]; US status: [form 13]; gender identity: [form 14]; lived in New York City for at least one year: [form 15]. (Leave out anything answered "prefer not to say".)
 >
-> Here are 10 opportunity listings. Use only these listings.
+> Here are 48 opportunity listings. Use only these listings.
 >
 > [paste the full listing packet]
 >

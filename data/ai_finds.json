@@ -1,0 +1,182 @@
+{
+  "schema_notes": "Opportunities found by Jasmine's AI web search (tools/find_opportunities.py). Same fields as data/opportunities.json. NONE of these has been checked by a person: human_verified is false and each has a review flag, so the rules can only put them in Needs review or Excluded. To verify one, check every field against source_url and move it to data/opportunities.json with human_verified true.",
+  "finds": [
+    {
+      "id": "ai-20261204-1",
+      "title": "THE BLANC Artist Residency 2027-2028",
+      "organizer": "THE BLANC",
+      "location": "New York, United States",
+      "type": "residency",
+      "format": "in_person",
+      "disciplines": null,
+      "deadline": "2027-02-15",
+      "application_fee_usd": null,
+      "cost_if_selected_usd": null,
+      "award_usd": 500,
+      "min_age": 18,
+      "open_to": "worldwide",
+      "requirements_to_confirm": [
+        "Must not be currently enrolled in an institutional program of study, including instructional museum programs, full or part-time",
+        "Are prepared to be present in New York City for the full 2-3 month residency period",
+        "Have a developing or established body of work and a clear artistic practice"
+      ],
+      "fee_notes": null,
+      "details_text": "2-3 month non-live-in Midtown Manhattan studio with $500 materials stipend and museum/archive access; housing not provided.",
+      "review_flags": [
+        "Found by an AI web search on 2026-12-04. Details may be wrong or out of date."
+      ],
+      "source_notes": [],
+      "source_url": "https://www.theblanc.art/artist-residency",
+      "verified_on": "2026-12-04",
+      "human_verified": false,
+      "found_by_web_search": true
+    },
+    {
+      "id": "ai-20261204-2",
+      "title": "2027 NYSCA/NYFA Artist Fellowship",
+      "organizer": "New York Foundation for the Arts (NYFA)",
+      "location": "New York State, United States",
+      "type": "grant_fellowship",
+      "format": "any",
+      "disciplines": [
+        "painting",
+        "video"
+      ],
+      "deadline": "2027-01-12",
+      "application_fee_usd": 0,
+      "cost_if_selected_usd": null,
+      "award_usd": 8000,
+      "min_age": null,
+      "open_to": "nyc",
+      "requirements_to_confirm": [
+        "Artists living in New York State and/or one of the Tribal Nations located therein"
+      ],
+      "fee_notes": "The application is free to complete.",
+      "details_text": "$8,000 unrestricted cash grant awarded in five disciplines per year; 2027 categories include Painting and Video/Film.",
+      "review_flags": [
+        "Found by an AI web search on 2026-12-04. Details may be wrong or out of date."
+      ],
+      "source_notes": [],
+      "source_url": "https://www.nyfa.org/event/apply-2027-nysca-nyfa-artist-fellowship/",
+      "verified_on": "2026-12-04",
+      "human_verified": false,
+      "found_by_web_search": true
+    },
+    {
+      "id": "ai-20261204-3",
+      "title": "2027-28 Artist Studio Program",
+      "organizer": "Smack Mellon",
+      "location": "Brooklyn, New York, United States",
+      "type": "residency",
+      "format": "in_person",
+      "disciplines": null,
+      "deadline": null,
+      "application_fee_usd": null,
+      "cost_if_selected_usd": null,
+      "award_usd": null,
+      "min_age": null,
+      "open_to": "nyc",
+      "requirements_to_confirm": [
+        "Should be emerging or early career artists, within the first 2 and 10 years of their public careers",
+        "Not considered emerging if they have had solo exhibitions at widely recognized galleries or institutions",
+        "NYC-based artists"
+      ],
+      "fee_notes": null,
+      "details_text": "Eleven-month free private studio (250-300 sq ft) with 24/7 access, shared production facilities and a stipend (funding dependent). No living space.",
+      "review_flags": [
+        "Found by an AI web search on 2026-12-04. Details may be wrong or out of date."
+      ],
+      "source_notes": [],
+      "source_url": "https://www.smackmellon.org/opportunities/artist-studio-program-2027-28/",
+      "verified_on": "2026-12-04",
+      "human_verified": false,
+      "found_by_web_search": true
+    },
+    {
+      "id": "ai-20261204-4",
+      "title": "Open Call 2027 Artist Residency Program",
+      "organizer": "NYLAAT",
+      "location": "Governors Island, New York, United States",
+      "type": "residency",
+      "format": "in_person",
+      "disciplines": null,
+      "deadline": "2027-01-31",
+      "application_fee_usd": null,
+      "cost_if_selected_usd": null,
+      "award_usd": null,
+      "min_age": null,
+      "open_to": "not_stated",
+      "requirements_to_confirm": [
+        "Supports Latin American and Caribbean artists, including artists of Latin American and Caribbean descent"
+      ],
+      "fee_notes": null,
+      "details_text": "Residency at NYLAAT House No.18 in Nolan Park, Governors Island, supporting research, experimentation and artistic production.",
+      "review_flags": [
+        "Found by an AI web search on 2026-12-04. Details may be wrong or out of date."
+      ],
+      "source_notes": [],
+      "source_url": "https://nylaat.org/open-call-2027/",
+      "verified_on": "2026-12-04",
+      "human_verified": false,
+      "found_by_web_search": true
+    },
+    {
+      "id": "ai-20261204-5",
+      "title": "Open Call: Pop Up Show Program",
+      "organizer": "Sculpture Space NYC Center for Art & Ceramics",
+      "location": "New York, United States",
+      "type": "exhibition",
+      "format": "in_person",
+      "disciplines": null,
+      "deadline": null,
+      "application_fee_usd": null,
+      "cost_if_selected_usd": null,
+      "award_usd": null,
+      "min_age": null,
+      "open_to": "nyc",
+      "requirements_to_confirm": [
+        "Open to New York-based artists and SSNYC members"
+      ],
+      "fee_notes": null,
+      "details_text": "Ongoing submissions for solo and group exhibition proposals across a broad range of disciplines and materials.",
+      "review_flags": [
+        "Found by an AI web search on 2026-12-04. Details may be wrong or out of date."
+      ],
+      "source_notes": [],
+      "source_url": "https://www.ssnyccenterforceramicarts.org/opportunities/open-call-pop-up-show-program",
+      "verified_on": "2026-12-04",
+      "human_verified": false,
+      "found_by_web_search": true
+    },
+    {
+      "id": "ai-20261204-7",
+      "title": "A4 Artists Fund",
+      "organizer": "Asian American Arts Alliance (A4)",
+      "location": "New York, United States",
+      "type": "grant_fellowship",
+      "format": "any",
+      "disciplines": null,
+      "deadline": "2027-02-04",
+      "application_fee_usd": null,
+      "cost_if_selected_usd": null,
+      "award_usd": 1000,
+      "min_age": 21,
+      "open_to": "nyc",
+      "requirements_to_confirm": [
+        "NYC-based artists with at least one year of residence in any of the five boroughs",
+        "Be an active artist with demonstrated artistic practice",
+        "Have a connection to A4's constituent base, in either identity or artistic practice"
+      ],
+      "fee_notes": null,
+      "details_text": "Pilot program awarding at least 10 NYC-based artists $1,000 each in unrestricted funding, plus Materials for the Arts access.",
+      "review_flags": [
+        "Found by an AI web search on 2026-12-04. Details may be wrong or out of date."
+      ],
+      "source_notes": [],
+      "source_url": "https://www.aaartsalliance.org/opportunities/a4-artists-fund",
+      "verified_on": "2026-12-04",
+      "human_verified": false,
+      "found_by_web_search": true
+    }
+  ]
+}
