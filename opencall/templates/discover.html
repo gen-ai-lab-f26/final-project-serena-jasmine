@@ -5,14 +5,17 @@
 {% block main %}
 {% set p = prefs %}
 {% macro on(field, value) %}{{ 'y' if p.get(field) and value in p.get(field) else '' }}{% endmacro %}
+{# "More about you" opens by itself if anything in it is filled in or needs fixing (Dec 7: shorter form, tester 3). #}
+{% set more_open = errors.age or errors.years_practicing or p.get('age') is not none or p.get('student') is not none
+                   or p.get('years_practicing') is not none or p.get('us_status') %}
 <div class="wrap narrow">
   <header class="page-head">
     {{ progress(1) }}
     <h1>What are you looking for?</h1>
-    <p class="lede">Everything here is optional. Anything you leave blank stays unknown, and calls that depend on it are marked for you to check, not hidden.</p>
+    <p class="lede">Everything is optional. Anything you skip stays unknown: calls that depend on it are marked to check, never hidden or assumed.</p>
   </header>
 
-  <form class="form" method="post" action="{{ url_for('discover') }}" novalidate>
+  <form class="form form-prefs" method="post" action="{{ url_for('discover') }}" novalidate>
     {% if errors %}
     <div class="alert" role="alert">
       <h2>Please check {{ 'this answer' if errors|length == 1 else 'these answers' }}</h2>
@@ -27,7 +30,7 @@
     <fieldset class="form-section">
       {{ legend(1, 'Kinds of call') }}
       <div class="fields">
-        <p class="hint">Leave all unselected to see every kind.</p>
+        <p class="hint">Leave blank to see every kind.</p>
         <div class="toggles">{% for t in type_order %}{{ toggle('types', t, TYPE_LABELS[t], on('types', t)) }}{% endfor %}</div>
       </div>
     </fieldset>
@@ -35,7 +38,7 @@
     <fieldset class="form-section">
       {{ legend(2, 'Your media') }}
       <div class="fields">
-        <p class="hint">Some calls accept only certain media. Illustration and zines don't have their own category yet, so choose the closest (drawing, printmaking or digital, for example).</p>
+        <p class="hint">Some calls accept only certain media. If yours isn't listed, choose the closest.</p>
         <div class="toggles">{% for d in disciplines %}{{ toggle('disciplines', d, DISCIPLINE_LABELS[d], on('disciplines', d)) }}{% endfor %}</div>
       </div>
     </fieldset>
@@ -53,16 +56,7 @@
           </select>
         </div>
         <div class="field">
-          <label class="field-label" for="us_status">Are you a US citizen or resident?</label>
-          <select id="us_status" name="us_status">
-            <option value="">Prefer not to say</option>
-            {% for code, label in us_status_labels.items() %}
-              <option value="{{ code }}" {% if p.get('us_status') == code %}selected{% endif %}>{{ label }}</option>
-            {% endfor %}
-          </select>
-        </div>
-        <div class="field">
-          <span class="field-label" id="formats-label">Ways to take part</span>
+          <span class="field-label" id="formats-label">How do you want to take part?</span>
           <div class="toggles" role="group" aria-labelledby="formats-label">
             {{ toggle('formats', 'in_person', 'In person', on('formats', 'in_person')) }}
             {{ toggle('formats', 'online', 'Online', on('formats', 'online')) }}
@@ -72,11 +66,11 @@
     </fieldset>
 
     <fieldset class="form-section">
-      {{ legend(4, 'Budget, age and experience') }}
+      {{ legend(4, 'Budget') }}
       <div class="fields">
         <div class="field">
           <label class="field-label" for="max_budget_usd">The most you'd spend in total</label>
-          <p class="hint" id="budget-hint">Application fee plus anything charged if you're selected, in US dollars. Leave blank for no limit; enter 0 for free calls only.</p>
+          <p class="hint" id="budget-hint">Application fee plus any cost if selected, in US dollars. Blank means no limit; 0 means free calls only.</p>
           <div class="money-input"><span aria-hidden="true">$</span>
             <input id="max_budget_usd" name="max_budget_usd" inputmode="numeric" autocomplete="off"
                    value="{{ request.form.max_budget_usd if errors else (p.get('max_budget_usd') if p.get('max_budget_usd') is not none else '') }}"
@@ -84,17 +78,23 @@
           </div>
           {% if errors.max_budget_usd %}<p class="error" id="budget-error">{{ errors.max_budget_usd }}</p>{% endif %}
         </div>
+      </div>
+    </fieldset>
+
+    <details class="form-section more-about"{% if more_open %} open{% endif %}>
+      <summary><span class="n" aria-hidden="true">05</span>More about you<span class="opt">Optional</span><span class="summary-note">Age, student status, experience, US status</span></summary>
+      <div class="fields">
+        <p class="hint">A few calls have rules about these. If you skip one, those calls stay in "Check first"; none is ever marked as one you can apply to.</p>
         <div class="field">
           <label class="field-label" for="age">Your age</label>
-          <p class="hint" id="age-hint">Only used for calls with a minimum age.</p>
           <input id="age" name="age" inputmode="numeric" autocomplete="off" style="max-width:120px"
                  value="{{ request.form.age if errors else (p.get('age') if p.get('age') is not none else '') }}"
-                 aria-describedby="age-hint{% if errors.age %} age-error{% endif %}" {% if errors.age %}aria-invalid="true"{% endif %}>
+                 {% if errors.age %}aria-describedby="age-error" aria-invalid="true"{% endif %}>
           {% if errors.age %}<p class="error" id="age-error">{{ errors.age }}</p>{% endif %}
         </div>
-        <fieldset class="ask">
+        <fieldset class="field ask-plain">
           {% set st = p.get('student') %}
-          <legend>Are you a student?<span class="asked-by">Enrolled in a degree or study program now. Some calls don't accept students.</span></legend>
+          <legend class="field-label">Are you a student now?</legend>
           <div class="choices">
             <label class="choice"><input type="radio" name="student" value="yes" {% if st == true %}checked{% endif %}><span>Yes</span></label>
             <label class="choice"><input type="radio" name="student" value="no" {% if st == false %}checked{% endif %}><span>No</span></label>
@@ -102,26 +102,35 @@
           </div>
         </fieldset>
         <div class="field">
-          <label class="field-label" for="years_practicing">How many years have you had a professional art practice?</label>
+          <label class="field-label" for="years_practicing">Years of professional art practice</label>
           <input id="years_practicing" name="years_practicing" inputmode="numeric" autocomplete="off" style="max-width:120px"
                  value="{{ request.form.years_practicing if errors else (p.get('years_practicing') if p.get('years_practicing') is not none else '') }}"
-                 {% if errors.years_practicing %}aria-describedby="years-error"{% endif %} {% if errors.years_practicing %}aria-invalid="true"{% endif %}>
+                 {% if errors.years_practicing %}aria-describedby="years-error" aria-invalid="true"{% endif %}>
           {% if errors.years_practicing %}<p class="error" id="years-error">{{ errors.years_practicing }}</p>{% endif %}
         </div>
+        <div class="field">
+          <label class="field-label" for="us_status">Are you a US citizen or resident?</label>
+          <select id="us_status" name="us_status">
+            <option value="">Prefer not to say</option>
+            {% for code, label in us_status_labels.items() %}
+              <option value="{{ code }}" {% if p.get('us_status') == code %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
       </div>
-    </fieldset>
+    </details>
 
     <fieldset class="form-section">
-      {{ legend(5, 'What matters to you', optional=true) }}
+      {{ legend(6, 'What matters to you', optional=true) }}
       <div class="fields">
-        <p class="hint">Used only when you ask for fit explanations, to weigh what matters to you. They never change which calls you can apply to.</p>
+        <p class="hint">Only used to explain fit. Never changes which calls you can apply to.</p>
         <div class="toggles">{% for code, label in goals.items() %}{{ toggle('goals', code, label, on('goals', code)) }}{% endfor %}</div>
       </div>
     </fieldset>
 
     <div class="form-end">
       {% if not profile %}
-      <p>Next, you can add your work so we can explain which calls may suit it. It's optional.</p>
+      <p>Next, add your work: write about it or upload images. It's optional.</p>
       <div class="end-actions">
         <button class="link" type="submit" name="next" value="results">Skip and see my matches</button>
         <button class="pill dark big" type="submit" name="next" value="work">Next: add my work <span aria-hidden="true">&rarr;</span></button>

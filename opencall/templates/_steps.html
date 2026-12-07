@@ -1,7 +1,7 @@
 {# Where the artist is in the flow. current: 1 (preferences) to 4 (details). Preferences come first (peer feedback, Dec 7); adding your work is optional. #}
 {% macro progress(current) %}
 {% set work_href = url_for('profile_page') if profile else url_for('portfolio') %}
-{% set steps = [('Preferences', url_for('discover'), has_prefs), ('Your work', work_href, profile_approved), ('Matches', url_for('results') if has_prefs else None, has_prefs and current > 3), ('Details', None, false)] %}
+{% set steps = [('Preferences', url_for('discover'), has_prefs), ('Add your work', work_href, profile_approved), ('Matches', url_for('results') if has_prefs else None, has_prefs and current > 3), ('Details', None, false)] %}
 <nav class="step-line" aria-label="Progress">
   <span class="of">Step {{ current }} of 4</span>
   {% for label, href, done in steps %}

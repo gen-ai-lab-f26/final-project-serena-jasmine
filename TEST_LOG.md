@@ -16,6 +16,34 @@ Log as you go. A check you ran beats a check you planned. Never invent a result,
 
 Nothing in the "not run" rows may be reported as a result.
 
+**Dec 7, 2026, evening ET (Serena, with Claude preparing the files; branch `serena-final`, not yet merged or deployed, version F): Reviewer 4's feedback, recurring themes and the changes made.** No AI step was used and no API calls were made.
+
+*Recurring themes across all outside feedback so far* (Artists 1–2 and Reviewers 3–4; four people, none under the full protocol, so these are patterns to check, not measured results):
+
+| Theme | Who raised it | Repeated or individual | Status |
+| --- | --- | --- | --- |
+| Hard to find where to start or where to add your work | Reviewer 3 (where to begin), Reviewer 4 ("Tell us about your work" hard to find) | Repeated (2) | Preferences first built in E; clearer "Add your work" step built in F |
+| Questions first, then the upload | Artist 2, Reviewer 3 | Repeated (2) | Built in E |
+| Too much text or unclear wording | Reviewer 3 ("Find yours", "checked by hand"), Reviewer 4 (too many questions, hard to read, simpler wording) | Repeated (2) | Wording changed in E; form shortened in F |
+| What to look at first (visual order) | Artist 2 (names vs. big dates), Reviewer 4 (the three suggested calls) | Repeated (2) | Larger names in C; one lead pick in F |
+| More ways to find calls | Artist 2 (Browse filters, saving, reminders), Reviewer 4 (recently opened calls) | Repeated (2), different requests | Not built; future features |
+| Hesitation about uploading images to Google | Artist 2 | Individual | "Write it myself" made the default in C |
+| Guiding questions for the statement; media examples | Peer reviewer | Individual | Built in E |
+| Results don't use the screen width | Reviewer 4 | Individual | Built in F |
+| Expand beyond NYC | Reviewer 3 | Individual | Not in the Dec 8 MVP; growth plan in `INTENT.md` |
+| Positive: fast and simple; cohesive design; profile page | Artist 1, Artist 2, Reviewer 3 | Individual comments | Kept as is |
+
+*Changes made (version F):*
+1. **Adding your work is easier to find.** With no profile, the results page panel is now titled "Add your work" with an "Add my work" button (was a link inside a sentence). The progress step is renamed "Add your work". On that page the first question is "Choose how to add your work" and the image option says "Upload images and let AI draft it".
+2. **Shorter preferences form.** Shorter hints; every question label at one size (15 px); more space between sections and questions. Budget is its own section. Age, student status, years of practice and US status moved into a closed "More about you" section (it opens by itself if any is filled in or needs correcting). Nothing was removed and no field changed name; a skipped question still keeps any call that depends on it in "Check first" and never makes it eligible (new check W20).
+3. **Results use the desktop width.** On screens 1100 px and wider, the suggested calls sit on the left and the questions and "Add your work" panel on the right. Phones keep one column with the questions first.
+4. **One clear starting point.** "Start with these three" is now "Where to start": one larger "Suggested starting point" and two smaller "Also worth a look" cards. Numbers removed; no scores; the note "A starting point, not a prediction of being selected." stays.
+5. **"Recently opened": not built.** The dataset has no opening date for any call. Its only date besides the deadline is `verified_on` (when we checked the listing: two dates, Nov 30 and Dec 5), which is not when a call opened, so it is not used as one. 11 of 48 listings mention opening or posting in their free text, inconsistently. Future feature: add an `opens_on` field filled in from each organizer's page, left blank when unknown, then show "Opened in the last 14 days" only for calls with a known date.
+
+*Deferred:* Browse filters, saving calls and deadline reminders (Artist 2), and "recently opened" (Reviewer 4).
+
+*Technically verified (not a usability result):* all suites pass: `check.py` 12/12, `check_web.py` 20/20 (new W20), `check_ai.py` 14/14, `check_gemini.py` 13/13, `check_websearch.py` 9/9. In the local browser preview: the preferences form, results and "Add your work" pages at 1280 px wide, 375 px and 320 px, with no sideways scrolling; "More about you" opens and closes; at 375 px the two smaller picks stack in one column. Whether these changes help artists is not known until a retest on version F.
+
 **Dec 7, 2026, after 3:49 PM ET (Serena; Claude for the two checks without a password): version E checked on the live site.** Render's Events show "Deploy live for `e9343fa`" (PR #5) at 3:49 PM ET. Without a password (Claude): `/healthz` returned HTTP 200 `ok` in 0.24 s, and the homepage returned 401 (password required). Signed in by Serena in a browser: (1) in a private window a wrong password was refused (completes D3); (2) the right password opened the homepage; (3) the headline is unchanged, the main button says "Find my matches" and it opens the preferences page at "Step 1 of 4"; (4) the preferences page ends with "Skip and see my matches" and "Next: add my work", and the next page shows "Questions to help you write it" with "Write it myself" selected; (5) on Serena's phone, the homepage text fits the screen. No AI step was used (no Gemini call). These are technical checks of the deployment, not a usability retest; the retest is still to come and will be recorded against version E.
 
 **Dec 7, 2026, ~4 PM ET (Serena, with Claude preparing the files; branch `serena-feedback`, merged to `main` Dec 7, 3:48 PM ET as `e9343fa`, PR #5; live on Render from 3:49 PM ET): preliminary peer feedback and the changes made from it.**
@@ -409,6 +437,7 @@ Protocol: `user-testing/PROTOCOL.md` describes the full standardized comparison;
 - Only general questions are asked (career stage, gender identity, a year in NYC, plus US status on the form). Conditions specific to one call are shown as "Check before applying" and keep that call in Check first, so an artist must read those calls themselves.
 - The rule-based "Start with these three" favours large awards when much is unknown: for the $0-budget student (S05, Dec 5) it picked a large public-art RFQ and a Bronx-only grant, where plain ChatGPT's picks looked like a better start.
 - Unknown eligibility must be confirmed with the organizer.
+- No "recently opened" view: the dataset records when each listing was checked, not when the call opened, so OpenCall can't say which calls just opened (future feature, Dec 7 entry).
 - The product will not submit applications, guarantee acceptance, or predict artistic success.
 - AI fit coverage varies between identical inputs: the same artwork, profile and preferences produced 3 explanations in one real run and 6 in another (Dec 2). Listings without an explanation still appear in their rule-based group.
 - Goal checking is incomplete: summaries are checked for goals the artist didn't choose, but the "considerations" side notes are not (one mentioned how grant "funds" would be used).
