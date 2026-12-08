@@ -9,6 +9,8 @@ OpenCall helps emerging visual artists discover verified creative opportunities 
 
 [Product Page](https://gen-ai-lab-f26.github.io/final-project-serena-jasmine/) · [Live Beta](https://opencall-beta.onrender.com) · [Evaluation Results](TEST_LOG.md)
 
+[90-Second Demo Video](https://drive.google.com/file/d/1H_RSSwkRHWEQ68FS8M4RuVzKPYghaNhS/view?usp=drive_link) · [Final Pitch Presentation](https://docs.google.com/presentation/d/12oWBlnVn0op7TmxOFko4q2vBOPMwe0Da/edit?usp=drive_link)
+
 The hosted application is currently an invitation-only beta. Access credentials are shared privately and are not stored in this repository.
 
 ## About OpenCall
