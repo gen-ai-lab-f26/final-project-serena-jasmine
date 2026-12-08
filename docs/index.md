@@ -59,7 +59,9 @@ Artists receive a suggested starting point, relevant opportunity details and ori
 
 **[Try the live beta](https://opencall-beta.onrender.com)**
 
-**90-second demonstration:** Video link to be added before submission.
+**[Watch our 90-second product demonstration](https://drive.google.com/file/d/1H_RSSwkRHWEQ68FS8M4RuVzKPYghaNhS/view?usp=drive_link)**
+
+**[View our final pitch presentation](https://docs.google.com/presentation/d/12oWBlnVn0op7TmxOFko4q2vBOPMwe0Da/edit?usp=drive_link&ouid=110444637290401389774&rtpof=true&sd=true)**
 
 ## How it works
 
