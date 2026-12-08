@@ -115,6 +115,22 @@ This preliminary projection excludes opportunity acquisition, human verification
 | [.env.example](.env.example) | Environment configuration template |
 | [render.yaml](render.yaml) | Hosted beta deployment configuration |
 
+## Git Configuration and Collaboration
+
+Each contributor should configure Git with their own name and email before making commits.
+
+    git config user.name "Your Full Name"
+    git config user.email "Your University Email"
+
+Verify the configuration:
+
+    git config user.name
+    git config user.email
+
+Development contributions are attributed individually through Git commit history. Team members use separate branches for development and integrate completed changes into the main branch.
+
+AI coding assistance is acknowledged through commit co-author attribution where applicable. All changes are reviewed by the team before inclusion in the final prototype.
+
 ## Getting Started
 
 Clone the repository:
@@ -313,3 +329,9 @@ Customer discovery and outside usability testing informed meaningful product imp
 Before broader deployment, additional customer validation, standardized manual baseline measurement and a scalable opportunity-verification process are needed.
 
 NYC is our initial market, not a permanent geographic constraint.
+
+## Team Contributions
+
+**Serena Hu:** Led product design and user experience, developed the artist-profile and AI-matching workflow, implemented AI validation and deployment safeguards, conducted customer research and usability-driven iterations, and led representative AI evaluation, cost analysis and final presentation development.
+
+**Jasmine Lamba:** Led opportunity discovery and dataset verification, developed deterministic eligibility filtering and the AI-assisted opportunity-research agent, conducted comparative ChatGPT baseline evaluations and outside-user testing, and contributed to product development and iteration.
