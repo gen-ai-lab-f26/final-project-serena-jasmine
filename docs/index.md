@@ -168,7 +168,11 @@ Her feedback reinforced the need to balance comprehensive eligibility filtering 
 
 These improvements were implemented and deployed in versions E and F.
 
-A short qualitative follow-up retest of version F was subsequently completed, as reported by the team. Detailed observations are maintained in our evaluation records.
+Following these improvements, we conducted internal product verification and a short outside-user follow-up on version F. Both produced positive overall qualitative observations, with no additional usability concerns reported in the available feedback.
+
+The results provide preliminary support for the revised interface. However, the follow-up was not a controlled comparative experiment, and standardized task timings and numerical ratings were not established.
+
+Our follow-up evaluation provided positive qualitative feedback on the revised interface, supporting continued testing through a controlled beta.
 
 Our initial feedback supports the potential value of OpenCall, but the sample remains small. Our target of reducing discovery time by 50% has not yet been established through standardized manual comparisons.
 
