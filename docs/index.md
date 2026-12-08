@@ -105,7 +105,13 @@ OpenCall never automatically submits applications or guarantees acceptance.
 
 ## Why not just use ChatGPT?
 
-We evaluated plain ChatGPT across three rounds using synthetic artist profiles, both with and without our verified opportunity collection.
+Our baseline demonstrates that the advantage of OpenCall is not simply access to a more capable AI model.
+
+When provided with the same verified dataset, ChatGPT performed competitively, agreeing with approximately 89–91% of OpenCall's classifications and producing no false-eligible classifications in the evaluated decisions.
+
+However, without that dataset, its recommendations included unsupported opportunities and incorrect eligibility and fee information.
+
+OpenCall's differentiation therefore comes from combining curated opportunity data, reproducible deterministic rules, explicit uncertainty handling and a purpose-built artist workflow. Generative AI adds personalized interpretation without controlling objective eligibility decisions.
 
 | Evaluation | Plain ChatGPT | OpenCall |
 | --- | --- | --- |
