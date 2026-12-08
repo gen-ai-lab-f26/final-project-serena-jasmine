@@ -16,9 +16,21 @@ Emerging NYU visual artists, particularly undergraduate studio art students seek
 
 ## 3. Our core claim
 
-Our hypothesis is that OpenCall can reduce the time required to discover an eligible opportunity an artist would genuinely consider applying to by at least 50%. Initial user feedback supports the product's potential, although standardized manual discovery timings have not yet been established.
+OpenCall reduces the complexity of creative opportunity discovery by combining verified opportunity data, deterministic eligibility filtering and personalized artistic-fit explanations in one workflow.
+
+Our comparative evaluation demonstrates that verified data and explicit eligibility rules improve reliability and consistency relative to unconstrained AI discovery.
+
+Our measurable product hypothesis is that OpenCall can reduce the time required to discover an eligible opportunity an artist would genuinely consider applying to by at least 50%.
+
+Initial customer feedback supports the potential value of this workflow. However, the quantitative time-saving hypothesis remains subject to standardized manual baseline testing.
 
 ## 4. Why not just use a plain AI chat?
+
+Our baseline demonstrates that the advantage of OpenCall is not simply access to a more capable AI model.
+
+When provided with the same verified dataset, ChatGPT performed competitively, agreeing with approximately 89–91% of OpenCall's classifications and producing no false-eligible classifications in the evaluated decisions.
+
+However, without that dataset, its recommendations included unsupported opportunities and incorrect eligibility and fee information.
 
 OpenCall combines multimodal AI with verified opportunity data, deterministic eligibility filtering and source-grounded artistic-fit explanations. Unlike an unconstrained chatbot, it does not rely on AI to determine objective eligibility or generate new opportunity listings during matching.
 
