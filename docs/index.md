@@ -55,7 +55,7 @@ Artists receive a suggested starting point, relevant opportunity details and ori
 
 ![OpenCall personalized opportunity results for a synthetic student artist](demo.png)
 
-*Illustrative product screenshot using a synthetic artist profile. The current deployed interface includes preferences-first onboarding and an updated recommendation hierarchy.*
+*Version F results page (website code `9112af5`, the version deployed for submission), rendered locally on Dec 7, 2026 with the same code and dataset, for a synthetic 20-year-old student painter in New York City with a $40 budget. No artwork or artist profile was added.*
 
 **[Try the live beta](https://opencall-beta.onrender.com)**
 
@@ -188,7 +188,7 @@ Our initial feedback supports the potential value of OpenCall, but the sample re
 
 Our final evaluation includes:
 
-- 68 reported passing automated checks.
+- 68 passing automated checks, re-run in clean environments on Dec 8.
 - Approximately 1,900 rule-consistency combinations with no inconsistencies identified.
 - Three plain-AI baseline evaluation rounds.
 - Simulated and selected real-model adversarial tests.
@@ -274,6 +274,14 @@ Technical evaluation demonstrated consistent eligibility filtering, useful AI va
 Before broader deployment, we would validate end-to-end time savings against manual discovery, evaluate artistic relevance with a larger and more diverse artist population, and establish a scalable process for maintaining verified opportunity information.
 
 NYC is our initial market, not a permanent geographic constraint.
+
+## Team
+
+**Serena Hu:** product design and user experience; the artist-profile and AI-matching workflow; AI validation and deployment safeguards; customer research and usability-driven iterations; representative AI evaluation, cost analysis and the final presentation.
+
+**Jasmine Lamba:** opportunity discovery and dataset verification; deterministic eligibility filtering; the AI-assisted opportunity-research agent; the ChatGPT baseline evaluations and outside-user testing; product development and iteration.
+
+Individual contributions are recorded in the repository's commit history.
 
 ## Project documentation
 

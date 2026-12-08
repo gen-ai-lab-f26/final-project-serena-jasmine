@@ -60,7 +60,7 @@ A separate AI-assisted opportunity-finding agent supports database research, wit
 | --- | --- |
 | Initial customer discovery interviews | 2 |
 | Outside product reviewers | 4 |
-| Reported passing automated checks | 68 |
+| Passing automated checks (re-run Dec 8 in clean environments) | 68 |
 | Rule-consistency combinations | Approximately 1,900 |
 | Plain-AI baseline rounds | 3 |
 | Representative AI discovery runs | 10 |
@@ -195,6 +195,13 @@ Never commit API keys or the actual `.env` file.
 
 ## Automated Testing
 
+The checks need Python 3.14 and every package in `requirements.txt`, including `httpx2`, which `tests/check_ai.py` and `tests/check_gemini.py` import directly. Install them first, as in "Running It Locally" above:
+
+    py -m venv .venv
+    .venv\Scripts\python -m pip install -r requirements.txt
+
+No `.env` file or API key is needed to run the checks. (`requirements-render.txt` is only for the Render deployment and doesn't include the optional OpenAI library, so the checks need `requirements.txt`.)
+
 Run the following commands from the repository directory on Windows:
 
 | Command | Purpose |
@@ -208,6 +215,8 @@ Run the following commands from the repository directory on Windows:
 For Mac or Linux, replace `.venv\Scripts\python` with `.venv/bin/python`.
 
 These automated checks use synthetic inputs or simulated responses and do not require additional paid API calls.
+
+Expected result: 68 checks in total (`check.py` 12, `check_web.py` 20, `check_ai.py` 14, `check_gemini.py` 13, `check_websearch.py` 9). On Dec 8, 2026, all 68 passed in two newly created virtual environments on Windows with Python 3.14.3, installed only from `requirements.txt`, with no `.env` file (details in `TEST_LOG.md`).
 
 ## Representative AI Evaluation
 

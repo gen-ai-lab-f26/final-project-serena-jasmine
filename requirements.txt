@@ -13,3 +13,6 @@ python-dotenv==1.2.4
 google-genai==3.6.1
 # OpenAI's official library (optional paid provider, AI_PROVIDER=openai):
 openai==3.61.0
+# HTTP library behind google-genai and openai. Listed by name because the checks
+# tests/check_ai.py and tests/check_gemini.py import it directly:
+httpx2==2.17.0
